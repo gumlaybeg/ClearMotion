@@ -10,6 +10,8 @@ jobs:
   build-release:
     name: Assemble Release APK
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout repository
@@ -74,9 +76,39 @@ jobs:
           chmod +x gradlew
           ./gradlew :app:assembleRelease --stacktrace
 
+      - name: Verify release APK
+        run: |
+          ls -lh app/build/outputs/apk/release/
+          APK="app/build/outputs/apk/release/app-release.apk"
+          if [ ! -f "$APK" ]; then
+            echo "ERROR: Expected signed app-release.apk was not produced."
+            exit 1
+          fi
+          BT="$(find "${ANDROID_HOME}/build-tools" -maxdepth 1 -mindepth 1 | sort -V | tail -n 1)"
+          "$BT/zipalign" -c -P 16 4 "$APK"
+          "$BT/apksigner" verify --print-certs -v "$APK"
+
       - name: Upload release APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: app-release-apk
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
+
+      - name: Publish direct APK to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest app/build/outputs/apk/release/*.apk --clobber
+            gh release edit latest --target "$GITHUB_SHA" --notes "Direct release APK built from commit ${GITHUB_SHA}."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag -f latest "$GITHUB_SHA"
+            git push -f origin latest
+            gh release create latest app/build/outputs/apk/release/*.apk \
+              --title "Latest Build" \
+              --notes "Direct release APK built from commit ${GITHUB_SHA}." \
+              --prerelease
+          fi
