@@ -72,6 +72,7 @@ internal fun AudioTab(state: EditorState, modifier: Modifier, library: AddLibrar
         }
     }
     androidx.compose.runtime.LaunchedEffect(Unit) {
+        if (android.os.Build.VERSION.SDK_INT < 33) return@LaunchedEffect
         val prefs = context.getSharedPreferences("media", Context.MODE_PRIVATE)
         if (context.checkSelfPermission(Manifest.permission.READ_MEDIA_AUDIO) != PackageManager.PERMISSION_GRANTED && !prefs.getBoolean("askedAudio", false)) {
             prefs.edit().putBoolean("askedAudio", true).apply()

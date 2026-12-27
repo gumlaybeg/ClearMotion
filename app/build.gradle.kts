@@ -13,7 +13,7 @@ android {
 
     defaultConfig {
         applicationId = "app.absentmotion"
-        minSdk = 34
+        minSdk = 29
         targetSdk = 37
         versionCode = appVersion.getProperty("versionCode").toInt()
         versionName = appVersion.getProperty("versionName")

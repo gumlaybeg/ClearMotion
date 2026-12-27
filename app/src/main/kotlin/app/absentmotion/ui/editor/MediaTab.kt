@@ -61,14 +61,20 @@ internal fun MediaTab(state: EditorState, modifier: Modifier, library: AddLibrar
         }
     }
     LaunchedEffect(Unit) {
+        if (android.os.Build.VERSION.SDK_INT < 33) return@LaunchedEffect
         val prefs = context.getSharedPreferences("media", android.content.Context.MODE_PRIVATE)
         fun granted(name: String) = context.checkSelfPermission(name) == PackageManager.PERMISSION_GRANTED
-        val visible = granted(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED)
+        val visible = android.os.Build.VERSION.SDK_INT >= 34 && granted(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED)
         val full = granted(Manifest.permission.READ_MEDIA_IMAGES) && granted(Manifest.permission.READ_MEDIA_VIDEO)
         if (!prefs.getBoolean("asked", false) && !full && !visible) {
             prefs.edit().putBoolean("asked", true).apply()
-            permission.launch(arrayOf(Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO,
-                Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED))
+            val requested = if (android.os.Build.VERSION.SDK_INT >= 34) {
+                arrayOf(Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO,
+                    Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED)
+            } else {
+                arrayOf(Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO)
+            }
+            permission.launch(requested)
         }
     }
     LazyHorizontalGrid(GridCells.Fixed(2), modifier.clipToBounds(), horizontalArrangement = Arrangement.spacedBy(0.dp)) {
