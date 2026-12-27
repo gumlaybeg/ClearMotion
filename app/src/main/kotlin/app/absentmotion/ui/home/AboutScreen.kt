@@ -100,7 +100,7 @@ private fun AboutPage(onClose: () -> Unit, onLicences: () -> Unit) {
     }
 }
 
-private val RowShape = RoundedCornerShape(7.dp)
+private val RowShape = RoundedCornerShape(12.dp)
 
 @Composable
 private fun Body(text: String) = Text(text, color = Am.HomeInk, fontSize = 14.sp, lineHeight = 20.sp)

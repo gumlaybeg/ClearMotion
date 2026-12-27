@@ -68,12 +68,19 @@ internal fun EditorState.askNumber(label: String, value: Float, onDone: (Float) 
 @Composable
 internal fun ThinSwitch(
     on: Boolean, modifier: Modifier = Modifier, enabled: Boolean = true,
-    offTrack: Color = Am.Well, onTrack: Color = Am.AccentDeep, onThumb: Color = Am.AccentLit, onChange: (Boolean) -> Unit,
+    offTrack: Color = Am.Well, onTrack: Color = Am.AccentDeep, onThumb: Color = Color.White, onChange: (Boolean) -> Unit,
 ) {
-    val thumbX by animateDpAsState(if (on) 19.5.dp else 3.5.dp, Motion.fast(), label = "switch thumb")
+    val thumbX by animateDpAsState(if (on) 24.dp else 4.dp, Motion.fast(), label = "switch thumb")
     Box(modifier.size(47.dp, 27.dp).toggleable(value = on, enabled = enabled, role = Role.Switch, onValueChange = onChange)) {
-        Box(Modifier.offset(7.5.dp, 6.5.dp).size(28.dp, 14.dp).background(if (on) onTrack else offTrack, RoundedCornerShape(7.dp)))
-        Box(Modifier.offset(thumbX, 3.5.dp).size(20.dp).shadow(2.dp, CircleShape).background(if (on) onThumb else Am.Thumb, CircleShape))
+        Box(
+            Modifier.offset(2.dp, 2.dp).size(43.dp, 23.dp)
+                .background(if (on) onTrack else offTrack, CircleShape)
+        )
+        Box(
+            Modifier.offset(thumbX, 4.dp).size(19.dp)
+                .shadow(2.5.dp, CircleShape)
+                .background(if (on) onThumb else Color.White, CircleShape)
+        )
     }
 }
 
@@ -81,14 +88,14 @@ internal fun ThinSwitch(
 internal fun ThinSlider(
     value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
     valueRange: ClosedFloatingPointRange<Float> = 0f..1f, onValueChangeFinished: () -> Unit = {},
-    active: Color = Am.AccentLit, inactive: Color = Am.Well, thumb: Color = active,
+    active: Color = Am.AccentLit, inactive: Color = Am.Well, thumb: Color = Color.White,
 ) {
     val change by rememberUpdatedState(onValueChange)
     val finish by rememberUpdatedState(onValueChangeFinished)
     val span = (valueRange.endInclusive - valueRange.start).takeIf { it > 0f } ?: 1f
     Canvas(modifier.height(32.dp).alpha(if (enabled) 1f else 0.35f).pointerInput(enabled, valueRange) {
         if (!enabled) return@pointerInput
-        val r = 6.4.dp.toPx()
+        val r = 7.dp.toPx()
         fun at(x: Float) = valueRange.start + ((x - r) / (size.width - 2 * r)).coerceIn(0f, 1f) * span
         awaitEachGesture {
             val down = awaitFirstDown()
@@ -98,11 +105,12 @@ internal fun ThinSlider(
             finish()
         }
     }) {
-        val r = 6.4.dp.toPx()
+        val r = 7.dp.toPx()
         val y = size.height / 2
         val x = r + ((value - valueRange.start) / span).coerceIn(0f, 1f) * (size.width - 2 * r)
-        drawLine(inactive, Offset(r, y), Offset(size.width - r, y), 2.1.dp.toPx(), StrokeCap.Round)
-        drawLine(active, Offset(r, y), Offset(x, y), 2.1.dp.toPx(), StrokeCap.Round)
+        drawLine(inactive, Offset(r, y), Offset(size.width - r, y), 3.dp.toPx(), StrokeCap.Round)
+        drawLine(active, Offset(r, y), Offset(x, y), 3.dp.toPx(), StrokeCap.Round)
+        drawCircle(Color.Black.copy(alpha = 0.22f), r + 0.6.dp.toPx(), Offset(x, y + 0.8.dp.toPx()))
         drawCircle(thumb, r, Offset(x, y))
     }
 }

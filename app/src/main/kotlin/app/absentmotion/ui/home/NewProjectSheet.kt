@@ -70,7 +70,7 @@ private val Ink get() = Am.HomeInk
 private val DimText get() = Am.HomeDim
 private val ListColor get() = Am.Navy
 private val ListLine get() = Am.NavyLine
-private val FieldShape = RoundedCornerShape(10.dp)
+private val FieldShape = RoundedCornerShape(12.dp)
 private const val MIN_SIDE = 32
 private const val MAX_SIDE = 4096
 
@@ -188,7 +188,7 @@ fun NewProjectSheet(
 @Composable
 private fun SheetBody(form: Form, onClose: () -> Unit, onCreate: () -> Unit) {
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp)).background(Am.SheetBg)
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)).background(Am.SheetBg)
             .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime)),
     ) {
         Spacer(Modifier.height(30.dp))

@@ -54,7 +54,7 @@ internal val Float.px: Dp get() = (this / 2.8125f).dp
 internal val PanelDark get() = Am.PreviewBg
 internal val PanelCaption get() = Am.Caption
 internal val PanelGreen get() = Am.AccentGlow
-internal val PanelShape = RoundedCornerShape(4.dp)
+internal val PanelShape = RoundedCornerShape(8.dp)
 
 internal fun Modifier.dimmed(): Modifier = alpha(0.35f)
 

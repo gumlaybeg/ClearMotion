@@ -56,7 +56,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.ui.text.TextStyle
 import app.absentmotion.ui.theme.Am
+import app.absentmotion.ui.theme.AppTypography
+import app.absentmotion.ui.theme.InterFontFamily
 
 class MainActivity : ComponentActivity() {
     private lateinit var store: ProjectStore
@@ -95,6 +100,8 @@ class MainActivity : ComponentActivity() {
             val density = LocalDensity.current.density
             val editorPress = remember(Am.PressEditor) { PressIndication(Am.PressEditor) }
             val homePress = remember(Am.PressHome) { PressIndication(Am.PressHome) }
+            MaterialTheme(typography = AppTypography) {
+            ProvideTextStyle(TextStyle(fontFamily = InterFontFamily)) {
             CompositionLocalProvider(LocalIndication provides if (open == null) homePress else editorPress, LocalDensity provides remember(density) { Density(density, 1f) }) {
                 if (open == null) {
                     val returning = remember { cameFromEditor }
@@ -124,6 +131,8 @@ class MainActivity : ComponentActivity() {
                         if (open.exportOpen) ExportScreen(open.scene, open.frame, engine, fromProjectList = false) { open.exportOpen = false }
                     }
                 }
+            }
+            }
             }
         }
     }

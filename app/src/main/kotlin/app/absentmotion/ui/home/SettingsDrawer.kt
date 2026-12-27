@@ -52,7 +52,7 @@ import app.absentmotion.ui.theme.Am
 import app.absentmotion.ui.editor.panels.ThinSwitch
 
 private val PanelColor get() = Am.HomePanel
-private val PanelShape = RoundedCornerShape(7.dp)
+private val PanelShape = RoundedCornerShape(12.dp)
 private val DividerColor get() = Am.HomeLine
 private val ListLineColor get() = Am.NavyLine
 private val ChosenRow get() = Am.NavyHi
@@ -154,7 +154,7 @@ private fun SwitchRow(label: String, checked: Boolean, enabled: Boolean, onChang
 
 @Composable
 private fun RefSwitch(checked: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) =
-    ThinSwitch(checked, enabled = enabled, offTrack = Am.SwitchOff, onTrack = Am.HomeAccent.copy(alpha = 0.5f), onThumb = Am.HomeAccent, onChange = onChange)
+    ThinSwitch(checked, enabled = enabled, offTrack = Am.SwitchOff, onTrack = Am.HomeAccent, onThumb = Color.White, onChange = onChange)
 
 @Composable
 private fun DurationRow(settings: AppSettings) {
@@ -234,7 +234,7 @@ private fun readThemeText(context: Context, uri: Uri): String {
 
 @Composable
 private fun ResamplingChoices(settings: AppSettings) {
-    val shape = RoundedCornerShape(6.dp)
+    val shape = RoundedCornerShape(9.dp)
     Row(Modifier.padding(horizontal = 10.dp).fillMaxWidth().height(38.dp).background(Am.Card, shape).padding(3.dp)) {
         for ((index, label) in listOf("LOW", "HIGH", "ULTRA").withIndex().map { it.index to it.value }) {
             val selected = index == settings.audioResampling

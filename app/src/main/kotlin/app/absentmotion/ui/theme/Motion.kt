@@ -48,12 +48,12 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 
 object Motion {
-    const val FastMs = 150
-    const val EnterMs = 210
-    const val ExitMs = 150
+    const val FastMs = 170
+    const val EnterMs = 240
+    const val ExitMs = 170
 
-    val EaseOut = CubicBezierEasing(0f, 0f, 0.2f, 1f)
-    val EaseIn = CubicBezierEasing(0.4f, 0f, 1f, 1f)
+    val EaseOut = CubicBezierEasing(0.32f, 0.72f, 0f, 1f)
+    val EaseIn = CubicBezierEasing(0.4f, 0f, 0.8f, 1f)
 
     fun <T> enter() = tween<T>(EnterMs, easing = EaseOut)
     fun <T> exit() = tween<T>(ExitMs, easing = EaseIn)
@@ -255,7 +255,7 @@ class PressIndication(private val tint: Color) : IndicationNodeFactory {
 }
 
 @Composable
-fun Modifier.pressScale(source: InteractionSource, pressed: Float = 0.93f): Modifier {
+fun Modifier.pressScale(source: InteractionSource, pressed: Float = 0.96f): Modifier {
     val down by source.collectIsPressedAsState()
     val s = animateFloatAsState(if (down) pressed else 1f, Motion.fast(), label = "press")
     return graphicsLayer {
