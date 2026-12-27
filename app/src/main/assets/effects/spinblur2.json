@@ -1,0 +1,27 @@
+{
+ "id": "spinblur2",
+ "name": "Spin Blur",
+ "category": "blur",
+ "native": true,
+ "description": "Applies an angular blur to the layer, as though spinning.",
+ "params": [
+  {
+   "id": "centerPoint",
+   "label": "Center",
+   "type": "point",
+   "default": [0.0, 0.0],
+   "min": -1000.0,
+   "max": 1000.0,
+   "step": 1.0
+  },
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 5.0,
+   "min": 0.0,
+   "max": 60.0,
+   "step": 0.1
+  }
+ ]
+}

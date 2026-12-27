@@ -25,7 +25,13 @@ class EffectPackTest {
         val declared = Regex("""(layout\s*\(\s*color\s*\)\s*)?uniform\s+(\w+)\s+(\w+)\s*;""")
         for (effect in catalog.definitions) {
             if (effect.native) {
-                assertTrue("${effect.key} is not a built-in", effect.id in setOf("absent.blur", "absent.glow", "absent.solid", "absent.motionblur"))
+                assertTrue("${effect.key} is not a built-in", effect.id in setOf(
+                    "absent.blur", "absent.glow", "absent.solid", "absent.motionblur",
+                    "absent.textprogress", "absent.texttransform", "absent.textspacing",
+                    "absent.swing2", "absent.stretchsegment", "absent.spinblur2",
+                    "absent.pixelate2", "absent.pinchbulge2", "absent.oscillate3",
+                    "absent.motionblur4", "absent.halftonedots", "absent.gaussianblur",
+                ))
                 assertNull(effect.sksl)
                 continue
             }

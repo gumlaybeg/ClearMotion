@@ -1,0 +1,29 @@
+{
+ "id": "textspacing",
+ "name": "Text Spacing",
+ "category": "text",
+ "native": true,
+ "description": "Adjusts letter spacing and line spacing for text layers.",
+ "params": [
+  {
+   "id": "letterspacing",
+   "label": "Letter Space",
+   "type": "float",
+   "percent": true,
+   "default": 0.0,
+   "min": -10.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "linespacing",
+   "label": "Line Space",
+   "type": "float",
+   "percent": true,
+   "default": 1.0,
+   "min": 0.0,
+   "max": 9.999,
+   "step": 0.001
+  }
+ ]
+}

@@ -174,13 +174,14 @@ internal suspend fun speechPcm(mix: AudioMix, startMs: Int, endMs: Int, progress
 }
 
 internal object Whisper {
-    init { loadCaptionLibrary() }
+    private val nativeAvailable = loadCaptionLibrary()
     private external fun nativeOpen(path: String): Long
     private external fun nativeCancel(handle: Long)
     private external fun nativeClose(handle: Long)
     private external fun nativeRun(handle: Long, pcm: FloatArray, english: Boolean, listener: IntConsumer): ByteArray?
 
     suspend fun transcribe(model: File, pcm: FloatArray, english: Boolean, progress: (Int) -> Unit): List<Word> = withContext(Dispatchers.Default) {
+        check(nativeAvailable) { "Speech recognition is not available in this build." }
         val handle = nativeOpen(model.path)
         check(handle != 0L) { "The caption model could not be loaded. Remove it in Settings and try again." }
         try {

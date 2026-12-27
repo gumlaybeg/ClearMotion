@@ -128,6 +128,7 @@ class EngineThread(private val background: Int, context: Context? = null) {
         }
         return engine ?: NativeEngine(NativeEngine.Backend.GRAPHITE).also { next ->
             engine = next
+            next.setFontLibrary(fonts)
             scene?.let { next.setScene(fonts?.prepareText(it, textTime) ?: it) }
             effects.value.loadInto(next::loadEffect)
         }

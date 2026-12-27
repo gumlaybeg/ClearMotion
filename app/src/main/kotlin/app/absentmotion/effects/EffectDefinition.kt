@@ -15,11 +15,12 @@ data class EffectParam(
     val max: Float = Float.MAX_VALUE,
     val step: Float = 0.01f,
     val percent: Boolean = false,
+    val choices: List<Pair<String, String>> = emptyList(),
 ) {
     val type: String get() = when (kind) { "point" -> "vec2"; "color" -> "color"; "switch" -> "bool"; else -> "float" }
 
     companion object {
-        val Kinds = setOf("float", "angle", "point", "color", "switch")
+        val Kinds = setOf("float", "angle", "point", "color", "switch", "select")
 
         fun parse(json: JSONObject): EffectParam {
             val id = json.getString("id")
@@ -31,11 +32,27 @@ data class EffectParam(
                 "color" -> (d as String).lowercase(Locale.US).let { if (it.length == 7) "#ff" + it.drop(1) else it }
                     .also { require(Regex("#[0-9a-f]{8}").matches(it)) { "$id: colour $d" } }
                 "switch" -> (d == true || (d as? Number)?.toInt() == 1).toString()
+                "select" -> (d as? Number)?.toInt()?.toString() ?: d?.toString() ?: "0"
                 else -> formatFloats(floatArrayOf((d as Number).toFloat()))
             }
-            return EffectParam(id, json.optString("label", id), kind, default,
-                json.optDouble("min", -Float.MAX_VALUE.toDouble()).toFloat(), json.optDouble("max", Float.MAX_VALUE.toDouble()).toFloat(),
-                json.optDouble("step", 0.01).toFloat())
+            val choicesArr = json.optJSONArray("choices")
+            val choices = if (choicesArr != null) {
+                List(choicesArr.length()) { i ->
+                    val o = choicesArr.getJSONObject(i)
+                    o.getString("label") to o.get("value").toString()
+                }
+            } else emptyList()
+            return EffectParam(
+                id,
+                json.optString("label", id),
+                kind,
+                default,
+                json.optDouble("min", -Float.MAX_VALUE.toDouble()).toFloat(),
+                json.optDouble("max", Float.MAX_VALUE.toDouble()).toFloat(),
+                json.optDouble("step", 0.01).toFloat(),
+                percent = json.optBoolean("percent", false),
+                choices = choices,
+            )
         }
     }
 }

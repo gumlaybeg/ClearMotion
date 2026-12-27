@@ -15,12 +15,18 @@ import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 
 internal object NoiseReduction {
-    init { System.loadLibrary("amengine") }
+    private val nativeAvailable = try {
+        System.loadLibrary("amengine")
+        true
+    } catch (_: UnsatisfiedLinkError) {
+        false
+    }
     private external fun nativeCreate(): Long
     private external fun nativeProcess(handle: Long, pcm: FloatArray): FloatArray
     private external fun nativeDestroy(handle: Long)
 
     suspend fun run(context: Context, uri: String, progress: AiProgress): AiMedia {
+        check(nativeAvailable) { "Noise reduction is not available in this build." }
         val token = UUID.randomUUID()
         val decoded = File(context.cacheDir, "ai-input-$token.pcm")
         val cleaned = File(context.cacheDir, "ai-clean-$token.pcm")

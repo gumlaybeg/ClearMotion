@@ -1,0 +1,18 @@
+{
+ "id": "gaussianblur",
+ "name": "Gaussian Blur",
+ "category": "blur",
+ "native": true,
+ "description": "Applies a smooth Gaussian blur across the layer.",
+ "params": [
+  {
+   "id": "strength",
+   "label": "Strength",
+   "type": "float",
+   "default": 0.15,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.005
+  }
+ ]
+}

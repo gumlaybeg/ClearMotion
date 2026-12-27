@@ -1,0 +1,66 @@
+{
+ "id": "oscillate3",
+ "name": "Oscillate",
+ "category": "transform",
+ "native": true,
+ "description": "Moves the layer back and forth repeatedly along an angle, depth, or orbit.",
+ "params": [
+  {
+   "id": "direction",
+   "label": "Direction",
+   "type": "select",
+   "default": 0,
+   "choices": [
+    { "label": "Angle", "value": 0 },
+    { "label": "Depth", "value": 1 },
+    { "label": "Orbit", "value": 2 }
+   ]
+  },
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 45.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 0.1
+  },
+  {
+   "id": "freq",
+   "label": "Frequency",
+   "type": "float",
+   "default": 2.0,
+   "min": 0.0,
+   "max": 16.0,
+   "step": 0.01
+  },
+  {
+   "id": "mag",
+   "label": "Magnitude",
+   "type": "float",
+   "default": 25.0,
+   "min": 0.0,
+   "max": 4000.0,
+   "step": 1.0
+  },
+  {
+   "id": "type",
+   "label": "Wave",
+   "type": "select",
+   "default": 0,
+   "choices": [
+    { "label": "Sine", "value": 0 },
+    { "label": "Triangle", "value": 1 }
+   ]
+  },
+  {
+   "id": "phase",
+   "label": "Phase",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1000.0,
+   "step": 0.01
+  }
+ ]
+}

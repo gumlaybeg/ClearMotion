@@ -38,5 +38,17 @@
  "mirror",
  "tile",
  "chromakey",
- "lumakey"
+ "lumakey",
+ "textprogress",
+ "texttransform",
+ "textspacing",
+ "swing2",
+ "stretchsegment",
+ "spinblur2",
+ "pixelate2",
+ "pinchbulge2",
+ "oscillate3",
+ "motionblur4",
+ "halftonedots",
+ "gaussianblur"
 ]

@@ -155,7 +155,12 @@ fun effectsMessageOnHome() = false
 internal const val CAPTION_MODEL_NAME = "ggml-base-q5_1.bin"
 internal const val CAPTION_MODEL_BYTES = 59_707_625L
 typealias Formatter = android.text.format.Formatter
-internal fun loadCaptionLibrary() = System.loadLibrary("whisper_jni")
+internal fun loadCaptionLibrary(): Boolean = try {
+    System.loadLibrary("whisper_jni")
+    true
+} catch (_: UnsatisfiedLinkError) {
+    false
+}
 internal fun captionTextHeight(fonts: app.absentmotion.fonts.FontLibrary, text: String, font: String, size: Float, wrap: Int): Float {
     val paint = android.text.TextPaint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { textSize = size * 3f; typeface = fonts.typeface(font) }
     return android.text.StaticLayout.Builder.obtain(text, 0, text.length, paint, wrap).setAlignment(android.text.Layout.Alignment.ALIGN_CENTER)

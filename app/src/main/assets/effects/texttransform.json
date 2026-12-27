@@ -1,0 +1,174 @@
+{
+ "id": "texttransform",
+ "name": "Text Transform",
+ "category": "text",
+ "native": true,
+ "description": "Animates individual letters, words, or lines with offset, rotation, scale, opacity, and color.",
+ "params": [
+  {
+   "id": "start",
+   "label": "Start",
+   "type": "float",
+   "percent": true,
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "end",
+   "label": "End",
+   "type": "float",
+   "percent": true,
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "phase",
+   "label": "Phase",
+   "type": "float",
+   "percent": true,
+   "default": 0.0,
+   "min": -1.0,
+   "max": 2.0,
+   "step": 0.001
+  },
+  {
+   "id": "component",
+   "label": "Component",
+   "type": "select",
+   "default": 1,
+   "choices": [
+    { "label": "Contour", "value": 0 },
+    { "label": "Letter", "value": 1 },
+    { "label": "Word", "value": 2 },
+    { "label": "Line", "value": 3 }
+   ]
+  },
+  {
+   "id": "anchor",
+   "label": "Anchor",
+   "type": "select",
+   "default": 0,
+   "choices": [
+    { "label": "Layer", "value": 0 },
+    { "label": "Component", "value": 1 }
+   ]
+  },
+  {
+   "id": "offset",
+   "label": "Offset",
+   "type": "point",
+   "default": [0.0, 0.0],
+   "min": -2000.0,
+   "max": 2000.0,
+   "step": 1.0
+  },
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 0.0,
+   "min": -1800.0,
+   "max": 1800.0,
+   "step": 0.1
+  },
+  {
+   "id": "scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "stretch",
+   "label": "Stretch",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "useFillColor",
+   "label": "Override Color",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "fillColor",
+   "label": "Fill Color",
+   "type": "color",
+   "default": "#ff00ff00"
+  },
+  {
+   "id": "easeIn",
+   "label": "Ease In",
+   "type": "float",
+   "percent": true,
+   "default": 0.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "easeOut",
+   "label": "Ease Out",
+   "type": "float",
+   "percent": true,
+   "default": 0.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "overlap",
+   "label": "Overlap",
+   "type": "float",
+   "percent": true,
+   "default": 0.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "shape",
+   "label": "Shape",
+   "type": "select",
+   "default": 0,
+   "choices": [
+    { "label": "Square", "value": 0 },
+    { "label": "Smooth", "value": 1 },
+    { "label": "Triangle", "value": 2 }
+   ]
+  },
+  {
+   "id": "randomOrder",
+   "label": "Random Order",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "seed",
+   "label": "Seed",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  }
+ ]
+}

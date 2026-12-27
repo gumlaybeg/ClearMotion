@@ -43,8 +43,38 @@ internal fun EffectSettings(state: EditorState, layer: Layer, instance: XmlNode,
                 Text(param.label, Modifier.weight(1f), color = Am.OnDark, fontSize = 14.sp)
                 PanelSwitch(raw == "true") { if (enabled) set(it.toString()) }
             }
+            "select" -> EffectSelect(param, raw, enabled, active == param, { select(param) }, { set(it) })
             "color" -> EffectColor(state, param, raw, enabled, active == param, { select(param) }, { set(it) })
             else -> EffectNumbers(state, param, raw, enabled, active == param, { select(param) }, { text, gesture -> set(text, gesture) })
+        }
+    }
+}
+
+@Composable
+private fun EffectSelect(param: EffectParam, raw: String, enabled: Boolean, active: Boolean, select: () -> Unit, set: (String) -> Unit) {
+    var expanded by remember(param.id) { mutableStateOf(false) }
+    val normalized = raw.toFloatOrNull()?.toInt()?.toString() ?: raw
+    val currentLabel = param.choices.firstOrNull { it.second == normalized || it.second == raw }?.first ?: raw
+    Column {
+        Row(Modifier.fillMaxWidth().height(42.dp).padding(3.dp).alpha(if (enabled) 1f else 0.35f), verticalAlignment = Alignment.CenterVertically) {
+            PropertyLabel(param.label, active, enabled, Modifier.width(75.dp).fillMaxHeight(), select)
+            Box(
+                Modifier.weight(1f).fillMaxHeight().padding(start = 5.dp).clip(PanelShape).background(Color(0x33000000))
+                    .clickable(enabled = enabled) { select(); expanded = !expanded }.padding(horizontal = 10.dp),
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                Text(currentLabel, color = Am.OnDark, fontSize = 13.sp, maxLines = 1)
+            }
+        }
+        Presence(expanded) {
+            MenuPopup(DropOrRise, { expanded = false }) {
+                param.choices.forEach { (label, value) ->
+                    MenuRow(label, enabled = enabled) {
+                        set(value)
+                        expanded = false
+                    }
+                }
+            }
         }
     }
 }

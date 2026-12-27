@@ -10,7 +10,6 @@ val appVersion = Properties().apply { rootProject.file("version.properties").inp
 android {
     namespace = "app.absentmotion"
     compileSdk = 37
-    ndkVersion = "30.0.16248370"
 
     defaultConfig {
         applicationId = "app.absentmotion"
@@ -18,16 +17,20 @@ android {
         targetSdk = 37
         versionCode = appVersion.getProperty("versionCode").toInt()
         versionName = appVersion.getProperty("versionName")
-        ndk { abiFilters += "arm64-v8a" }
-        externalNativeBuild {
-            cmake { arguments += listOf("-DANDROID_STL=c++_static") }
+    }
+
+    sourceSets {
+        getByName("main") {
+            kotlin.directories.add("src/foss/kotlin")
         }
     }
 
-    externalNativeBuild {
-        cmake {
-            path = file("src/main/cpp/CMakeLists.txt")
-            version = "3.31.6"
+    signingConfigs {
+        create("debugConfig") {
+            storeFile = file("${rootDir}/debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
         }
     }
 
@@ -46,7 +49,12 @@ android {
     }
 
     buildTypes {
-        release { signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug") }
+        debug {
+            signingConfig = signingConfigs.getByName("debugConfig")
+        }
+        release {
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debugConfig")
+        }
     }
 
     compileOptions {
@@ -55,12 +63,6 @@ android {
     }
 
     buildFeatures { compose = true }
-
-    flavorDimensions += "distribution"
-    productFlavors {
-        create("play") { dimension = "distribution" }
-        create("foss") { dimension = "distribution" }
-    }
 }
 
 dependencies {
@@ -69,8 +71,6 @@ dependencies {
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.activity:activity-compose:1.13.0")
-    "playImplementation"("com.google.android.gms:play-services-mlkit-subject-segmentation:16.0.0-beta1")
-    "playImplementation"("com.google.android.gms:play-services-code-scanner:16.1.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("net.sf.kxml:kxml2:2.3.0")
     testImplementation("org.json:json:20240303")

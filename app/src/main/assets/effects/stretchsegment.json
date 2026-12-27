@@ -1,0 +1,45 @@
+{
+ "id": "stretchsegment",
+ "name": "Stretch Segment",
+ "category": "distort",
+ "native": true,
+ "description": "Stretches pixels apart along a configurable line and angle with optional smoothing.",
+ "params": [
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 3600.0,
+   "step": 0.5
+  },
+  {
+   "id": "stretch",
+   "label": "Stretch",
+   "type": "float",
+   "default": 10.0,
+   "min": 0.0,
+   "max": 900.0,
+   "step": 1.0
+  },
+  {
+   "id": "offset",
+   "label": "Offset",
+   "type": "float",
+   "default": 0.0,
+   "min": -2000.0,
+   "max": 2000.0,
+   "step": 1.0
+  },
+  {
+   "id": "smooth",
+   "label": "Smoothing",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ]
+}
