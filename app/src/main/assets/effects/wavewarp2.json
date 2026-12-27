@@ -1,0 +1,89 @@
+{
+ "id": "wavewarp2",
+ "name": "Wave Warp",
+ "category": "distort",
+ "native": true,
+ "description": "Wave Warp effect.",
+ "params": [
+  {
+   "id": "phase",
+   "label": "Phase",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 500.0,
+   "step": 0.01
+  },
+  {
+   "id": "a1d",
+   "label": "Angle",
+   "type": "angle",
+   "default": 0.0,
+   "min": -1800.0,
+   "max": 1800.0,
+   "step": 0.5
+  },
+  {
+   "id": "m1",
+   "label": "Spacing",
+   "type": "float",
+   "default": 20.0,
+   "min": 0.0,
+   "max": 500.0,
+   "step": 0.1
+  },
+  {
+   "id": "m2",
+   "label": "Magnitude",
+   "type": "float",
+   "default": 4.0,
+   "min": 0.0,
+   "max": 30.0,
+   "step": 0.1
+  },
+  {
+   "id": "a2d",
+   "label": "Warpangle",
+   "type": "angle",
+   "default": 90.0,
+   "min": -180.0,
+   "max": 180.0,
+   "step": 0.01
+  },
+  {
+   "id": "damping",
+   "label": "Magnitude",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "dampingSpace",
+   "label": "Spacing",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "dampingOrigin",
+   "label": "Anchor",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "screenSpace",
+   "label": "Screen Space",
+   "type": "switch",
+   "default": false
+  }
+ ]
+}

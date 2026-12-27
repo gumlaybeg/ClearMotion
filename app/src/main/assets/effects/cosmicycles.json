@@ -1,0 +1,196 @@
+{
+ "id": "cosmicycles",
+ "name": "Cosmic Starfield",
+ "category": "procedural",
+ "native": true,
+ "description": "Cosmic Starfield visual effect.",
+ "params": [
+  {
+   "id": "COL",
+   "label": "Color Stars",
+   "type": "color",
+   "default": "#ff9b6699"
+  },
+  {
+   "id": "NUM_LAYERS",
+   "label": "Amount",
+   "type": "float",
+   "default": 2.0,
+   "min": 1.0,
+   "max": 7.0,
+   "step": 1.0
+  },
+  {
+   "id": "PROGRESS",
+   "label": "Progress",
+   "type": "float",
+   "default": 500.0,
+   "min": 0.0,
+   "max": 1000.0,
+   "step": 0.01
+  },
+  {
+   "id": "scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 1.5,
+   "min": 0.1,
+   "max": 50.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "angle",
+   "label": "Rotate",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 0.5
+  },
+  {
+   "id": "xxg",
+   "label": "Stars Shine",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.005,
+   "percent": true
+  },
+  {
+   "id": "xxh",
+   "label": "Stars Blink",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.005,
+   "percent": true
+  },
+  {
+   "id": "autop",
+   "label": "Auto Progress",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "rrr",
+   "label": "Reverse Progress",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "autos",
+   "label": "Auto Scale",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "autor",
+   "label": "Auto Rotate",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "BURST",
+   "label": "Enable",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "xxa",
+   "label": "Burst Evolution",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "xxb",
+   "label": "Burst Size",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "COLB",
+   "label": "Color Burst",
+   "type": "color",
+   "default": "#ffff8019"
+  },
+  {
+   "id": "position",
+   "label": "Offset",
+   "type": "point",
+   "default": [
+    0.0,
+    0.0
+   ],
+   "min": -10000.0,
+   "max": 10000.0,
+   "step": 0.01
+  },
+  {
+   "id": "stretch",
+   "label": "Stretch",
+   "type": "point",
+   "default": [
+    1.0,
+    1.0
+   ],
+   "min": 0.01,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "hardness",
+   "label": "Hard/Brightness",
+   "type": "float",
+   "default": 1.0,
+   "min": 1.0,
+   "max": 3.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "blendMode",
+   "label": "Blendmode",
+   "type": "select",
+   "default": 0,
+   "choices": [
+    {
+     "label": "NORMAL",
+     "value": 0
+    },
+    {
+     "label": "LAYER",
+     "value": 3
+    },
+    {
+     "label": "MULTIPLY",
+     "value": 1
+    },
+    {
+     "label": "SCREEN",
+     "value": 2
+    }
+   ]
+  }
+ ]
+}

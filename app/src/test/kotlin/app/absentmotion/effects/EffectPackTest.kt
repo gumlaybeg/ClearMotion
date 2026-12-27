@@ -25,13 +25,7 @@ class EffectPackTest {
         val declared = Regex("""(layout\s*\(\s*color\s*\)\s*)?uniform\s+(\w+)\s+(\w+)\s*;""")
         for (effect in catalog.definitions) {
             if (effect.native) {
-                assertTrue("${effect.key} is not a built-in", effect.id in setOf(
-                    "absent.blur", "absent.glow", "absent.solid", "absent.motionblur",
-                    "absent.textprogress", "absent.texttransform", "absent.textspacing",
-                    "absent.swing2", "absent.stretchsegment", "absent.spinblur2",
-                    "absent.pixelate2", "absent.pinchbulge2", "absent.oscillate3",
-                    "absent.motionblur4", "absent.halftonedots", "absent.gaussianblur",
-                ))
+                assertTrue("${effect.key} is not a built-in", effect.id in BUILT_IN_NATIVE_IDS)
                 assertNull(effect.sksl)
                 continue
             }
@@ -65,5 +59,33 @@ class EffectPackTest {
     @Test fun everyEffectHasAThumbnailOnceTheyAreMade() {
         if (!File(pack, "thumb").isDirectory) return
         for (effect in catalog.definitions) assertTrue(effect.thumbnail, File(pack, effect.thumbnail).isFile)
+    }
+
+    companion object {
+        val BUILT_IN_NATIVE_IDS = setOf(
+            "absent.blur", "absent.glow", "absent.solid", "absent.motionblur",
+            "absent.textprogress", "absent.texttransform", "absent.textspacing",
+            "absent.swing2", "absent.stretchsegment", "absent.spinblur2",
+            "absent.pixelate2", "absent.pinchbulge2", "absent.oscillate3",
+            "absent.motionblur4", "absent.halftonedots", "absent.gaussianblur",
+            "absent.2dtunnelv2", "absent.3dmeteor", "absent.audiovis", "absent.bendwarp",
+            "absent.bokehparralax", "absent.cartoon", "absent.chromaticvortexblur",
+            "absent.cloud2d", "absent.contourstrips", "absent.cosmicycles",
+            "absent.creatormap", "absent.dith", "absent.dots2", "absent.energybeam",
+            "absent.fake3d", "absent.featherfalls", "absent.fingerprint", "absent.fireworks",
+            "absent.flame", "absent.floorgrid", "absent.fuji", "absent.galaxy",
+            "absent.glinty", "absent.glitchscatter", "absent.glowribbon", "absent.hardglitch",
+            "absent.hexagonlens", "absent.innerblur", "absent.isolinev2", "absent.jellycubes",
+            "absent.lightglow", "absent.lighting", "absent.lightspeed", "absent.linescape",
+            "absent.longshadow2new", "absent.mattefringe", "absent.meteor", "absent.objectevo",
+            "absent.particle3d", "absent.particlev2", "absent.partx", "absent.pixelexplosion",
+            "absent.rainbowflares", "absent.refractionwarp", "absent.repeat", "absent.rgbgamma",
+            "absent.rockfield", "absent.seascape", "absent.shadedlight", "absent.simplegrid",
+            "absent.snow", "absent.sparkfire", "absent.starconstan", "absent.streaks",
+            "absent.streaksspin", "absent.streakszoom", "absent.strokecolor", "absent.textureflux",
+            "absent.timequant", "absent.vcr", "absent.vfx1", "absent.vhsnoise",
+            "absent.vhstape", "absent.voronoi2", "absent.voronoi3", "absent.vshake",
+            "absent.vshakenew", "absent.wavewarp2", "absent.innerglow",
+        )
     }
 }

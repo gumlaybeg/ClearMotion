@@ -1,0 +1,109 @@
+{
+ "id": "linescape",
+ "name": "Linescape",
+ "category": "other",
+ "native": true,
+ "description": "Linescape visual effect.",
+ "params": [
+  {
+   "id": "AMOUNT",
+   "label": "Amount",
+   "type": "float",
+   "default": 10.0,
+   "min": 0.0,
+   "max": 30.0,
+   "step": 1.0
+  },
+  {
+   "id": "progressa",
+   "label": "Heigth",
+   "type": "float",
+   "default": 2.5,
+   "min": 0.0,
+   "max": 7.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "progressb",
+   "label": "Evolution",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 5.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "bright",
+   "label": "Brightness",
+   "type": "float",
+   "default": 1.0,
+   "min": 1.0,
+   "max": 3.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "angle",
+   "label": "Rotate",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 0.5
+  },
+  {
+   "id": "color1",
+   "label": "Color BG",
+   "type": "color",
+   "default": "#ff000000"
+  },
+  {
+   "id": "color2",
+   "label": "Color FG",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "blendMode",
+   "label": "Blend Mode",
+   "type": "select",
+   "default": 0,
+   "choices": [
+    {
+     "label": "NORMAL",
+     "value": 0
+    },
+    {
+     "label": "MULTIPLY",
+     "value": 1
+    },
+    {
+     "label": "SCREEN",
+     "value": 2
+    }
+   ]
+  }
+ ]
+}

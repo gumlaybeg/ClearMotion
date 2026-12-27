@@ -1,0 +1,92 @@
+{
+ "id": "chromaticvortexblur",
+ "name": "Chromatic VortexBlur",
+ "category": "blur",
+ "native": true,
+ "description": "Warps the layer by rotating it different amounts based on the distance from a center-point, resulting in a vortex or whirlpool-like distortion.",
+ "params": [
+  {
+   "id": "centerPoint",
+   "label": "Center",
+   "type": "point",
+   "default": [
+    0.0,
+    0.0
+   ],
+   "min": -10000.0,
+   "max": 10000.0,
+   "step": 0.01
+  },
+  {
+   "id": "strength",
+   "label": "Strength",
+   "type": "float",
+   "default": 0.1,
+   "min": -0.5,
+   "max": 0.5,
+   "step": 0.001
+  },
+  {
+   "id": "radius",
+   "label": "Radius",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.0,
+   "max": 0.8,
+   "step": 0.01
+  },
+  {
+   "id": "colorAberration",
+   "label": "Aberration",
+   "type": "float",
+   "default": 0.15,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "centerChannel",
+   "label": "Center",
+   "type": "select",
+   "default": 1,
+   "choices": [
+    {
+     "label": "R",
+     "value": 0
+    },
+    {
+     "label": "G",
+     "value": 1
+    },
+    {
+     "label": "B",
+     "value": 2
+    }
+   ]
+  },
+  {
+   "id": "mode",
+   "label": "Mode",
+   "type": "select",
+   "default": 2,
+   "choices": [
+    {
+     "label": "LIGHT",
+     "value": 2
+    },
+    {
+     "label": "DARK",
+     "value": 3
+    },
+    {
+     "label": "MASK",
+     "value": 0
+    },
+    {
+     "label": "LUMA",
+     "value": 1
+    }
+   ]
+  }
+ ]
+}

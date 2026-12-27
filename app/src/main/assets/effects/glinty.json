@@ -1,0 +1,93 @@
+{
+ "id": "glinty",
+ "name": "Star Glint",
+ "category": "drawing",
+ "native": true,
+ "description": "Star Glint visual effect.",
+ "params": [
+  {
+   "id": "type",
+   "label": "Type",
+   "type": "select",
+   "default": 0,
+   "choices": [
+    {
+     "label": "CROSS",
+     "value": 0
+    },
+    {
+     "label": "PLUS",
+     "value": 1
+    },
+    {
+     "label": "STAR",
+     "value": 2
+    }
+   ]
+  },
+  {
+   "id": "threshold",
+   "label": "Spreading",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.005
+  },
+  {
+   "id": "strength",
+   "label": "Strength",
+   "type": "float",
+   "default": 0.75,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.005
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 3.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "gradColor",
+   "label": "Gradient Color",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "color1",
+   "label": "Base Color",
+   "type": "color",
+   "default": "#fff4b446"
+  },
+  {
+   "id": "color2",
+   "label": "Gradient Color",
+   "type": "color",
+   "default": "#ffff0000"
+  },
+  {
+   "id": "scale",
+   "label": "Radius Gradient",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "iter",
+   "label": "Iterations",
+   "type": "float",
+   "default": 1.0,
+   "min": 1.0,
+   "max": 3.0,
+   "step": 0.01
+  }
+ ]
+}

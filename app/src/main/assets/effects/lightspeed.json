@@ -1,0 +1,146 @@
+{
+ "id": "lightspeed",
+ "name": "Light Speed",
+ "category": "other",
+ "native": true,
+ "description": "Light Speed visual effect.",
+ "params": [
+  {
+   "id": "typeX",
+   "label": "Type",
+   "type": "select",
+   "default": 0,
+   "choices": [
+    {
+     "label": "STATIC",
+     "value": 0
+    },
+    {
+     "label": "SINUS",
+     "value": 1
+    },
+    {
+     "label": "TANGEN",
+     "value": 2
+    },
+    {
+     "label": "FLOOR",
+     "value": 3
+    }
+   ]
+  },
+  {
+   "id": "scalex",
+   "label": "Scale Normalize",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "progressa",
+   "label": "Progress",
+   "type": "float",
+   "default": 301.8,
+   "min": -3000.0,
+   "max": 3000.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.01,
+   "max": 5.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "progressb",
+   "label": "X Factor",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.5,
+   "percent": true
+  },
+  {
+   "id": "progressc",
+   "label": "Y Factor",
+   "type": "float",
+   "default": 10.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.5,
+   "percent": true
+  },
+  {
+   "id": "invertxy",
+   "label": "Invert X/Y Fuction",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "angle",
+   "label": "Rotate",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 0.5
+  },
+  {
+   "id": "position",
+   "label": "Offset",
+   "type": "point",
+   "default": [
+    0.0,
+    0.0
+   ],
+   "min": -10000.0,
+   "max": 10000.0,
+   "step": 0.01
+  },
+  {
+   "id": "bright",
+   "label": "Brightness",
+   "type": "float",
+   "default": 1.0,
+   "min": 1.0,
+   "max": 3.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "blendMode",
+   "label": "Blend Mode",
+   "type": "select",
+   "default": 0,
+   "choices": [
+    {
+     "label": "NORMAL",
+     "value": 0
+    },
+    {
+     "label": "MULTIPLY",
+     "value": 1
+    },
+    {
+     "label": "SCREEN",
+     "value": 2
+    }
+   ]
+  }
+ ]
+}

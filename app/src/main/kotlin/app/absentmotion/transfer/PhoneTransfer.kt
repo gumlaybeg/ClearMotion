@@ -102,7 +102,7 @@ fun PhoneTransferDialog(link: String? = null, onClose: () -> Unit) {
                     Row(Modifier.clickable(enabled = !busy) { everything = true }) { RadioButton(everything, { everything = true }, enabled = !busy, colors = Radio); Text("Everything", Modifier.padding(top = 14.dp)) }
                     Row(Modifier.clickable(enabled = !busy) { everything = false }) { RadioButton(!everything, { everything = false }, enabled = !busy, colors = Radio); Text("Choose projects", Modifier.padding(top = 14.dp)) }
                     if (!everything) projects.forEach { p -> Row {
-                        Checkbox(p.id in selected, { checked -> selected = if (checked) selected + p.id else selected - p.id }, enabled = !busy, colors = CheckboxDefaults.colors(checkedColor = Am.Navy))
+                        Checkbox(p.id in selected, { checked -> selected = if (checked) selected + p.id else selected - p.id }, enabled = !busy, colors = CheckboxDefaults.colors(checkedColor = Am.HomeTitle))
                         Text(p.title, Modifier.padding(top = 14.dp))
                     } }
                     if (linkField) androidx.compose.material3.OutlinedTextField(
@@ -115,10 +115,10 @@ fun PhoneTransferDialog(link: String? = null, onClose: () -> Unit) {
                     val n = pack.manifest.entries.count { it.path.startsWith("projects/") && it.path.endsWith(".xml") }
                     val mb = pack.manifest.entries.sumOf { it.size } / 1_000_000.0
                     Text("Send $n projects (%.1f MB) to $peer ($peerHost)?".format(mb), Modifier.padding(top = 16.dp))
-                    if (pack.missing.isNotEmpty()) Text("${pack.missing.size} media files are missing on this phone and will show as missing on the Mac too.", Modifier.padding(top = 8.dp), color = Am.Navy.copy(alpha = 0.7f))
+                    if (pack.missing.isNotEmpty()) Text("${pack.missing.size} media files are missing on this phone and will show as missing on the Mac too.", Modifier.padding(top = 8.dp), color = Am.HomeTitle.copy(alpha = 0.7f))
                 }
                 status?.let { Text(it, Modifier.padding(top = 16.dp)) }
-                if (busy) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 12.dp), color = Am.Navy, trackColor = Am.HomeLine)
+                if (busy) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 12.dp), color = Am.HomeTitle, trackColor = Am.HomeLine)
             }
         },
         confirmButton = {
@@ -141,11 +141,11 @@ fun PhoneTransferDialog(link: String? = null, onClose: () -> Unit) {
                 } else {
                     if (QrScanner.AVAILABLE && pasted.isBlank()) start(null) else start(pasted.trim())
                 }
-            }) { Text(if (prepared != null) "Send" else if (QrScanner.AVAILABLE && pasted.isBlank()) "Scan QR code" else "Connect", color = Am.Navy, fontWeight = FontWeight.Bold) }
+            }) { Text(if (prepared != null) "Send" else if (QrScanner.AVAILABLE && pasted.isBlank()) "Scan QR code" else "Connect", color = Am.HomeTitle, fontWeight = FontWeight.Bold) }
         },
-        dismissButton = { TextButton(enabled = !busy, onClick = onClose) { Text("Close", color = Am.Navy) } },
-        containerColor = Am.Card, titleContentColor = Am.Navy, textContentColor = Am.Navy,
+        dismissButton = { TextButton(enabled = !busy, onClick = onClose) { Text("Close", color = Am.HomeTitle) } },
+        containerColor = Am.Card, titleContentColor = Am.HomeTitle, textContentColor = Am.HomeTitle,
     )
 }
 
-private val Radio @Composable get() = RadioButtonDefaults.colors(selectedColor = Am.Navy)
+private val Radio @Composable get() = RadioButtonDefaults.colors(selectedColor = Am.HomeTitle)

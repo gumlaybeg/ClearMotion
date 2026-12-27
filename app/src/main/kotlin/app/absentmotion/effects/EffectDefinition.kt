@@ -17,10 +17,10 @@ data class EffectParam(
     val percent: Boolean = false,
     val choices: List<Pair<String, String>> = emptyList(),
 ) {
-    val type: String get() = when (kind) { "point" -> "vec2"; "color" -> "color"; "switch" -> "bool"; else -> "float" }
+    val type: String get() = when (kind) { "point" -> "vec2"; "xyz" -> "vec3"; "color" -> "color"; "switch" -> "bool"; else -> "float" }
 
     companion object {
-        val Kinds = setOf("float", "angle", "point", "color", "switch", "select")
+        val Kinds = setOf("float", "angle", "point", "xyz", "color", "switch", "select")
 
         fun parse(json: JSONObject): EffectParam {
             val id = json.getString("id")
@@ -29,6 +29,7 @@ data class EffectParam(
             val d = json.opt("default")
             val default = when (kind) {
                 "point" -> (d as JSONArray).let { formatFloats(floatArrayOf(it.getDouble(0).toFloat(), it.getDouble(1).toFloat())) }
+                "xyz" -> (d as JSONArray).let { formatFloats(floatArrayOf(it.getDouble(0).toFloat(), it.getDouble(1).toFloat(), it.getDouble(2).toFloat())) }
                 "color" -> (d as String).lowercase(Locale.US).let { if (it.length == 7) "#ff" + it.drop(1) else it }
                     .also { require(Regex("#[0-9a-f]{8}").matches(it)) { "$id: colour $d" } }
                 "switch" -> (d == true || (d as? Number)?.toInt() == 1).toString()

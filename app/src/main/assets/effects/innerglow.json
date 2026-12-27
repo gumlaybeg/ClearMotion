@@ -1,0 +1,63 @@
+{
+ "id": "innerglow",
+ "name": "Inner Glow",
+ "category": "drawing",
+ "native": true,
+ "description": "Inner Glow effect.",
+ "params": [
+  {
+   "id": "radius",
+   "label": "Radius",
+   "type": "float",
+   "default": 50.0,
+   "min": 0.0,
+   "max": 400.0,
+   "step": 0.1
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 0.75,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "hardness",
+   "label": "Hardness",
+   "type": "float",
+   "default": 0.2,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Glowcolor",
+   "type": "color",
+   "default": "#ffffffaa"
+  },
+  {
+   "id": "blendMode",
+   "label": "Blend Mode",
+   "type": "select",
+   "default": 2,
+   "choices": [
+    {
+     "label": "Normal",
+     "value": 0
+    },
+    {
+     "label": "Multiply",
+     "value": 1
+    },
+    {
+     "label": "Screen",
+     "value": 2
+    }
+   ]
+  }
+ ]
+}

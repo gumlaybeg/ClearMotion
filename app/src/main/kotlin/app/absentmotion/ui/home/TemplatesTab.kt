@@ -112,13 +112,13 @@ fun TemplatesTab(projects: ProjectStore, version: Int, onTemplate: (String) -> U
                         Spacer(Modifier.weight(1f))
                         Text(
                             "Delete all", Modifier.clickable { confirm = "Delete all presets?" to { presets.deleteAll(); rev++ } }.padding(vertical = 12.dp),
-                            color = Am.Navy, fontSize = 15.sp,
+                            color = Am.HomeTitle, fontSize = 15.sp,
                         )
                     }
                     LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 28.dp)) {
                         items(savedPresets, key = { it.id }) { p ->
                             Card(Modifier.height(64.dp), onClick = null) {
-                                Text(p.title, Modifier.weight(1f).padding(start = 16.dp), color = Am.Navy, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(p.title, Modifier.weight(1f).padding(start = 16.dp), color = Am.HomeTitle, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Menu(
                                     menu == p.id, { menu = if (it) p.id else null },
                                     "Rename" to HomeIcons.Pencil to { menu = null; renaming = p.id to p.title },
@@ -143,9 +143,9 @@ fun TemplatesTab(projects: ProjectStore, version: Int, onTemplate: (String) -> U
     confirm?.let { (title, action) ->
         AlertDialog(
             onDismissRequest = { confirm = null },
-            title = { Text(title, color = Am.Navy) },
-            dismissButton = { TextButton({ confirm = null }) { Text("Cancel", color = Am.Navy) } },
-            confirmButton = { TextButton({ confirm = null; action() }) { Text("Delete", color = Am.Navy) } },
+            title = { Text(title, color = Am.HomeTitle) },
+            dismissButton = { TextButton({ confirm = null }) { Text("Cancel", color = Am.HomeTitle) } },
+            confirmButton = { TextButton({ confirm = null; action() }) { Text("Delete", color = Am.HomeTitle) } },
             containerColor = Am.Card,
         )
     }
@@ -154,7 +154,7 @@ fun TemplatesTab(projects: ProjectStore, version: Int, onTemplate: (String) -> U
 @Composable
 private fun EmptyText(text: String) {
     Box(Modifier.fillMaxSize().enterFade()) {
-        Text(text, Modifier.align(Alignment.TopCenter).padding(top = 180.dp), color = Am.Navy, fontSize = 24.sp, lineHeight = 33.sp, fontWeight = FontWeight.Bold)
+        Text(text, Modifier.align(Alignment.TopCenter).padding(top = 180.dp), color = Am.HomeTitle, fontSize = 24.sp, lineHeight = 33.sp, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -194,7 +194,7 @@ private fun TemplateCard(
             )
         }
         Column(Modifier.weight(1f).padding(start = 8.dp)) {
-            Text(t.title, color = Am.Navy, fontSize = 17.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(t.title, color = Am.HomeTitle, fontSize = 17.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(8.dp))
             Row {
                 Fact(if (ratio != null) HomeIcons.Aspect else HomeIcons.Resolution, ratio ?: "${scene.width}x${scene.height}")
@@ -250,15 +250,15 @@ internal fun rememberFileBitmap(file: File?, key: Any?): ImageBitmap? {
 private fun RenameDialog(title: String, onDone: (String) -> Unit, onDismiss: () -> Unit) {
     var text by remember { mutableStateOf(title) }
     AlertDialog(
-        onDismissRequest = onDismiss, title = { Text("Rename", color = Am.Navy) },
+        onDismissRequest = onDismiss, title = { Text("Rename", color = Am.HomeTitle) },
         text = {
             BasicTextField(
                 text, { text = it }, Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp)).background(Am.HomeBg).padding(12.dp),
-                textStyle = TextStyle(color = Am.Navy, fontSize = 16.sp), singleLine = true, cursorBrush = SolidColor(Am.Navy),
+                textStyle = TextStyle(color = Am.HomeTitle, fontSize = 16.sp), singleLine = true, cursorBrush = SolidColor(Am.HomeTitle),
             )
         },
-        confirmButton = { TextButton({ onDone(text.ifBlank { title }) }) { Text("Done", color = Am.Navy) } },
-        dismissButton = { TextButton(onDismiss) { Text("Cancel", color = Am.Navy) } },
+        confirmButton = { TextButton({ onDone(text.ifBlank { title }) }) { Text("Done", color = Am.HomeTitle) } },
+        dismissButton = { TextButton(onDismiss) { Text("Cancel", color = Am.HomeTitle) } },
         containerColor = Am.Card,
     )
 }

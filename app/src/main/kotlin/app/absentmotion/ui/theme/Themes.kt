@@ -40,9 +40,11 @@ object Themes {
 
     fun custom(context: Context): Theme? = runCatching { ThemeFile.parse(customFile(context).readText()) }.getOrNull()
 
-    fun palette(context: Context, id: String): Palette =
-        if (id == CUSTOM) custom(context)?.palette ?: Palette.AbsentMotion
+    fun palette(context: Context, id: String, darkMode: Boolean = false): Palette {
+        val base = if (id == CUSTOM) custom(context)?.palette ?: Palette.AbsentMotion
         else Palette.BuiltIn.firstOrNull { it.first == id }?.second ?: Palette.AbsentMotion
+        return if (darkMode) base.withDarkMode() else base
+    }
 
     fun import(context: Context, text: String): Theme {
         val theme = ThemeFile.parse(text)

@@ -1,0 +1,15 @@
+{
+ "id": "strokecolor",
+ "name": "Stroke Color",
+ "category": "drawing",
+ "native": true,
+ "description": "Stroke Color effect.",
+ "params": [
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "color",
+   "default": "#ff2d1ef6"
+  }
+ ]
+}

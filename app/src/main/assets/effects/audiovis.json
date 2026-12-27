@@ -1,0 +1,140 @@
+{
+ "id": "audiovis",
+ "name": "Audio Visualisation+",
+ "category": "other",
+ "native": true,
+ "description": "Audio Visualisation+ visual effect.",
+ "params": [
+  {
+   "id": "color1",
+   "label": "Color 1",
+   "type": "color",
+   "default": "#ff00ff00"
+  },
+  {
+   "id": "color2",
+   "label": "Color 2",
+   "type": "color",
+   "default": "#ffff4444"
+  },
+  {
+   "id": "progressa",
+   "label": "Evolution",
+   "type": "float",
+   "default": 1.0,
+   "min": -1000.0,
+   "max": 1000.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "progressc",
+   "label": "Tolerance",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "amp",
+   "label": "Amplitude",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "position",
+   "label": "Offset",
+   "type": "point",
+   "default": [
+    0.0,
+    0.0
+   ],
+   "min": -10000.0,
+   "max": 10000.0,
+   "step": 0.01
+  },
+  {
+   "id": "stretch",
+   "label": "Stretch",
+   "type": "point",
+   "default": [
+    1.0,
+    1.0
+   ],
+   "min": 0.01,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 0.75,
+   "min": 0.1,
+   "max": 5.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "bright",
+   "label": "Brightness",
+   "type": "float",
+   "default": 1.0,
+   "min": 1.0,
+   "max": 3.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "angle",
+   "label": "Rotate",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 0.5
+  },
+  {
+   "id": "adaptive",
+   "label": "Adaptive to Layer",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "blendMode",
+   "label": "Blend Mode",
+   "type": "select",
+   "default": 0,
+   "choices": [
+    {
+     "label": "NORMAL",
+     "value": 0
+    },
+    {
+     "label": "MULTIPLY",
+     "value": 1
+    },
+    {
+     "label": "SCREEN",
+     "value": 2
+    }
+   ]
+  }
+ ]
+}

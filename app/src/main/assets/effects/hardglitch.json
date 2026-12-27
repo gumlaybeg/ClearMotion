@@ -1,0 +1,142 @@
+{
+ "id": "hardglitch",
+ "name": "Glitch Offset",
+ "category": "distort",
+ "native": true,
+ "description": "Glitch Offset visual effect.",
+ "params": [
+  {
+   "id": "type",
+   "label": "Type",
+   "type": "select",
+   "default": 0,
+   "choices": [
+    {
+     "label": "BLACK BG",
+     "value": 0
+    },
+    {
+     "label": "NORMAL",
+     "value": 1
+    },
+    {
+     "label": "ADD",
+     "value": 2
+    }
+   ]
+  },
+  {
+   "id": "lowThreshold",
+   "label": "Lowthreshold",
+   "type": "float",
+   "default": 0.005,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "highThreshold",
+   "label": "Highthreshold",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "feather",
+   "label": "Feather",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "progress",
+   "label": "Progress",
+   "type": "float",
+   "default": 0.65,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "glitchAmplitude",
+   "label": "Amplitude",
+   "type": "float",
+   "default": 2.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.05,
+   "percent": true
+  },
+  {
+   "id": "seed",
+   "label": "Seed",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.5
+  },
+  {
+   "id": "glitchNarrowness",
+   "label": "Narrownes",
+   "type": "float",
+   "default": 4.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "glitchBlockiness",
+   "label": "Blockiness",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "glitchMinimizer",
+   "label": "Minimizer",
+   "type": "float",
+   "default": 8.0,
+   "min": 0.0,
+   "max": 20.0,
+   "step": 0.025,
+   "percent": true
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "rcolor",
+   "label": "Red Offset",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "gcolor",
+   "label": "Green Offset",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "bcolor",
+   "label": "Blue Offset",
+   "type": "switch",
+   "default": false
+  }
+ ]
+}

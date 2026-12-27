@@ -76,7 +76,7 @@ private fun AboutPage(onClose: () -> Unit, onLicences: () -> Unit) {
         TitleBar("About", HomeIcons.Close, "Close", onClose)
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
             Spacer(Modifier.height(24.dp))
-            Text("AbsentMotion", color = Am.Navy, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+            Text("AbsentMotion", color = Am.HomeTitle, fontSize = 26.sp, fontWeight = FontWeight.Bold)
             if (version.isNotEmpty()) Text("Version $version", Modifier.padding(top = 2.dp), color = Am.HomeMid, fontSize = 14.sp)
             Spacer(Modifier.height(20.dp))
             Body(LICENCE_LINE)
@@ -109,9 +109,9 @@ private fun Body(text: String) = Text(text, color = Am.HomeInk, fontSize = 14.sp
 private fun TitleBar(title: String, icon: ImageVector, description: String, onClick: () -> Unit) {
     Box(Modifier.fillMaxWidth().background(Am.Card).statusBarsPadding().height(49.dp)) {
         Box(Modifier.size(44.dp).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
-            Icon(icon, description, Modifier.size(24.dp), tint = Am.Navy)
+            Icon(icon, description, Modifier.size(24.dp), tint = Am.HomeTitle)
         }
-        Text(title, Modifier.align(Alignment.Center), color = Am.Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        Text(title, Modifier.align(Alignment.Center), color = Am.HomeTitle, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(0.7.dp).background(Am.HomeLine))
     }
 }
@@ -137,7 +137,7 @@ private fun LicencesPage(onBack: () -> Unit) {
                 when (part.heading) {
                     0 -> Text(part.text, Modifier.padding(bottom = gap), color = Am.HomeInk, fontSize = 11.sp, lineHeight = 15.sp, fontFamily = FontFamily.Monospace)
                     else -> Text(
-                        part.text, Modifier.padding(top = if (part.heading == 2) 16.dp else 6.dp, bottom = gap), color = Am.Navy,
+                        part.text, Modifier.padding(top = if (part.heading == 2) 16.dp else 6.dp, bottom = gap), color = Am.HomeTitle,
                         fontSize = if (part.heading == 2) 17.sp else 13.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold,
                     )
                 }

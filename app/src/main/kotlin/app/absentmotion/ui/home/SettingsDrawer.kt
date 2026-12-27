@@ -77,6 +77,7 @@ fun SettingsDrawer(settings: AppSettings) {
                 SwitchRow("Open XML Projects", settings.xmlUpload, enabled = true) { settings.xmlUpload = it }
                 Divider(15.dp)
                 DurationRow(settings)
+                SwitchRow("Dark Mode", settings.darkMode, enabled = true) { settings.darkMode = it }
                 ThemeRow(settings)
                 Spacer(Modifier.height(10.dp))
                 Divider(10.dp)
@@ -101,9 +102,9 @@ fun SettingsDrawer(settings: AppSettings) {
     if (about) AboutScreen { about = false }
     if (demoNote) AlertDialog(
         onDismissRequest = { demoNote = false },
-        title = { Text("Demo Mode is on", color = Am.Navy) },
-        text = { Text("The media picker lists only albums and folders whose name contains Demo.", color = Am.Navy) },
-        confirmButton = { TextButton({ demoNote = false }) { Text("OK", color = Am.Navy) } },
+        title = { Text("Demo Mode is on", color = Am.HomeTitle) },
+        text = { Text("The media picker lists only albums and folders whose name contains Demo.", color = Am.HomeTitle) },
+        confirmButton = { TextButton({ demoNote = false }) { Text("OK", color = Am.HomeTitle) } },
         containerColor = Am.Card,
     )
 }
@@ -167,8 +168,8 @@ private fun DurationRow(settings: AppSettings) {
                 Modifier.fillMaxSize().clip(shape).background(Am.Card).clickable { open = true }.padding(start = 10.dp, end = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("${settings.defaultLayerDuration}s", Modifier.weight(1f), color = Am.Navy, fontSize = 16.sp)
-                Icon(HomeIcons.ChevronDown, null, Modifier.size(24.dp), tint = Am.Navy)
+                Text("${settings.defaultLayerDuration}s", Modifier.weight(1f), color = Am.HomeTitle, fontSize = 16.sp)
+                Icon(HomeIcons.ChevronDown, null, Modifier.size(24.dp), tint = Am.HomeTitle)
             }
             RefMenu(open, { open = false }, Am.Navy, shape, Modifier.width(90.dp), maxHeight = 327.dp) {
                 AppSettings.LAYER_DURATIONS.forEachIndexed { i, seconds ->
@@ -205,8 +206,8 @@ private fun ThemeRow(settings: AppSettings) {
                 Modifier.fillMaxSize().clip(shape).background(Am.Card).clickable { open = true }.padding(start = 10.dp, end = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(settings.themeLabel, Modifier.weight(1f), color = Am.Navy, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Icon(HomeIcons.ChevronDown, null, Modifier.size(24.dp), tint = Am.Navy)
+                Text(settings.themeLabel, Modifier.weight(1f), color = Am.HomeTitle, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Icon(HomeIcons.ChevronDown, null, Modifier.size(24.dp), tint = Am.HomeTitle)
             }
             RefMenu(open, { open = false }, Am.Navy, shape, Modifier.width(210.dp), maxHeight = 327.dp) {
                 for ((id, label) in settings.themes) ThemeItem(label, id == settings.theme) { settings.theme = id; open = false }
@@ -242,7 +243,7 @@ private fun ResamplingChoices(settings: AppSettings) {
                 Modifier.weight(1f).fillMaxHeight().background(if (selected) Am.Navy else Color.Transparent, shape).clickable { settings.audioResampling = index },
                 contentAlignment = Alignment.Center,
             ) {
-                Text(label, color = if (selected) Am.OnNavyAccent else Am.Navy, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                Text(label, color = if (selected) Am.OnNavyAccent else Am.HomeTitle, fontSize = 14.sp, fontWeight = FontWeight.Medium)
             }
         }
     }

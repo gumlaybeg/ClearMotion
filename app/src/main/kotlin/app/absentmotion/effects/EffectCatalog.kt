@@ -29,8 +29,12 @@ data class EffectCatalog(
     }
 
     companion object {
-        val Categories = linkedMapOf("color" to "Color", "blur" to "Blur", "distort" to "Distort", "stylize" to "Stylize",
-            "noise" to "Noise", "repeat" to "Repeat", "key" to "Key", "text" to "Text", "transform" to "Transform", "drawing" to "Drawing")
+        val Categories = linkedMapOf(
+            "color" to "Color", "blur" to "Blur", "distort" to "Distort", "stylize" to "Stylize",
+            "noise" to "Noise", "repeat" to "Repeat", "key" to "Key", "text" to "Text",
+            "transform" to "Transform", "drawing" to "Drawing", "matte" to "Matte",
+            "procedural" to "Procedural", "3d" to "3D", "time" to "Time", "other" to "Other",
+        )
 
         fun read(context: Context): EffectCatalog = parse { context.assets.open("effects/$it") }
 

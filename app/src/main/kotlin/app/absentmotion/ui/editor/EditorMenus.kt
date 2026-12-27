@@ -486,7 +486,7 @@ private fun AspectRow(selected: String, onPick: (Aspect) -> Unit, onCustom: () -
     Row(Modifier.padding(start = 22.dp).height(56.dp), verticalAlignment = Alignment.CenterVertically) {
         Aspects.forEach { a ->
             AspectButton(a.boxW, a.boxH, a.key == selected, onClick = { onPick(a) }) {
-                Text(a.key, color = if (a.key == selected) Am.OnAccent else Am.Navy, fontSize = 10.sp, maxLines = 1)
+                Text(a.key, color = if (a.key == selected) Am.OnAccent else Am.HomeTitle, fontSize = 10.sp, maxLines = 1)
             }
         }
         val custom = selected == CUSTOM
@@ -502,7 +502,7 @@ private fun AspectButton(w: Dp, h: Dp, selected: Boolean, onClick: () -> Unit, c
         val shape = RoundedCornerShape(2.dp)
         Box(
             Modifier.size(w, h).background(if (selected) Am.Accent else Am.Card, shape)
-                .then(if (selected) Modifier.border(1.dp, Am.Navy, shape) else Modifier),
+                .then(if (selected) Modifier.border(1.dp, Am.HomeTitle, shape) else Modifier),
             Alignment.Center, content = content,
         )
     }
@@ -543,8 +543,8 @@ private fun Dropdown(text: String, swatch: Int? = null, options: @Composable Col
                 Swatch(swatch)
                 Spacer(Modifier.width(5.dp))
             }
-            Text(text, Modifier.weight(1f), color = Am.Navy, fontSize = 15.sp, maxLines = 1)
-            Icon(ChromeIcons.ChevronDown, null, Modifier.size(24.dp), tint = Am.Navy)
+            Text(text, Modifier.weight(1f), color = Am.HomeTitle, fontSize = 15.sp, maxLines = 1)
+            Icon(ChromeIcons.ChevronDown, null, Modifier.size(24.dp), tint = Am.HomeTitle)
         }
         Presence(open) {
             Popup(DropdownPosition, { open = false }, PopupProperties(focusable = true)) {
@@ -622,11 +622,11 @@ private fun SizeField(value: String, onValue: (String) -> Unit, onLeave: () -> U
             if (focused && !it.isFocused) onLeave()
             focused = it.isFocused
         },
-        textStyle = TextStyle(color = Am.Navy, fontSize = 15.sp, textAlign = TextAlign.Center),
+        textStyle = TextStyle(color = Am.HomeTitle, fontSize = 15.sp, textAlign = TextAlign.Center),
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
         keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),
-        cursorBrush = SolidColor(Am.Navy),
+        cursorBrush = SolidColor(Am.HomeTitle),
         decorationBox = { inner -> Box(Modifier.fillMaxSize(), Alignment.Center) { inner() } },
     )
 }

@@ -392,6 +392,32 @@ data class Palette(
 
         val BuiltIn: List<Pair<String, Palette>> = listOf("AbsentMotion" to AbsentMotion, "Daylight" to Daylight)
     }
+
+    fun withDarkMode(): Palette {
+        val editor = if (TopBar.luminance() > 0.5f) AbsentMotion else this
+        return editor.copy(
+            HomeBg = Color(0xFF000000),
+            Card = Color(0xFF1C1C1E),
+            SheetBg = Color(0xFF1C1C1E),
+            Navy = Color(0xFF3A3A3C),
+            HomeAccent = Color(0xFF0A84FF),
+            OnNavy = Color(0xFFFFFFFF),
+            OnNavyAccent = Color(0xFF66B2FF),
+            NavyHi = Color(0xFF48484A),
+            NavyLine = Color(0xFF525256),
+            HomeInk = Color(0xFFF5F5F7),
+            HomeMid = Color(0xFFB0B0B8),
+            HomeDim = Color(0xFFA8A8B2),
+            HomeFaint = Color(0xFF8E8E93),
+            HomeLine = Color(0xFF38383A),
+            HomePanel = Color(0xFF2C2C2E),
+            HomeDrawer = Color(0xFF121214),
+            SwitchOff = Color(0xFF39393D),
+            Thumb = Color(0xFFFFFFFF),
+            MenuScrim = Color(0xCC000000),
+            PressHome = Color(0x18FFFFFF),
+        )
+    }
 }
 
 object Am {
@@ -399,6 +425,7 @@ object Am {
 
     val editorIsLight: Boolean get() = palette.TopBar.luminance() > 0.5f
     val homeIsLight: Boolean get() = palette.HomeBg.luminance() > 0.5f
+    val HomeTitle: Color get() = if (homeIsLight) palette.Navy else palette.HomeInk
 
     val TopBar: Color get() = palette.TopBar
     val PreviewBg: Color get() = palette.PreviewBg

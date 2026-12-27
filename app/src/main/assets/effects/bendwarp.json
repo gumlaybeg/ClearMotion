@@ -1,0 +1,92 @@
+{
+ "id": "bendwarp",
+ "name": "Bend",
+ "category": "distort",
+ "native": true,
+ "description": "Bend effect.",
+ "params": [
+  {
+   "id": "originType",
+   "label": "Origin",
+   "type": "select",
+   "default": 3,
+   "choices": [
+    {
+     "label": "Left",
+     "value": 0
+    },
+    {
+     "label": "Right",
+     "value": 1
+    },
+    {
+     "label": "Top",
+     "value": 2
+    },
+    {
+     "label": "Bottom",
+     "value": 3
+    }
+   ]
+  },
+  {
+   "id": "amount",
+   "label": "Angle",
+   "type": "angle",
+   "default": 0.0,
+   "min": -180.0,
+   "max": 180.0,
+   "step": 0.1
+  },
+  {
+   "id": "offset",
+   "label": "Start Point",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "oppositeType",
+   "label": "Before Start",
+   "type": "select",
+   "default": 0,
+   "choices": [
+    {
+     "label": "Before Offset Freeze",
+     "value": 0
+    },
+    {
+     "label": "Before Offset Bend Same",
+     "value": 1
+    },
+    {
+     "label": "Before Offset Bend Opposite",
+     "value": 2
+    }
+   ]
+  },
+  {
+   "id": "highLimit",
+   "label": "Tune Head",
+   "type": "float",
+   "default": 0.75,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "lowLimit",
+   "label": "Tune Tail",
+   "type": "float",
+   "default": 0.25,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01,
+   "percent": true
+  }
+ ]
+}

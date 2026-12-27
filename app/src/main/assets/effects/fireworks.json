@@ -1,0 +1,133 @@
+{
+ "id": "fireworks",
+ "name": "Firework Particle",
+ "category": "other",
+ "native": true,
+ "description": "Firework Particle visual effect.",
+ "params": [
+  {
+   "id": "blendMode",
+   "label": "Blend Mode",
+   "type": "select",
+   "default": 0,
+   "choices": [
+    {
+     "label": "NORMAL",
+     "value": 0
+    },
+    {
+     "label": "SCREEN",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "id": "position",
+   "label": "Offset",
+   "type": "point",
+   "default": [
+    0.0,
+    0.0
+   ],
+   "min": -10000.0,
+   "max": 10000.0,
+   "step": 0.01
+  },
+  {
+   "id": "progress",
+   "label": "Progress",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "orientX",
+   "label": "Orient X",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 180.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "orientY",
+   "label": "Orient Y",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 180.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "bright",
+   "label": "Brightness",
+   "type": "float",
+   "default": 1.0,
+   "min": 1.0,
+   "max": 3.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "AMOUNT",
+   "label": "Amount",
+   "type": "float",
+   "default": 6.0,
+   "min": 0.0,
+   "max": 20.0,
+   "step": 1.0
+  },
+  {
+   "id": "SPARKS",
+   "label": "Sparks",
+   "type": "float",
+   "default": 10.0,
+   "min": 0.0,
+   "max": 20.0,
+   "step": 1.0
+  },
+  {
+   "id": "onecolor",
+   "label": "One Color Mode",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "color1",
+   "label": "Color",
+   "type": "color",
+   "default": "#ff000000"
+  },
+  {
+   "id": "color2",
+   "label": "Color",
+   "type": "color",
+   "default": "#ffffffff"
+  }
+ ]
+}

@@ -203,15 +203,15 @@ private fun TopBar(onMenu: () -> Unit, onReceive: (() -> Unit)? = null) {
     if (onReceive == null) {
         Box(Modifier.fillMaxWidth().height(57.dp)) {
             Box(Modifier.align(Alignment.CenterStart).size(50.dp).clickable(onClick = onMenu), contentAlignment = Alignment.Center) {
-                Icon(HomeIcons.Menu, "Settings", Modifier.size(24.dp), tint = Am.Navy)
+                Icon(HomeIcons.Menu, "Settings", Modifier.size(24.dp), tint = Am.HomeTitle)
             }
-            Text("AbsentMotion", Modifier.align(Alignment.Center), color = Am.Navy, fontSize = 22.sp, fontWeight = FontWeight.Medium)
+            Text("AbsentMotion", Modifier.align(Alignment.Center), color = Am.HomeTitle, fontSize = 22.sp, fontWeight = FontWeight.Medium)
         }
     } else Row(Modifier.fillMaxWidth().height(57.dp).padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(46.dp).clickable(onClick = onMenu), contentAlignment = Alignment.Center) {
-            Icon(HomeIcons.Menu, "Settings", Modifier.size(24.dp), tint = Am.Navy)
+            Icon(HomeIcons.Menu, "Settings", Modifier.size(24.dp), tint = Am.HomeTitle)
         }
-        Text("AbsentMotion", Modifier.weight(1f), color = Am.Navy, fontSize = 20.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+        Text("AbsentMotion", Modifier.weight(1f), color = Am.HomeTitle, fontSize = 20.sp, fontWeight = FontWeight.Medium, maxLines = 1)
         androidx.compose.material3.Button(
             onClick = onReceive, modifier = Modifier.height(36.dp), shape = RoundedCornerShape(8.dp),
             colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = Am.Navy, contentColor = Am.OnNavyAccent),
@@ -307,9 +307,9 @@ private fun ProjectsPane(
     deleting?.let { target ->
         AlertDialog(
             onDismissRequest = { deleting = null },
-            title = { Text(if (target.isElement) "Delete this asset?" else "Delete this project?", color = Am.Navy) },
-            dismissButton = { TextButton({ deleting = null }) { Text("Cancel", color = Am.Navy) } },
-            confirmButton = { TextButton({ deleting = null; onDelete(target.id) }) { Text("Delete", color = Am.Navy) } },
+            title = { Text(if (target.isElement) "Delete this asset?" else "Delete this project?", color = Am.HomeTitle) },
+            dismissButton = { TextButton({ deleting = null }) { Text("Cancel", color = Am.HomeTitle) } },
+            confirmButton = { TextButton({ deleting = null; onDelete(target.id) }) { Text("Delete", color = Am.HomeTitle) } },
             containerColor = Am.Card,
         )
     }
@@ -321,9 +321,9 @@ internal fun UploadCard(onUpload: () -> Unit) {
         Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Am.Card).padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(HomeIcons.Upload, null, Modifier.size(48.dp), tint = Am.Navy)
+        Icon(HomeIcons.Upload, null, Modifier.size(48.dp), tint = Am.HomeTitle)
         Spacer(Modifier.width(8.dp))
-        Text("Import a project file", Modifier.weight(1f), color = Am.Navy, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+        Text("Import a project file", Modifier.weight(1f), color = Am.HomeTitle, fontSize = 16.sp, fontWeight = FontWeight.Medium)
         Spacer(Modifier.width(16.dp))
         Box(
             Modifier.height(40.dp).clip(RoundedCornerShape(14.dp)).background(Am.Navy).clickable(onClick = onUpload).padding(horizontal = 16.dp),
@@ -336,27 +336,27 @@ internal fun UploadCard(onUpload: () -> Unit) {
 private fun ImportDialog(reports: List<ImportReport>, onDismiss: () -> Unit, onOpen: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Import complete", color = Am.Navy) },
+        title = { Text("Import complete", color = Am.HomeTitle) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 for (report in reports) {
-                    if (reports.size > 1) Text(report.title, Modifier.padding(top = 8.dp), color = Am.Navy, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    if (reports.size > 1) Text(report.title, Modifier.padding(top = 8.dp), color = Am.HomeTitle, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     for ((heading, lines) in report.sections) {
-                        Text(heading, Modifier.padding(top = 8.dp), color = Am.Navy, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-                        for (line in lines) Text("\u2022 $line", color = Am.Navy, fontSize = 14.sp, lineHeight = 19.sp)
+                        Text(heading, Modifier.padding(top = 8.dp), color = Am.HomeTitle, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                        for (line in lines) Text("\u2022 $line", color = Am.HomeTitle, fontSize = 14.sp, lineHeight = 19.sp)
                     }
                 }
             }
         },
-        dismissButton = { TextButton(onDismiss) { Text("OK", color = Am.Navy) } },
-        confirmButton = { TextButton(onOpen) { Text("Open", color = Am.Navy) } },
+        dismissButton = { TextButton(onDismiss) { Text("OK", color = Am.HomeTitle) } },
+        confirmButton = { TextButton(onOpen) { Text("Open", color = Am.HomeTitle) } },
         containerColor = Am.Card,
     )
 }
 
 @Composable
 internal fun DateLabel(text: String, first: Boolean) {
-    Text(text, Modifier.padding(top = if (first) 0.dp else 12.dp, bottom = 12.dp), color = Am.Navy, fontSize = 15.sp, lineHeight = 19.sp)
+    Text(text, Modifier.padding(top = if (first) 0.dp else 12.dp, bottom = 12.dp), color = Am.HomeTitle, fontSize = 15.sp, lineHeight = 19.sp)
 }
 
 private fun listRows(list: List<ProjectInfo>, byName: Boolean): List<ListRow> =
@@ -392,11 +392,11 @@ internal fun Chip(text: String, selected: Boolean, onClick: () -> Unit) {
 private fun ListHeader(title: String?, byName: Boolean, onSort: (Boolean) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(title.orEmpty(), Modifier.weight(1f), color = Am.Navy, fontSize = 19.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        Text(title.orEmpty(), Modifier.weight(1f), color = Am.HomeTitle, fontSize = 19.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         Box {
             Row(Modifier.height(48.dp).clickable { open = true }, verticalAlignment = Alignment.CenterVertically) {
-                Text(if (byName) "Sort by Name" else "Sort by Date", color = Am.Navy, fontSize = 15.sp)
-                Icon(HomeIcons.ChevronDown, null, Modifier.size(24.dp), tint = Am.Navy)
+                Text(if (byName) "Sort by Name" else "Sort by Date", color = Am.HomeTitle, fontSize = 15.sp)
+                Icon(HomeIcons.ChevronDown, null, Modifier.size(24.dp), tint = Am.HomeTitle)
             }
             RefMenu(open, { open = false }, Am.Card, RoundedCornerShape(14.dp), Modifier.width(211.dp)) {
                 SortRow("Name", byName) { open = false; onSort(true) }
@@ -412,7 +412,7 @@ private fun SortRow(label: String, selected: Boolean, onClick: () -> Unit) {
         Text(label, Modifier.weight(1f), color = Am.HomeInk, fontSize = 16.sp)
         RadioButton(
             selected, onClick,
-            colors = RadioButtonDefaults.colors(selectedColor = Am.Navy, unselectedColor = Am.HomeDim),
+            colors = RadioButtonDefaults.colors(selectedColor = Am.HomeTitle, unselectedColor = Am.HomeDim),
         )
     }
 }
@@ -440,7 +440,7 @@ private fun ProjectCard(
         Thumbnail(info, version, thumbs, Modifier.padding(8.dp))
         Column(Modifier.padding(start = 104.dp, top = 16.dp, end = 52.dp)) {
             Text(
-                info.title, color = Am.Navy, fontSize = 17.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold,
+                info.title, color = Am.HomeTitle, fontSize = 17.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold,
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
             Spacer(Modifier.height(8.dp))
@@ -557,11 +557,11 @@ private fun EmptyState(element: Boolean, arrow: Boolean = true) {
         Column(Modifier.fillMaxWidth().padding(top = 243.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 if (element) "No assets saved yet" else "No projects yet",
-                color = Am.Navy, fontSize = 24.sp, lineHeight = 33.sp, fontWeight = FontWeight.Bold,
+                color = Am.HomeTitle, fontSize = 24.sp, lineHeight = 33.sp, fontWeight = FontWeight.Bold,
             )
             if (element) {
                 Spacer(Modifier.height(8.dp))
-                Text(PromptText, color = Am.Navy, fontSize = 17.sp, lineHeight = 22.sp, textAlign = TextAlign.Center)
+                Text(PromptText, color = Am.HomeTitle, fontSize = 17.sp, lineHeight = 22.sp, textAlign = TextAlign.Center)
             }
         }
         if (arrow) Icon(HomeIcons.ArrowDown, null, Modifier.align(Alignment.BottomCenter).padding(bottom = 28.dp).size(56.dp), tint = Am.HomeInk)
@@ -603,9 +603,9 @@ private fun BottomBar(onNew: () -> Unit, page: Int, onPage: (Int) -> Unit, modif
 @Composable
 private fun BarItem(label: String, icon: ImageVector, onClick: () -> Unit) {
     Column(Modifier.width(78.dp).height(48.dp).clickable(onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally) {
-        Icon(icon, null, Modifier.size(24.dp), tint = Am.Navy)
+        Icon(icon, null, Modifier.size(24.dp), tint = Am.HomeTitle)
         Spacer(Modifier.height(8.dp))
-        Text(label, color = Am.Navy, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+        Text(label, color = Am.HomeTitle, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, maxLines = 1)
     }
 }
 

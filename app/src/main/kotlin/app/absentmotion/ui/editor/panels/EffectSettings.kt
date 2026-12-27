@@ -90,7 +90,7 @@ internal fun PropertyLabel(label: String, active: Boolean, enabled: Boolean, mod
 @Composable
 internal fun EffectNumbers(state: EditorState, param: EffectParam, raw: String, enabled: Boolean, active: Boolean,
                           select: () -> Unit, set: (String, Boolean) -> Unit) {
-    val count = if (param.kind == "point") 2 else 1
+    val count = when (param.kind) { "point" -> 2; "xyz" -> 3; else -> 1 }
     val parsed = raw.split(',').map { it.trim().toFloatOrNull() ?: 0f }
     fun stored(v: List<Float>) = v.joinToString(",")
     val values = List(count) { parsed.getOrElse(it) { 0f } }
@@ -105,14 +105,15 @@ internal fun EffectNumbers(state: EditorState, param: EffectParam, raw: String, 
     }
     val decimals = param.step.toBigDecimal().stripTrailingZeros().scale().coerceAtLeast(0).let { if (percent) (it - 2).coerceAtLeast(0) else it }
     val unit = if (percent) "%" else if (param.kind == "angle") "°" else ""
+    val axisLabels = listOf("X", "Y", "Z")
     fun keypad(index: Int) {
-        state.keypad = KeypadRequest(values.mapIndexed { i, v -> KeypadField(if (count == 1) param.label else listOf("X", "Y")[i], v * factor) }, index) { next ->
+        state.keypad = KeypadRequest(values.mapIndexed { i, v -> KeypadField(if (count == 1) param.label else axisLabels[i], v * factor) }, index) { next ->
             set(stored(next.map { v -> (v/factor).coerceIn(param.min, param.max) }), false)
         }
     }
     fun tap(index: Int) { if (active && component == index) keypad(index) else { component = index; select() } }
     val scalarRuler = count == 1
-    Row(Modifier.fillMaxWidth().height(57.dp)
+    Row(Modifier.fillMaxWidth().height(if (count == 3) 82.dp else 57.dp)
         .then(if (scalarRuler) Modifier.padding(start = 3.dp) else Modifier.padding(3.dp))
         .alpha(if (enabled) 1f else 0.35f), verticalAlignment = Alignment.CenterVertically) {
         PropertyLabel(param.label, active, enabled, Modifier.width(75.dp).height(45.dp), select)
@@ -135,7 +136,7 @@ internal fun EffectNumbers(state: EditorState, param: EffectParam, raw: String, 
         Column(Modifier.padding(horizontal = 2.dp, vertical = 4.dp).fillMaxHeight(), Arrangement.spacedBy(2.dp)) {
             values.forEachIndexed { i, value ->
                 Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (i == 0) "X:" else "Y:", Modifier.padding(end = 5.dp), color = Am.Caption, fontSize = 10.sp)
+                    Text("${axisLabels[i]}:", Modifier.padding(end = 5.dp), color = Am.Caption, fontSize = 10.sp)
                     ValueBox(formatFixed(value * factor, decimals), i == component, active && i == component, Modifier.width(55.dp).fillMaxHeight(), 5.5f, enabled) { tap(i) }
                 }
             }

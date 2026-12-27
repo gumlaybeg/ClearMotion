@@ -21,9 +21,10 @@ class AppSettings(private val context: Context) {
     private var xmlUploadState by mutableStateOf(prefs.getBoolean("xmlUpload", false))
 
     private var themeState by mutableStateOf(prefs.getString("theme", Themes.DEFAULT)!!)
+    private var darkModeState by mutableStateOf(prefs.getBoolean("darkMode", false))
     private var customThemeState by mutableStateOf(Themes.custom(context)?.let { it.name ?: "" })
 
-    init { Am.palette = Themes.palette(context, themeState) }
+    init { Am.palette = Themes.palette(context, themeState, darkModeState) }
 
     private var savedColoursState by mutableStateOf(
         prefs.getString("savedColours", null)?.split(',')?.mapNotNull { it.toIntOrNull() } ?: listOf(0x264653, 0x2A9D8F, 0xE9C46A, 0xE76F51),
@@ -53,12 +54,20 @@ class AppSettings(private val context: Context) {
         get() = xmlUploadState
         set(value) { xmlUploadState = value; prefs.edit().putBoolean("xmlUpload", value).apply() }
 
+    var darkMode: Boolean
+        get() = darkModeState
+        set(value) {
+            darkModeState = value
+            prefs.edit().putBoolean("darkMode", value).apply()
+            Am.palette = Themes.palette(context, themeState, value)
+        }
+
     var theme: String
         get() = themeState
         set(value) {
             themeState = value
             prefs.edit().putString("theme", value).apply()
-            Am.palette = Themes.palette(context, value)
+            Am.palette = Themes.palette(context, value, darkModeState)
         }
 
     val themes: List<Pair<String, String>>

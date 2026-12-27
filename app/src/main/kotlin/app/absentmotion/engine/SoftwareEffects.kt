@@ -104,6 +104,21 @@ internal object SoftwareEffects {
                         }
                     }
                 }
+                "absent.vshake", "absent.vshakenew" -> {
+                    val speed = propFloat(fx, "speed", t, propFloat(fx, "SPEEED", t, 6f))
+                    val amp = propFloat(fx, "mag", t, propFloat(fx, "strength", t, propFloat(fx, "intensity", t, 18f)))
+                    val s = timeSec * speed
+                    dx += (sin(s * 2.1f) * 0.7f + cos(s * 4.7f) * 0.3f) * amp
+                    dy += (cos(s * 2.9f) * 0.7f + sin(s * 5.3f) * 0.3f) * amp
+                    dAngle += sin(s * 1.9f) * (amp * 0.08f)
+                }
+                "absent.objectevo" -> {
+                    val speed = propFloat(fx, "speed", t, 1f)
+                    val amp = propFloat(fx, "amplitude", t, propFloat(fx, "amount", t, 12f))
+                    dx += sin(timeSec * speed * 1.8f) * amp
+                    dy += cos(timeSec * speed * 1.3f) * amp
+                    dAngle += sin(timeSec * speed) * 4f
+                }
             }
         }
         return TransformDelta(dx, dy, dz, dAngle)
@@ -331,9 +346,10 @@ internal object SoftwareEffects {
                     applySolid(current, color)
                 }
                 "absent.glow" -> {
-                    val radius = (propFloat(fx, "radius", t, 12f) * 0.4f).roundToInt().coerceIn(1, 20)
-                    val intensity = propFloat(fx, "intensity", t, 1f).coerceIn(0f, 3f)
-                    applyGlow(current, radius, intensity)
+                    val rawRadius = propFloat(fx, "radius", t, 100f)
+                    val radius = (rawRadius * 0.16f).roundToInt().coerceIn(1, 22)
+                    val alpha = propFloat(fx, "alpha", t, propFloat(fx, "intensity", t, 0.75f)).coerceIn(0f, 3f)
+                    applyGlow(current, radius, alpha)
                 }
                 "absent.vignette" -> {
                     val amount = propFloat(fx, "amount", t, 0.5f).coerceIn(0f, 1f)
@@ -349,7 +365,9 @@ internal object SoftwareEffects {
                 "absent.posterize" -> applyPosterize(current, propFloat(fx, "levels", t, 4f).roundToInt().coerceIn(2, 32))
                 "absent.chromakey" -> applyChromaKey(current, propColor(fx, "color", t, 0xFF00FF00.toInt()), propFloat(fx, "tolerance", t, 0.3f))
                 "absent.lumakey" -> applyLumaKey(current, propFloat(fx, "threshold", t, 0.2f))
-                else -> current
+                else -> ExtendedEffects.apply(id, current, fx, t, timeMs)
+                    ?: ProceduralEffects.apply(id, current, fx, t, timeMs)
+                    ?: current
             }
             if (next !== current && current !== src) current.recycle()
             current = next
@@ -381,6 +399,8 @@ internal object SoftwareEffects {
             0f, 0f, 0f, 1f, 0f,
         ))
     }
+
+    internal fun boxBlurPublic(src: Bitmap, radius: Int, passes: Int = 2): Bitmap = applyBoxBlur(src, radius, passes)
 
     private fun applyBoxBlur(src: Bitmap, radius: Int, passes: Int = 2): Bitmap {
         if (radius <= 0 || src.width < 2 || src.height < 2) return src

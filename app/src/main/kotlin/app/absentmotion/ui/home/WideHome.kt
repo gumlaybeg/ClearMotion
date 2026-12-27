@@ -39,7 +39,7 @@ internal val WideCard = Modifier.widthIn(max = 420.dp)
 @Composable
 internal fun WideHeader(page: Int, tab: Int, onTab: (page: Int, tab: Int) -> Unit, onSettings: () -> Unit, onReceive: (() -> Unit)?, onNew: () -> Unit) {
     Row(Modifier.fillMaxWidth().height(72.dp).padding(horizontal = 20.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-        Text("AbsentMotion", color = Am.Navy, fontSize = 22.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+        Text("AbsentMotion", color = Am.HomeTitle, fontSize = 22.sp, fontWeight = FontWeight.Medium, maxLines = 1)
         Spacer(Modifier.width(16.dp))
         Chip("Projects", page == 0 && tab == 0) { onTab(0, 0) }
         Chip("Assets", page == 0 && tab == 1) { onTab(0, 1) }
@@ -47,7 +47,7 @@ internal fun WideHeader(page: Int, tab: Int, onTab: (page: Int, tab: Int) -> Uni
         Spacer(Modifier.weight(1f))
         HeaderButton("New project", HomeIcons.Plus, Am.Accent, Am.OnAccent, onNew)
         if (onReceive != null) HeaderButton("Receive from phone", HomeIcons.Receive, Am.Navy, Am.OnNavyAccent, onReceive)
-        HeaderButton("Settings", ChromeIcons.Gear, Am.Card, Am.Navy, onSettings)
+        HeaderButton("Settings", ChromeIcons.Gear, Am.Card, Am.HomeTitle, onSettings)
     }
 }
 

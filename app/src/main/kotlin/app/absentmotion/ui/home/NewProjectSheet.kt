@@ -214,7 +214,7 @@ private fun SheetBody(form: Form, onClose: () -> Unit, onCreate: () -> Unit) {
             Modifier.align(Alignment.CenterHorizontally).size(60.dp).clickable(onClick = onClose),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(HomeIcons.Close, "Cancel", Modifier.size(24.dp), tint = Am.Navy)
+            Icon(HomeIcons.Close, "Cancel", Modifier.size(24.dp), tint = Am.HomeTitle)
         }
     }
 }
@@ -238,7 +238,7 @@ private fun Segment(text: String, selected: Boolean, modifier: Modifier, onClick
             .clip(FieldShape).clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, color = if (selected) Am.OnNavyAccent else Am.Navy, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+        Text(text, color = if (selected) Am.OnNavyAccent else Am.HomeTitle, fontSize = 15.sp, fontWeight = FontWeight.Medium)
     }
 }
 
@@ -248,7 +248,7 @@ private fun NameField(form: Form) {
         BasicTextField(
             form.name, { form.name = it },
             Modifier.align(Alignment.CenterStart).fillMaxWidth().padding(start = 4.dp, end = 40.dp),
-            textStyle = TextStyle(color = Ink, fontSize = 16.sp), singleLine = true, cursorBrush = SolidColor(Am.Navy),
+            textStyle = TextStyle(color = Ink, fontSize = 16.sp), singleLine = true, cursorBrush = SolidColor(Am.HomeTitle),
         )
         Box(Modifier.align(Alignment.TopStart).offset(y = 31.dp).padding(horizontal = 4.dp).fillMaxWidth().height(1.dp).background(Am.HomeMid))
         Box(
@@ -265,7 +265,7 @@ private fun AspectRow(form: Form) {
     Row(Modifier.padding(start = 27.dp).height(56.dp)) {
         Aspects.forEach { a ->
             AspectButton(a.boxW, a.boxH, form.aspect == a.key, onClick = { form.aspect = a.key }) {
-                Text(a.key, color = if (form.aspect == a.key) Am.OnAccent else Am.Navy, fontSize = 10.sp, maxLines = 1)
+                Text(a.key, color = if (form.aspect == a.key) Am.OnAccent else Am.HomeTitle, fontSize = 10.sp, maxLines = 1)
             }
         }
         val custom = form.aspect == CUSTOM
@@ -281,9 +281,9 @@ private fun AspectButton(w: Dp, h: Dp, selected: Boolean, onClick: () -> Unit, c
         val frame = Modifier.size(w, h)
         val look = if (selected) {
             val shape = RoundedCornerShape(2.dp)
-            Modifier.background(Am.Accent, shape).border(1.dp, Am.Navy, shape)
+            Modifier.background(Am.Accent, shape).border(1.dp, Am.HomeTitle, shape)
         } else {
-            Modifier.background(Am.Card).corners(Am.Navy)
+            Modifier.background(Am.Card).corners(Am.HomeTitle)
         }
         Box(frame.then(look), contentAlignment = Alignment.Center, content = content)
     }
@@ -312,7 +312,7 @@ private fun FormRow(label: String, details: List<String> = emptyList(), field: @
             Modifier.width(140.dp).align(if (details.isEmpty()) Alignment.CenterVertically else Alignment.Top)
                 .wrapContentHeight(Alignment.Top, unbounded = true),
         ) {
-            Text(label, color = Am.Navy, fontSize = 16.sp, lineHeight = 22.sp)
+            Text(label, color = Am.HomeTitle, fontSize = 16.sp, lineHeight = 22.sp)
             details.forEach { Text(it, color = DimText, fontSize = 10.sp, lineHeight = 13.sp) }
         }
         Box(Modifier.width(180.dp).fillMaxHeight()) { field() }
@@ -406,7 +406,7 @@ private fun Swatch(argb: Int) {
 private fun CustomSize(form: Form) {
     Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
         NumberField(form.customW, form::editWidth, form::commitSides, Modifier.width(68.dp))
-        val tint = if (form.linked) Am.Navy else Am.HomeFaint
+        val tint = if (form.linked) Am.HomeTitle else Am.HomeFaint
         Box(Modifier.size(44.dp).clickable(onClick = form::toggleLink), contentAlignment = Alignment.Center) {
             Box(Modifier.size(27.dp).border(1.dp, tint, CircleShape), contentAlignment = Alignment.Center) {
                 Icon(HomeIcons.Link, "Link", Modifier.size(20.dp), tint = tint)
@@ -424,7 +424,7 @@ private fun NumberField(value: String, onChange: (String) -> Unit, onLeave: () -
         textStyle = TextStyle(color = Am.HomeInk, fontSize = 16.sp, textAlign = TextAlign.Center),
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        cursorBrush = SolidColor(Am.Navy),
+        cursorBrush = SolidColor(Am.HomeTitle),
         decorationBox = { inner -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { inner() } },
     )
 }

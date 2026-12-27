@@ -1,0 +1,278 @@
+{
+ "id": "particle3d",
+ "name": "3D Particles (Beta)",
+ "category": "3d",
+ "native": true,
+ "description": "3D Particles (Beta) visual effect.",
+ "params": [
+  {
+   "id": "autop",
+   "label": "Auto Progress",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "AMOUNT",
+   "label": "Amount",
+   "type": "float",
+   "default": 3.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 1.0
+  },
+  {
+   "id": "ROT",
+   "label": "Rotation",
+   "type": "xyz",
+   "default": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "min": -10000.0,
+   "max": 10000.0,
+   "step": 0.1
+  },
+  {
+   "id": "scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 50.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "PROGRESS",
+   "label": "Progress",
+   "type": "float",
+   "default": 1.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "SPEED",
+   "label": "Speed AutoProg",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "angle",
+   "label": "Angle UV",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 0.5
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "color1",
+   "label": "Color BG",
+   "type": "color",
+   "default": "#00000000"
+  },
+  {
+   "id": "color2",
+   "label": "Color FG",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "SPLITXYZ",
+   "label": "Enabled",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "ROT2",
+   "label": "X Cam",
+   "type": "float",
+   "default": 0.0,
+   "min": -1000.0,
+   "max": 1000.0,
+   "step": 0.01
+  },
+  {
+   "id": "ROT3",
+   "label": "Y Cam",
+   "type": "float",
+   "default": 0.0,
+   "min": -1000.0,
+   "max": 1000.0,
+   "step": 0.01
+  },
+  {
+   "id": "ROT4",
+   "label": "Z Cam",
+   "type": "float",
+   "default": 0.0,
+   "min": -1000.0,
+   "max": 1000.0,
+   "step": 0.01
+  },
+  {
+   "id": "fParticleSize",
+   "label": "Size",
+   "type": "float",
+   "default": 0.015,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.0005
+  },
+  {
+   "id": "fLength",
+   "label": "Length",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "FSEED",
+   "label": "Seeds",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 200.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "fMinDist",
+   "label": "Min Dist",
+   "type": "float",
+   "default": 0.75,
+   "min": 0.1,
+   "max": 100.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "fMaxDist",
+   "label": "Max Dist",
+   "type": "float",
+   "default": 5.0,
+   "min": 0.1,
+   "max": 100.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "fRepeatMin",
+   "label": "Repeat Min",
+   "type": "float",
+   "default": 10.0,
+   "min": 1.0,
+   "max": 200.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "fRepeatMax",
+   "label": "Repeat Max",
+   "type": "float",
+   "default": 2.0,
+   "min": 1.0,
+   "max": 100.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "fDepthFade",
+   "label": "Depth Fade",
+   "type": "float",
+   "default": 0.8,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "fBrightness",
+   "label": "Brightness",
+   "type": "float",
+   "default": 10.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1,
+   "percent": true
+  },
+  {
+   "id": "position",
+   "label": "Offset",
+   "type": "point",
+   "default": [
+    0.0,
+    0.0
+   ],
+   "min": -10000.0,
+   "max": 10000.0,
+   "step": 0.01
+  },
+  {
+   "id": "stretch",
+   "label": "Stretch",
+   "type": "point",
+   "default": [
+    1.0,
+    1.0
+   ],
+   "min": 0.01,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "hardness",
+   "label": "Hard/Brightness",
+   "type": "float",
+   "default": 1.0,
+   "min": 1.0,
+   "max": 3.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "blendMode",
+   "label": "Blendmode",
+   "type": "select",
+   "default": 3,
+   "choices": [
+    {
+     "label": "NORMAL",
+     "value": 0
+    },
+    {
+     "label": "LAYER",
+     "value": 3
+    },
+    {
+     "label": "MULTIPLY",
+     "value": 1
+    },
+    {
+     "label": "SCREEN",
+     "value": 2
+    }
+   ]
+  }
+ ]
+}

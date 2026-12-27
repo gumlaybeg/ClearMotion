@@ -1,0 +1,18 @@
+{
+ "id": "timequant",
+ "name": "Time Quantization",
+ "category": "time",
+ "native": true,
+ "description": "Time Quantization effect.",
+ "params": [
+  {
+   "id": "stepsPerSecond",
+   "label": "Steps Per Sec",
+   "type": "float",
+   "default": 5.0,
+   "min": 1.0,
+   "max": 120.0,
+   "step": 1.0
+  }
+ ]
+}

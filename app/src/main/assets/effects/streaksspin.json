@@ -1,0 +1,146 @@
+{
+ "id": "streaksspin",
+ "name": "Spin Streaks",
+ "category": "blur",
+ "native": true,
+ "description": "Spin Streaks effect.",
+ "params": [
+  {
+   "id": "centerPoint",
+   "label": "Center",
+   "type": "point",
+   "default": [
+    0.0,
+    0.0
+   ],
+   "min": -10000.0,
+   "max": 10000.0,
+   "step": 0.01
+  },
+  {
+   "id": "angle",
+   "label": "Sweep",
+   "type": "angle",
+   "default": 5.0,
+   "min": 0.0,
+   "max": 60.0,
+   "step": 0.1
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "bias",
+   "label": "Bias",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "rmode",
+   "label": "R",
+   "type": "select",
+   "default": 1,
+   "choices": [
+    {
+     "label": "Minimum 4char Abbreviation",
+     "value": 0
+    },
+    {
+     "label": "Maximum 4char Abbreviation",
+     "value": 1
+    },
+    {
+     "label": "Average 4char Abbreviation",
+     "value": 3
+    },
+    {
+     "label": "Off 4char Abbreviation",
+     "value": 2
+    }
+   ]
+  },
+  {
+   "id": "gmode",
+   "label": "G",
+   "type": "select",
+   "default": 1,
+   "choices": [
+    {
+     "label": "Minimum 4char Abbreviation",
+     "value": 0
+    },
+    {
+     "label": "Maximum 4char Abbreviation",
+     "value": 1
+    },
+    {
+     "label": "Average 4char Abbreviation",
+     "value": 3
+    },
+    {
+     "label": "Off 4char Abbreviation",
+     "value": 2
+    }
+   ]
+  },
+  {
+   "id": "bmode",
+   "label": "B",
+   "type": "select",
+   "default": 1,
+   "choices": [
+    {
+     "label": "Minimum 4char Abbreviation",
+     "value": 0
+    },
+    {
+     "label": "Maximum 4char Abbreviation",
+     "value": 1
+    },
+    {
+     "label": "Average 4char Abbreviation",
+     "value": 3
+    },
+    {
+     "label": "Off 4char Abbreviation",
+     "value": 2
+    }
+   ]
+  },
+  {
+   "id": "amode",
+   "label": "A",
+   "type": "select",
+   "default": 1,
+   "choices": [
+    {
+     "label": "Minimum 4char Abbreviation",
+     "value": 0
+    },
+    {
+     "label": "Maximum 4char Abbreviation",
+     "value": 1
+    },
+    {
+     "label": "Average 4char Abbreviation",
+     "value": 3
+    },
+    {
+     "label": "Off 4char Abbreviation",
+     "value": 2
+    }
+   ]
+  }
+ ]
+}
