@@ -1,6 +1,6 @@
-# AbsentMotion
+# Clear Motion
 
-AbsentMotion is a free, open-source motion graphics and animation editor for Android phones. There is no
+Clear Motion is a free, open-source motion graphics and animation editor for Android phones. There is no
 subscription, no account and no advertising. Projects live on your device.
 
 ## What it does
@@ -33,10 +33,10 @@ F-Droid), which contains no Google libraries at all.
 
 ## Limits
 
-AbsentMotion is a young project. Please know these before you rely on it:
+Clear Motion is a young project. Please know these before you rely on it:
 
 - **The effects pack is small at first.** The app ships with a limited set of effects. A project that uses an effect
-  AbsentMotion does not have still opens, and the effect stays in the file, but it is not drawn.
+  Clear Motion does not have still opens, and the effect stays in the file, but it is not drawn.
 - **Only 64-bit ARM Android devices on Android 14 or newer (tested so far only on Android 17).** Older Android
   versions are not supported, and the app needs Vulkan 1.1.
 - **Release signing.** Release APKs are signed with the project's own key. Its SHA-256 certificate fingerprint is
@@ -51,7 +51,7 @@ AbsentMotion is a young project. Please know these before you rely on it:
 
 ## File compatibility
 
-AbsentMotion can open scene XML files and `.amproj` packages exported from Alight Motion, and it exports scene XML in the same format. Effects that AbsentMotion does not include are kept in the file and are not drawn. AbsentMotion saves its own packages as `.absproj`. AbsentMotion is an independent project. It is not affiliated with, endorsed by or sponsored by Alight Creative or Alight Motion. Alight Motion is a trademark of its owner.
+Clear Motion can open scene XML files and `.amproj` packages exported from Alight Motion, and it exports scene XML in the same format. Effects that Clear Motion does not include are kept in the file and are not drawn. Clear Motion saves its own packages as `.absproj`. Clear Motion is an independent project. It is not affiliated with, endorsed by or sponsored by Alight Creative or Alight Motion. Alight Motion is a trademark of its owner.
 
 ## Building
 
@@ -66,6 +66,6 @@ Read [`CONTRIBUTING.md`](CONTRIBUTING.md) before opening a pull request. To repo
 
 ## Licence
 
-AbsentMotion is released under the [Apache License 2.0](LICENSE). See [`NOTICE`](NOTICE) and
+Clear Motion is released under the [Apache License 2.0](LICENSE). See [`NOTICE`](NOTICE) and
 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for the third-party software it uses (Skia, whisper.cpp, RNNoise,
 AndroidX Compose and others) and their licences.

@@ -17,7 +17,7 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ADB = os.path.expanduser("~/Library/Android/sdk/platform-tools/adb")
-PKG = "app.absentmotion"
+PKG = "app.clearmotion"
 DEVICE_DIR = f"/sdcard/Android/data/{PKG}/files"
 OUT = os.path.join(ROOT, "build/sound-check")
 RATE = 48000

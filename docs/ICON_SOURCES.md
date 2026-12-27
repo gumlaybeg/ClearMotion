@@ -1,6 +1,6 @@
 # Icon sources
 
-Every icon in AbsentMotion is either taken from an open icon set whose licence allows redistribution, or drawn for this
+Every icon in Clear Motion is either taken from an open icon set whose licence allows redistribution, or drawn for this
 project. Nothing is copied or traced from another app. This file is the single list of where each icon comes from; the
 third-party notices file is generated from it.
 
@@ -9,7 +9,7 @@ third-party notices file is generated from it.
   Lucide's licence file marks a few icons as derived from Feather (https://github.com/feathericons/feather); those are also
   under the MIT licence below, so both notices apply to them. The Licence column says "ISC and MIT (Feather)" for those.
 - **Material Symbols** (https://github.com/google/material-design-icons, Apache-2.0): none are used.
-- **Own drawing**: made for AbsentMotion from circles, lines, rectangles and arcs; Apache-2.0 like the rest of the code.
+- **Own drawing**: made for Clear Motion from circles, lines, rectangles and arcs; Apache-2.0 like the rest of the code.
 
 How the Lucide shapes were used: the SVG shapes (`path`, `circle`, `rect`, `line`) were joined into one path-data string on
 the same 24 unit grid, written with absolute commands, and tinted and stroked by the app (round caps and joins, 1.2 to 2.5 dp

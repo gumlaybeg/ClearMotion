@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to AbsentMotion are listed here, newest first. The format follows
+All notable changes to Clear Motion are listed here, newest first. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions use `major.minor.patch`.
 
 Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stands for the feature set as it stood on

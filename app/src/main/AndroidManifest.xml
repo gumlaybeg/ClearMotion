@@ -14,7 +14,7 @@
     </queries>
 
     <application
-        android:label="AbsentMotion"
+        android:label="Clear Motion"
         android:icon="@mipmap/ic_launcher"
         android:hasCode="true"
         android:allowBackup="true"
@@ -77,7 +77,7 @@
 
         <provider
             android:name="androidx.core.content.FileProvider"
-            android:authorities="app.absentmotion.files"
+            android:authorities="app.clearmotion.files"
             android:exported="false"
             android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />

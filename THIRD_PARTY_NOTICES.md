@@ -1,9 +1,9 @@
 # Third-party notices
 
-AbsentMotion is licensed under the Apache License 2.0 (see `LICENSE` and `NOTICE`). It contains, links against,
+Clear Motion is licensed under the Apache License 2.0 (see `LICENSE` and `NOTICE`). It contains, links against,
 bundles or downloads the third-party software listed below. Each entry names the component, the version the build used
-on 2026-10-18 (AbsentMotion 2.1.0), its licence, its copyright line, where to find it and where AbsentMotion uses it. Copyright lines are
-copied from the licence files that ship with the vendored or checked-out sources; where AbsentMotion has no such
+on 2026-10-18 (Clear Motion 2.1.0), its licence, its copyright line, where to find it and where Clear Motion uses it. Copyright lines are
+copied from the licence files that ship with the vendored or checked-out sources; where Clear Motion has no such
 file the entry says "see upstream" instead of guessing.
 
 Full licence texts for the C and C++ libraries are in the appendix at the end of this file. The Apache License 2.0 text
@@ -25,7 +25,7 @@ dependency is added, removed or upgraded, update this file in the same change.
 
 ## 1. Engine libraries
 
-AbsentMotion's renderer is C++ on top of Skia. Skia and the libraries it needs are built from source (see
+Clear Motion's renderer is C++ on top of Skia. Skia and the libraries it needs are built from source (see
 `docs/BUILD.md`) and linked statically into the engine library, `libamengine.so`. Speech recognition lives in a second
 library, `libwhisper_jni.so`, loaded only when captions are generated.
 
@@ -48,7 +48,7 @@ together with Skia.
 #### FreeType
 
 - Version: 2.14.2 (the copy in Skia's dependency set).
-- Licence: the FreeType Licence (FTL). FreeType is dual licensed (FTL or GPL-2.0-or-later); AbsentMotion uses it under
+- Licence: the FreeType Licence (FTL). FreeType is dual licensed (FTL or GPL-2.0-or-later); Clear Motion uses it under
   the FTL. Text in appendix A.2.
 - Copyright: the FTL asks for this credit line, reproduced here as it requires: "Portions of this software are
   copyright © 1996-2026 The FreeType Project (https://freetype.org). All rights reserved."
@@ -240,7 +240,7 @@ JUnit 4.13.2 (Eclipse Public License 1.0), kXML 2 2.3.0 (`net.sf.kxml:kxml2`, a 
   images) and the Google code scanner (`com.google.android.gms:play-services-code-scanner:16.1.0`, used to scan the
   QR code of the Wi-Fi transfer).
 - Licence: proprietary (Google APIs Terms of Service and the ML Kit terms). These libraries are **not** open source.
-  The segmentation model is fetched by Google Play services, not by AbsentMotion.
+  The segmentation model is fetched by Google Play services, not by Clear Motion.
 - Copyright: Google LLC.
 - Used in: the Android app. Intended to be confined to a Google Play build flavour, with a flavour without them for
   distribution channels that accept only free software.
@@ -252,7 +252,7 @@ JUnit 4.13.2 (Eclipse Public License 1.0), kXML 2 2.3.0 (`net.sf.kxml:kxml2`, a 
 
 ### Google Fonts
 
-No font file is part of AbsentMotion. When a user picks a font from the font browser, the app downloads that family
+No font file is part of Clear Motion. When a user picks a font from the font browser, the app downloads that family
 from Google's font servers (`fonts.googleapis.com`, `fonts.gstatic.com`) and stores it on the device. Each family keeps
 its own licence: the SIL Open Font License 1.1, the Apache License 2.0 or the Ubuntu Font Licence 1.0, as stated for
 that family at https://fonts.google.com/. Text a user sets in such a font belongs to the user.

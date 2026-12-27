@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "AbsentMotion"
+rootProject.name = "ClearMotion"
 include(":app")

@@ -7,7 +7,7 @@
 static std::mutex noiseMutex;
 
 extern "C" JNIEXPORT jlong JNICALL
-Java_app_absentmotion_ai_NoiseReduction_nativeCreate(JNIEnv* env, jobject) {
+Java_app_clearmotion_ai_NoiseReduction_nativeCreate(JNIEnv* env, jobject) {
     auto* state = static_cast<DenoiseState*>(std::malloc(rnnoise_get_size()));
     if (!state) {
         env->ThrowNew(env->FindClass("java/lang/OutOfMemoryError"), "Cannot allocate RNNoise");
@@ -18,7 +18,7 @@ Java_app_absentmotion_ai_NoiseReduction_nativeCreate(JNIEnv* env, jobject) {
 }
 
 extern "C" JNIEXPORT jfloatArray JNICALL
-Java_app_absentmotion_ai_NoiseReduction_nativeProcess(JNIEnv* env, jobject, jlong handle, jfloatArray pcm) {
+Java_app_clearmotion_ai_NoiseReduction_nativeProcess(JNIEnv* env, jobject, jlong handle, jfloatArray pcm) {
     if (!handle || !pcm || env->GetArrayLength(pcm) != 480) {
         env->ThrowNew(env->FindClass("java/lang/IllegalArgumentException"), "RNNoise needs 480 mono samples");
         return nullptr;
@@ -38,6 +38,6 @@ Java_app_absentmotion_ai_NoiseReduction_nativeProcess(JNIEnv* env, jobject, jlon
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_app_absentmotion_ai_NoiseReduction_nativeDestroy(JNIEnv*, jobject, jlong handle) {
+Java_app_clearmotion_ai_NoiseReduction_nativeDestroy(JNIEnv*, jobject, jlong handle) {
     if (handle) rnnoise_destroy(reinterpret_cast<DenoiseState*>(static_cast<intptr_t>(handle)));
 }

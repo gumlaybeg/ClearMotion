@@ -24,14 +24,14 @@ path.write_text(re.sub(r"^versionCode=.*$", f"versionCode={code}", text, flags=r
 BUMP
 fi
 version=$(sed -n 's/^versionName=//p' version.properties)
-echo "AbsentMotion $version (versionCode $(sed -n 's/^versionCode=//p' version.properties))"
+echo "Clear Motion $version (versionCode $(sed -n 's/^versionCode=//p' version.properties))"
 
 tools/check.sh
 
 printf '\n== Android: release APKs (play, and the free build without Google libraries)\n'
 ./gradlew :app:assemblePlayRelease :app:assembleFossRelease -q
 mkdir -p build/release
-mv app/build/outputs/apk/play/release/app-play-release.apk "build/release/AbsentMotion-$version.apk"
-mv app/build/outputs/apk/foss/release/app-foss-release.apk "build/release/AbsentMotion-$version-foss.apk"
+mv app/build/outputs/apk/play/release/app-play-release.apk "build/release/Clear Motion-$version.apk"
+mv app/build/outputs/apk/foss/release/app-foss-release.apk "build/release/Clear Motion-$version-foss.apk"
 
-printf '\nReleased %s:\n  %s\n  %s\n' "$version" "$PWD/build/release/AbsentMotion-$version.apk" "$PWD/build/release/AbsentMotion-$version-foss.apk"
+printf '\nReleased %s:\n  %s\n  %s\n' "$version" "$PWD/build/release/Clear Motion-$version.apk" "$PWD/build/release/Clear Motion-$version-foss.apk"

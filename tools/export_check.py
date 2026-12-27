@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Checks an exported video frame by frame against stills AbsentMotion rendered of the same scene.
+"""Checks an exported video frame by frame against stills Clear Motion rendered of the same scene.
 
   tools/export_check.py <scene.xml> <stills folder> [am-start options, e.g. --es codec hevc]
 
 Exports the scene as video on the phone (debug intent), pulls it, and compares every frame that has a still in the
 folder (00034.png is frame 34) with that frame of the video scaled to the still's size. A still is a full-canvas
 picture of the scene, for example the Mac renderer's
-`AbsentMotion --render <scene.xml> 34 <folder>/00034.png` (see desktop/README.md).
+`Clear Motion --render <scene.xml> 34 <folder>/00034.png` (see desktop/README.md).
 
 A pixel is wrong when a colour channel differs by more than 48 levels and so does its whole 3 x 3 neighbourhood
 (one-pixel lines along edges are only anti-aliasing). A frame passes with fewer than 400 wrong pixels: a video codec
@@ -19,7 +19,7 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ADB = os.path.expanduser("~/Library/Android/sdk/platform-tools/adb")
-PKG = "app.absentmotion"
+PKG = "app.clearmotion"
 DEVICE_DIR = f"/sdcard/Android/data/{PKG}/files"
 OUT = os.path.join(ROOT, "build/export-check")
 LIMIT = 400

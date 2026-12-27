@@ -68,6 +68,7 @@
   </shape>
   <shape name="Rectangle" fillType="color" s=".rect">
     <property name="size" type="vec2" value="100.000000,100.000000" />
+    <property name="cornerRadius" type="float" value="0.000000" />
   </shape>
   <shape name="Star" fillType="color" s=".star">
     <property name="pointCount" type="float" value="5.000000" />

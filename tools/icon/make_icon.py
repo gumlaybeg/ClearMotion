@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the AbsentMotion mark and writes every icon file from it. Pure geometry, no third-party artwork.
+"""Draws the Clear Motion mark and writes every icon file from it. Pure geometry, no third-party artwork.
 
 Run from the project root:  python3 tools/icon/make_icon.py
 Writes:  tools/icon/mark.svg                                      the mark on its background (source of truth, 108 unit grid)
@@ -68,7 +68,7 @@ def svg_marks():
 def write_svg(path):
     with open(path, "w") as fh:
         fh.write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108">\n'
-                 '  <!-- AbsentMotion mark: own geometry, Apache-2.0 like the rest of the project. -->\n'
+                 '  <!-- Clear Motion mark: own geometry, Apache-2.0 like the rest of the project. -->\n'
                  '  <rect width="108" height="108" fill="%s"/>\n  %s\n</svg>\n' % (BG, svg_marks()))
 
 def write_android(root):

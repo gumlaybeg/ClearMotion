@@ -1,4 +1,4 @@
-AbsentMotion is a free, open-source motion graphics and animation editor. There is no subscription, no account and no advertising. Your projects stay on your device.
+Clear Motion is a free, open-source motion graphics and animation editor. There is no subscription, no account and no advertising. Your projects stay on your device.
 
 What you can do
 
@@ -12,7 +12,7 @@ What you can do
 - Generate captions from speech, on the device. The speech model is downloaded the first time you use the feature, after the app shows its size.
 - Export MP4 video, animated GIF, image sequences and single frames.
 
-AbsentMotion can open scene XML files and .amproj packages exported from Alight Motion, and it exports scene XML in the same format. Effects that AbsentMotion does not include are kept in the file and are not drawn. AbsentMotion saves its own packages as .absproj. AbsentMotion is an independent project. It is not affiliated with, endorsed by or sponsored by Alight Creative or Alight Motion. Alight Motion is a trademark of its owner.
+Clear Motion can open scene XML files and .amproj packages exported from Alight Motion, and it exports scene XML in the same format. Effects that Clear Motion does not include are kept in the file and are not drawn. Clear Motion saves its own packages as .absproj. Clear Motion is an independent project. It is not affiliated with, endorsed by or sponsored by Alight Creative or Alight Motion. Alight Motion is a trademark of its owner.
 
 Good to know
 
@@ -20,4 +20,4 @@ Good to know
 - Requires Android 14 or newer and a 64-bit ARM device with Vulkan 1.1.
 - This build contains no Google libraries, so there is no background removal.
 
-AbsentMotion is released under the Apache License 2.0. The source code and the list of third-party software are in the project repository.
+Clear Motion is released under the Apache License 2.0. The source code and the list of third-party software are in the project repository.

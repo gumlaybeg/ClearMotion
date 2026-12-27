@@ -1,4 +1,4 @@
-package app.absentmotion.transfer
+package app.clearmotion.transfer
 
 import android.content.Context
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning

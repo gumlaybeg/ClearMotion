@@ -8,11 +8,11 @@ plugins {
 val appVersion = Properties().apply { rootProject.file("version.properties").inputStream().use { load(it) } }
 
 android {
-    namespace = "app.absentmotion"
+    namespace = "app.clearmotion"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "app.absentmotion"
+        applicationId = "app.clearmotion"
         minSdk = 29
         targetSdk = 37
         versionCode = appVersion.getProperty("versionCode").toInt()

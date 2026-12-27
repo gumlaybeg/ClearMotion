@@ -6,7 +6,7 @@ Each effect is drawn at its defaults on a test picture this script paints itself
 (nearly) the same as that is reported: its defaults should be changed so a newly added effect shows what it does.
 
   tools/effect_thumbs.py [--app "<command>"] [key ...]
-      --app   how to start AbsentMotion (default: build/release/mac/AbsentMotion.app/Contents/MacOS/AbsentMotion);
+      --app   how to start Clear Motion (default: build/release/mac/Clear Motion.app/Contents/MacOS/Clear Motion);
               it is split like a shell command line and gets --data-dir, --render and its arguments appended
       key     only these effects (default: every effect in index.json)
 """
@@ -66,7 +66,7 @@ def render(app, work, name, xml):
 
 def main():
     args = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    args.add_argument("--app", default=str(ROOT / "build/release/mac/AbsentMotion.app/Contents/MacOS/AbsentMotion"))
+    args.add_argument("--app", default=str(ROOT / "build/release/mac/Clear Motion.app/Contents/MacOS/Clear Motion"))
     args.add_argument("keys", nargs="*")
     opts = args.parse_args()
     app = shlex.split(opts.app)

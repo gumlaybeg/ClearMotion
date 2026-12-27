@@ -1,4 +1,4 @@
-# Building AbsentMotion
+# Building Clear Motion
 
 This guide takes you from a fresh checkout to a running Android app and the release files. The project is a
 Kotlin/Compose user interface with a C++ engine on top of Skia. Skia is built from source and is the slow, disk-hungry
@@ -134,7 +134,7 @@ Outputs: `app/build/outputs/apk/<flavour>/<type>/app-<flavour>-<type>.apk`, for 
 - **Release signing:** `assemblePlayRelease` and `assembleFossRelease` sign with the key named in a git-ignored `signing.properties` in the project root
   (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`); without that file it falls back to the *debug* key, which is
   only fit for installing on your own phone. Make a release key once with
-  `keytool -genkeypair -v -keystore release.jks -alias absentmotion -keyalg RSA -keysize 4096 -validity 10000`,
+  `keytool -genkeypair -v -keystore release.jks -alias clearmotion -keyalg RSA -keysize 4096 -validity 10000`,
   keep it and its passwords offline (losing it means users can never update), and never commit it.
 - Install on a device with `adb install -r <apk>`. An emulator has to meet the same requirements (arm64 image,
   Android 14 or newer, Vulkan 1.1); rendering on an emulator has not been checked.
@@ -146,8 +146,8 @@ Outputs: `app/build/outputs/apk/<flavour>/<type>/app-<flavour>-<type>.apk`, for 
 `tools/release.sh [patch|minor|major]` bumps `version.properties` (with no argument it keeps the current version),
 runs `tools/check.sh`, and builds the release APKs of both flavours (signed as described in section 6). Results:
 
-- `build/release/AbsentMotion-<version>.apk` (the `play` flavour)
-- `build/release/AbsentMotion-<version>-foss.apk` (the `foss` flavour)
+- `build/release/Clear Motion-<version>.apk` (the `play` flavour)
+- `build/release/Clear Motion-<version>-foss.apk` (the `foss` flavour)
 
 ## 8. Known gaps on a clean checkout
 

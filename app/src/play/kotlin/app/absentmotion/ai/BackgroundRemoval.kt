@@ -1,4 +1,4 @@
-package app.absentmotion.ai
+package app.clearmotion.ai
 
 import android.content.Context
 import android.graphics.Bitmap
@@ -11,7 +11,7 @@ import com.google.mlkit.common.MlKitException
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.segmentation.subject.SubjectSegmentation
 import com.google.mlkit.vision.segmentation.subject.SubjectSegmenterOptions
-import app.absentmotion.model.MediaDeclaration
+import app.clearmotion.model.MediaDeclaration
 import kotlinx.coroutines.ensureActive
 import kotlin.coroutines.coroutineContext
 import kotlin.coroutines.resume
