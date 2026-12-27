@@ -1,0 +1,38 @@
+{
+ "id": "glitchvhs",
+ "name": "Glitch VHS",
+ "category": "distort",
+ "native": true,
+ "description": "Glitch VHS effect.",
+ "params": [
+  {
+   "id": "progressa",
+   "label": "Evolution",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "AMOUNT",
+   "label": "Strength",
+   "type": "float",
+   "default": 10.0,
+   "min": 5.0,
+   "max": 50.0,
+   "step": 1.0
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01,
+   "percent": true
+  }
+ ]
+}

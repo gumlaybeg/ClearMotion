@@ -1,0 +1,46 @@
+{
+ "id": "hdr",
+ "name": "HDR Quality CC",
+ "category": "other",
+ "native": true,
+ "description": "HDR Quality CC effect.",
+ "params": [
+  {
+   "id": "strength",
+   "label": "Feather",
+   "type": "float",
+   "default": 0.2,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.005
+  },
+  {
+   "id": "exposure",
+   "label": "Strength",
+   "type": "float",
+   "default": 0.75,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "iter",
+   "label": "Hardness",
+   "type": "float",
+   "default": 1.0,
+   "min": 1.0,
+   "max": 3.0,
+   "step": 1.0
+  }
+ ]
+}

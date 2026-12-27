@@ -1,0 +1,137 @@
+{
+ "id": "channelmaphsv",
+ "name": "Channel Remap (HSV)",
+ "category": "color",
+ "native": true,
+ "description": "Channel Remap (HSV) effect.",
+ "params": [
+  {
+   "id": "hue",
+   "label": "H",
+   "type": "select",
+   "default": 0,
+   "choices": [
+    {
+     "label": "H",
+     "value": 0
+    },
+    {
+     "label": "S",
+     "value": 1
+    },
+    {
+     "label": "V",
+     "value": 2
+    },
+    {
+     "label": "A",
+     "value": 3
+    },
+    {
+     "label": "0",
+     "value": 5
+    },
+    {
+     "label": "1",
+     "value": 6
+    }
+   ]
+  },
+  {
+   "id": "sat",
+   "label": "S",
+   "type": "select",
+   "default": 1,
+   "choices": [
+    {
+     "label": "H",
+     "value": 0
+    },
+    {
+     "label": "S",
+     "value": 1
+    },
+    {
+     "label": "V",
+     "value": 2
+    },
+    {
+     "label": "A",
+     "value": 3
+    },
+    {
+     "label": "0",
+     "value": 5
+    },
+    {
+     "label": "1",
+     "value": 6
+    }
+   ]
+  },
+  {
+   "id": "val",
+   "label": "V",
+   "type": "select",
+   "default": 2,
+   "choices": [
+    {
+     "label": "H",
+     "value": 0
+    },
+    {
+     "label": "S",
+     "value": 1
+    },
+    {
+     "label": "V",
+     "value": 2
+    },
+    {
+     "label": "A",
+     "value": 3
+    },
+    {
+     "label": "0",
+     "value": 5
+    },
+    {
+     "label": "1",
+     "value": 6
+    }
+   ]
+  },
+  {
+   "id": "alpha",
+   "label": "A",
+   "type": "select",
+   "default": 3,
+   "choices": [
+    {
+     "label": "H",
+     "value": 0
+    },
+    {
+     "label": "S",
+     "value": 1
+    },
+    {
+     "label": "V",
+     "value": 2
+    },
+    {
+     "label": "A",
+     "value": 3
+    },
+    {
+     "label": "0",
+     "value": 5
+    },
+    {
+     "label": "1",
+     "value": 6
+    }
+   ]
+  }
+ ]
+}

@@ -367,6 +367,7 @@ internal object SoftwareEffects {
                 "absent.lumakey" -> applyLumaKey(current, propFloat(fx, "threshold", t, 0.2f))
                 else -> ExtendedEffects.apply(id, current, fx, t, timeMs)
                     ?: ProceduralEffects.apply(id, current, fx, t, timeMs)
+                    ?: TryaEffects.apply(id, current, fx, t, timeMs)
                     ?: current
             }
             if (next !== current && current !== src) current.recycle()

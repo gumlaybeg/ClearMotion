@@ -1,0 +1,87 @@
+{
+ "id": "raindropsfloor",
+ "name": "Raindrops Floor",
+ "category": "procedural",
+ "native": true,
+ "description": "Raindrops Floor effect.",
+ "params": [
+  {
+   "id": "autop",
+   "label": "Auto Progress",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "MAX_RADIUS",
+   "label": "Max Radius",
+   "type": "float",
+   "default": 1.0,
+   "min": 1.0,
+   "max": 4.0,
+   "step": 1.0
+  },
+  {
+   "id": "PROGRESS",
+   "label": "Progress",
+   "type": "float",
+   "default": 1.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "RAINSPEED",
+   "label": "Control Speed",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "RANSIZE",
+   "label": "Floor Size",
+   "type": "float",
+   "default": 0.7,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "position",
+   "label": "Offset",
+   "type": "point",
+   "default": [
+    0.0,
+    0.0
+   ],
+   "min": -2000.0,
+   "max": 2000.0,
+   "step": 1.0
+  },
+  {
+   "id": "stretch",
+   "label": "Stretch",
+   "type": "point",
+   "default": [
+    1.0,
+    1.0
+   ],
+   "min": 0.01,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 0.35,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01,
+   "percent": true
+  }
+ ]
+}

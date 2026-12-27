@@ -1,0 +1,194 @@
+{
+ "id": "watereflection",
+ "name": "Water Reflection",
+ "category": "distort",
+ "native": true,
+ "description": "Water Reflection effect.",
+ "params": [
+  {
+   "id": "autop",
+   "label": "Auto Progress",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "refbg",
+   "label": "Refraction BG",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "PROGRESS",
+   "label": "Progress",
+   "type": "float",
+   "default": 1.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "SPEED",
+   "label": "Speed Auto Prog",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "positionn",
+   "label": "Offset Texture",
+   "type": "point",
+   "default": [
+    0.0,
+    0.0
+   ],
+   "min": -2000.0,
+   "max": 2000.0,
+   "step": 1.0
+  },
+  {
+   "id": "g_Amount",
+   "label": "Amount",
+   "type": "float",
+   "default": 0.8,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "g_Strength",
+   "label": "Strength",
+   "type": "float",
+   "default": 0.25,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "g_Steps",
+   "label": "Steps",
+   "type": "float",
+   "default": 0.7,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "g_Distance",
+   "label": "Warp Distance",
+   "type": "float",
+   "default": 1.8,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "g_Feather",
+   "label": "Feather",
+   "type": "float",
+   "default": 0.7,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "g_Direction",
+   "label": "Direction",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 0.5
+  },
+  {
+   "id": "g_ScrollSpeed",
+   "label": "Scrool Speed",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "g_AnimationSpeed",
+   "label": "Anim Speed",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "INT",
+   "label": "Intensity",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "stretch",
+   "label": "Stretch Wave",
+   "type": "point",
+   "default": [
+    2.0,
+    0.5
+   ],
+   "min": 0.01,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "angle",
+   "label": "Angle Wave",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 0.5
+  },
+  {
+   "id": "position",
+   "label": "Evolution Wave",
+   "type": "point",
+   "default": [
+    0.0,
+    0.0
+   ],
+   "min": -2000.0,
+   "max": 2000.0,
+   "step": 1.0
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha Layers",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "calpha",
+   "label": "Alpha Comps",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01,
+   "percent": true
+  }
+ ]
+}

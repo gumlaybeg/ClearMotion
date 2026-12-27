@@ -1,0 +1,39 @@
+{
+ "id": "vortexblur",
+ "name": "Vortex Blur",
+ "category": "blur",
+ "native": true,
+ "description": "Vortex Blur effect.",
+ "params": [
+  {
+   "id": "centerPoint",
+   "label": "Center",
+   "type": "point",
+   "default": [
+    0.0,
+    0.0
+   ],
+   "min": -2000.0,
+   "max": 2000.0,
+   "step": 1.0
+  },
+  {
+   "id": "strength",
+   "label": "Strength",
+   "type": "float",
+   "default": 0.1,
+   "min": -0.5,
+   "max": 0.5,
+   "step": 0.001
+  },
+  {
+   "id": "radius",
+   "label": "Radius",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.0,
+   "max": 0.8,
+   "step": 0.01
+  }
+ ]
+}

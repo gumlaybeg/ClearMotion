@@ -1,0 +1,68 @@
+{
+ "id": "curl",
+ "name": "Curl",
+ "category": "distort",
+ "native": true,
+ "description": "Curl effect.",
+ "params": [
+  {
+   "id": "offset",
+   "label": "Offset",
+   "type": "float",
+   "default": 0.5,
+   "min": -0.5,
+   "max": 1.5,
+   "step": 0.001
+  },
+  {
+   "id": "radius",
+   "label": "Radius",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 50.0,
+   "step": 0.001
+  },
+  {
+   "id": "curlFrom",
+   "label": "Curlfrom",
+   "type": "select",
+   "default": 1,
+   "choices": [
+    {
+     "label": "Left",
+     "value": 0
+    },
+    {
+     "label": "Right",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "id": "curlDirection",
+   "label": "Direction",
+   "type": "select",
+   "default": 0,
+   "choices": [
+    {
+     "label": "Up",
+     "value": 0
+    },
+    {
+     "label": "Down",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "id": "stretch",
+   "label": "Stretch",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.01,
+   "max": 50.0,
+   "step": 0.001
+  }
+ ]
+}

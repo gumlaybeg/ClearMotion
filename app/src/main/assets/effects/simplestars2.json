@@ -1,0 +1,107 @@
+{
+ "id": "simplestars2",
+ "name": "Simple Stars",
+ "category": "procedural",
+ "native": true,
+ "description": "Simple Stars effect.",
+ "params": [
+  {
+   "id": "starParallax",
+   "label": "Position",
+   "type": "xyz",
+   "default": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 0.1
+  },
+  {
+   "id": "scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.01,
+   "max": 50.0,
+   "step": 0.01
+  },
+  {
+   "id": "starSize",
+   "label": "Size",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.001
+  },
+  {
+   "id": "starFeather",
+   "label": "Feather",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 20.0,
+   "step": 0.1
+  },
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "starCount",
+   "label": "Amount",
+   "type": "float",
+   "default": 25.0,
+   "min": 1.0,
+   "max": 50.0,
+   "step": 1.0
+  },
+  {
+   "id": "brightness",
+   "label": "Brightness",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.005
+  },
+  {
+   "id": "blendMode",
+   "label": "Blendmode",
+   "type": "select",
+   "default": 2,
+   "choices": [
+    {
+     "label": "Normal",
+     "value": 0
+    },
+    {
+     "label": "Multiply",
+     "value": 1
+    },
+    {
+     "label": "Screen",
+     "value": 2
+    },
+    {
+     "label": "Punchout",
+     "value": 3
+    }
+   ]
+  }
+ ]
+}

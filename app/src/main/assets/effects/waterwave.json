@@ -1,0 +1,101 @@
+{
+ "id": "waterwave",
+ "name": "Surface Waterwave",
+ "category": "distort",
+ "native": true,
+ "description": "Surface Waterwave effect.",
+ "params": [
+  {
+   "id": "water_color",
+   "label": "Color Wave",
+   "type": "color",
+   "default": "#ff808083"
+  },
+  {
+   "id": "autop",
+   "label": "Auto Progress",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "PROGRESS",
+   "label": "Progress",
+   "type": "float",
+   "default": 1.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "SPEED",
+   "label": "Speed Auto Prog",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "HEI",
+   "label": "Height",
+   "type": "float",
+   "default": 0.2,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "STR",
+   "label": "Wave Strength",
+   "type": "float",
+   "default": 3.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "FREQ",
+   "label": "Wave Freq",
+   "type": "float",
+   "default": 8.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "TRP",
+   "label": "Alpha Wave",
+   "type": "float",
+   "default": 0.4,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "ANG",
+   "label": "Angle",
+   "type": "float",
+   "default": 2.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01,
+   "percent": true
+  }
+ ]
+}

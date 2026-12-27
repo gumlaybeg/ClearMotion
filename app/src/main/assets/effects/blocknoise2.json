@@ -1,0 +1,87 @@
+{
+ "id": "blocknoise2",
+ "name": "Block Noise",
+ "category": "procedural",
+ "native": true,
+ "description": "Block Noise effect.",
+ "params": [
+  {
+   "id": "size",
+   "label": "Size",
+   "type": "float",
+   "default": 20.0,
+   "min": 1.0,
+   "max": 999.0,
+   "step": 0.1
+  },
+  {
+   "id": "stretch",
+   "label": "Stretch",
+   "type": "point",
+   "default": [
+    1.0,
+    1.0
+   ],
+   "min": 0.01,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "amount",
+   "label": "Strength",
+   "type": "float",
+   "default": 0.25,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.005
+  },
+  {
+   "id": "mono",
+   "label": "Mono",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "freeze",
+   "label": "Freeze",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "extremes",
+   "label": "Extremes",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "position",
+   "label": "Offset",
+   "type": "point",
+   "default": [
+    0.0,
+    0.0
+   ],
+   "min": -2000.0,
+   "max": 2000.0,
+   "step": 1.0
+  },
+  {
+   "id": "overshoot",
+   "label": "Overshoot",
+   "type": "float",
+   "default": 2.0,
+   "min": 0.5,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "seed",
+   "label": "Seed",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  }
+ ]
+}

@@ -1,0 +1,123 @@
+{
+ "id": "displacemaprad",
+ "name": "Displacemaprad",
+ "category": "distort",
+ "native": true,
+ "description": "Displacemaprad effect.",
+ "params": [
+  {
+   "id": "offsAngle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 0.1
+  },
+  {
+   "id": "offsRadius",
+   "label": "Inset Outset",
+   "type": "float",
+   "default": 0.0,
+   "min": -1000.0,
+   "max": 1000.0,
+   "step": 0.1
+  },
+  {
+   "id": "typex",
+   "label": "\u03a6",
+   "type": "select",
+   "default": 1,
+   "choices": [
+    {
+     "label": "Lum",
+     "value": 0
+    },
+    {
+     "label": "R",
+     "value": 1
+    },
+    {
+     "label": "G",
+     "value": 2
+    },
+    {
+     "label": "B",
+     "value": 3
+    }
+   ]
+  },
+  {
+   "id": "typey",
+   "label": "\u03a1",
+   "type": "select",
+   "default": 2,
+   "choices": [
+    {
+     "label": "Lum",
+     "value": 0
+    },
+    {
+     "label": "R",
+     "value": 1
+    },
+    {
+     "label": "G",
+     "value": 2
+    },
+    {
+     "label": "B",
+     "value": 3
+    }
+   ]
+  },
+  {
+   "id": "edges",
+   "label": "Edges",
+   "type": "select",
+   "default": 1,
+   "choices": [
+    {
+     "label": "Edges Repeat",
+     "value": 0
+    },
+    {
+     "label": "Edges Mirror",
+     "value": 1
+    },
+    {
+     "label": "Edges Transparent",
+     "value": 2
+    },
+    {
+     "label": "Edges Tile",
+     "value": 3
+    }
+   ]
+  },
+  {
+   "id": "centerPoint",
+   "label": "Center",
+   "type": "point",
+   "default": [
+    0.0,
+    0.0
+   ],
+   "min": -2000.0,
+   "max": 2000.0,
+   "step": 1.0
+  },
+  {
+   "id": "fromctr",
+   "label": "From Center",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "invert",
+   "label": "Invert",
+   "type": "switch",
+   "default": false
+  }
+ ]
+}

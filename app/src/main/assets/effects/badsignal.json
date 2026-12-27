@@ -1,0 +1,113 @@
+{
+ "id": "badsignal",
+ "name": "Bad Signal",
+ "category": "procedural",
+ "native": true,
+ "description": "Bad Signal effect.",
+ "params": [
+  {
+   "id": "typeX",
+   "label": "Type",
+   "type": "select",
+   "default": 1,
+   "choices": [
+    {
+     "label": "Normal",
+     "value": 0
+    },
+    {
+     "label": "Noise",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "id": "greyscale",
+   "label": "Greyscale",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "autop",
+   "label": "Auto Progress",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "autod",
+   "label": "Auto Noise Only",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "progressx",
+   "label": "Progress",
+   "type": "float",
+   "default": 1.0,
+   "min": 1.0,
+   "max": 100.0,
+   "step": 0.05,
+   "percent": true
+  },
+  {
+   "id": "progressd",
+   "label": "Evolution",
+   "type": "float",
+   "default": 1.0,
+   "min": 1.0,
+   "max": 100.0,
+   "step": 0.05,
+   "percent": true
+  },
+  {
+   "id": "progressb",
+   "label": "Blink",
+   "type": "float",
+   "default": 1.0,
+   "min": 1.0,
+   "max": 100.0,
+   "step": 0.05,
+   "percent": true
+  },
+  {
+   "id": "progressc",
+   "label": "Scanlines",
+   "type": "float",
+   "default": 1.0,
+   "min": 1.0,
+   "max": 100.0,
+   "step": 0.05,
+   "percent": true
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "blendMode",
+   "label": "Blendmode",
+   "type": "select",
+   "default": 0,
+   "choices": [
+    {
+     "label": "Normal",
+     "value": 0
+    },
+    {
+     "label": "Multiply",
+     "value": 1
+    },
+    {
+     "label": "Screen",
+     "value": 2
+    }
+   ]
+  }
+ ]
+}

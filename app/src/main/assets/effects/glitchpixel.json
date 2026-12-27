@@ -1,0 +1,84 @@
+{
+ "id": "glitchpixel",
+ "name": "Glitch Pixel",
+ "category": "distort",
+ "native": true,
+ "description": "Glitch Pixel effect.",
+ "params": [
+  {
+   "id": "repeat",
+   "label": "Repat Strength",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "progressa",
+   "label": "Strength",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.025,
+   "percent": true
+  },
+  {
+   "id": "progress",
+   "label": "Evolution",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1000.0,
+   "step": 0.02,
+   "percent": true
+  },
+  {
+   "id": "scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 5.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "angle",
+   "label": "Seed",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 0.5
+  },
+  {
+   "id": "progressr",
+   "label": "R",
+   "type": "float",
+   "default": 0.08,
+   "min": -10.0,
+   "max": 100.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "progressg",
+   "label": "G",
+   "type": "float",
+   "default": 0.07,
+   "min": -10.0,
+   "max": 100.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "progressb",
+   "label": "B",
+   "type": "float",
+   "default": 0.0,
+   "min": -10.0,
+   "max": 100.0,
+   "step": 0.01,
+   "percent": true
+  }
+ ]
+}

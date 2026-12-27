@@ -1,0 +1,8 @@
+{
+ "id": "qualityfixer",
+ "name": "Quality Group Fixer",
+ "category": "other",
+ "native": true,
+ "description": "Quality Group Fixer effect.",
+ "params": []
+}

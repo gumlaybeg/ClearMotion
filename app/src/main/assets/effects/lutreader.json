@@ -1,0 +1,31 @@
+{
+ "id": "lutreader",
+ "name": "LUT Stealer",
+ "category": "color",
+ "native": true,
+ "description": "LUT Stealer effect.",
+ "params": [
+  {
+   "id": "enableLut",
+   "label": "Enabled",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "RAW",
+   "label": "RAW Mode",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "lutLevel",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01,
+   "percent": true
+  }
+ ]
+}

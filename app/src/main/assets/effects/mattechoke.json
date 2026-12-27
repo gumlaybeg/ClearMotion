@@ -1,0 +1,33 @@
+{
+ "id": "mattechoke",
+ "name": "Mattechoke",
+ "category": "matte",
+ "native": true,
+ "description": "Mattechoke effect.",
+ "params": [
+  {
+   "id": "choke",
+   "label": "Choke",
+   "type": "float",
+   "default": 5.0,
+   "min": 0.0,
+   "max": 200.0,
+   "step": 0.01
+  },
+  {
+   "id": "feather",
+   "label": "Feather",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "invert",
+   "label": "Invert",
+   "type": "switch",
+   "default": false
+  }
+ ]
+}

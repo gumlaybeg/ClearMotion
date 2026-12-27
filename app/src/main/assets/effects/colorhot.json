@@ -1,0 +1,35 @@
+{
+ "id": "colorhot",
+ "name": "Hotcolor",
+ "category": "color",
+ "native": true,
+ "description": "Hotcolor effect.",
+ "params": [
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "xyz",
+   "default": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 0.1
+  },
+  {
+   "id": "tint",
+   "label": "Tint",
+   "type": "xyz",
+   "default": [
+    60.0,
+    1.0,
+    0.0
+   ],
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 0.1
+  }
+ ]
+}

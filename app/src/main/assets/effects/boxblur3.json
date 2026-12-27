@@ -1,0 +1,18 @@
+{
+ "id": "boxblur3",
+ "name": "Box Blur",
+ "category": "blur",
+ "native": true,
+ "description": "Box Blur effect.",
+ "params": [
+  {
+   "id": "strength",
+   "label": "Strength",
+   "type": "float",
+   "default": 0.15,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.001
+  }
+ ]
+}

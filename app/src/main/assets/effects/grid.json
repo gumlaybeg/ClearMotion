@@ -1,0 +1,204 @@
+{
+ "id": "grid",
+ "name": "Grid Repeat",
+ "category": "repeat",
+ "native": true,
+ "description": "Grid Repeat effect.",
+ "params": [
+  {
+   "id": "count",
+   "label": "Count",
+   "type": "float",
+   "default": 5.0,
+   "min": 0.0,
+   "max": 150.0,
+   "step": 1.0
+  },
+  {
+   "id": "position",
+   "label": "Position",
+   "type": "point",
+   "default": [
+    500.0,
+    500.0
+   ],
+   "min": -2000.0,
+   "max": 2000.0,
+   "step": 1.0
+  },
+  {
+   "id": "stagger",
+   "label": "Stagger",
+   "type": "float",
+   "default": 0.0,
+   "min": -9999.0,
+   "max": 9999.0,
+   "step": 1.0
+  },
+  {
+   "id": "offset",
+   "label": "Offset",
+   "type": "point",
+   "default": [
+    0.0,
+    0.0
+   ],
+   "min": -2000.0,
+   "max": 2000.0,
+   "step": 1.0
+  },
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 0.0,
+   "min": -1800.0,
+   "max": 1800.0,
+   "step": 1.0
+  },
+  {
+   "id": "scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "fillColor",
+   "label": "Color",
+   "type": "color",
+   "default": "#ff2d1ef6"
+  },
+  {
+   "id": "blend",
+   "label": "Blend",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "colorAltCopies",
+   "label": "Alt Copies",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "start",
+   "label": "Start",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001,
+   "percent": true
+  },
+  {
+   "id": "end",
+   "label": "End",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001,
+   "percent": true
+  },
+  {
+   "id": "phase",
+   "label": "Phase",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 2.0,
+   "step": 0.001,
+   "percent": true
+  },
+  {
+   "id": "easeIn",
+   "label": "Ease In",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "easeOut",
+   "label": "Ease Out",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "overlap",
+   "label": "Overlap",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "shape",
+   "label": "Shape",
+   "type": "select",
+   "default": 0,
+   "choices": [
+    {
+     "label": "Ramp",
+     "value": 0
+    },
+    {
+     "label": "Square",
+     "value": 1
+    },
+    {
+     "label": "Smooth",
+     "value": 2
+    },
+    {
+     "label": "Triangle",
+     "value": 3
+    }
+   ]
+  },
+  {
+   "id": "invert",
+   "label": "Invert",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "randomOrder",
+   "label": "Random Order",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "seed",
+   "label": "Seed",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  }
+ ]
+}

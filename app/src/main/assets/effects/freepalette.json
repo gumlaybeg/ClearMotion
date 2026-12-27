@@ -1,0 +1,291 @@
+{
+ "id": "freepalette",
+ "name": "Free Palette Color",
+ "category": "drawing",
+ "native": true,
+ "description": "Free Palette Color effect.",
+ "params": [
+  {
+   "id": "color35",
+   "label": "Color 1",
+   "type": "color",
+   "default": "#ff1e2239"
+  },
+  {
+   "id": "color36",
+   "label": "Color 2",
+   "type": "color",
+   "default": "#ff00ffa8"
+  },
+  {
+   "id": "colora",
+   "label": "Color 1",
+   "type": "color",
+   "default": "#ff684c41"
+  },
+  {
+   "id": "colorb",
+   "label": "Color 2",
+   "type": "color",
+   "default": "#ff4fa3a5"
+  },
+  {
+   "id": "colorc",
+   "label": "Color 3",
+   "type": "color",
+   "default": "#fffdae38"
+  },
+  {
+   "id": "colord",
+   "label": "Color 4",
+   "type": "color",
+   "default": "#fff75435"
+  },
+  {
+   "id": "colore",
+   "label": "Color 1",
+   "type": "color",
+   "default": "#ffffe3b3"
+  },
+  {
+   "id": "colorf",
+   "label": "Color 2",
+   "type": "color",
+   "default": "#ffffc973"
+  },
+  {
+   "id": "colorg",
+   "label": "Color 3",
+   "type": "color",
+   "default": "#ff30a0e0"
+  },
+  {
+   "id": "colorh",
+   "label": "Color 4",
+   "type": "color",
+   "default": "#ff006bb9"
+  },
+  {
+   "id": "colori",
+   "label": "Color 1",
+   "type": "color",
+   "default": "#ffed6b5b"
+  },
+  {
+   "id": "colorj",
+   "label": "Color 2",
+   "type": "color",
+   "default": "#ff3a3e59"
+  },
+  {
+   "id": "colork",
+   "label": "Color 3",
+   "type": "color",
+   "default": "#fff9ac66"
+  },
+  {
+   "id": "colorl",
+   "label": "Color 4",
+   "type": "color",
+   "default": "#ffece6ce"
+  },
+  {
+   "id": "colorm",
+   "label": "Color 1",
+   "type": "color",
+   "default": "#fffb948f"
+  },
+  {
+   "id": "colorn",
+   "label": "Color 2",
+   "type": "color",
+   "default": "#fff2cac8"
+  },
+  {
+   "id": "coloro",
+   "label": "Color 3",
+   "type": "color",
+   "default": "#ffc36b84"
+  },
+  {
+   "id": "colorp",
+   "label": "Color 4",
+   "type": "color",
+   "default": "#fffebb75"
+  },
+  {
+   "id": "color12",
+   "label": "Color 1",
+   "type": "color",
+   "default": "#fffff8e8"
+  },
+  {
+   "id": "color13",
+   "label": "Color 2",
+   "type": "color",
+   "default": "#fffbd580"
+  },
+  {
+   "id": "color14",
+   "label": "Color 3",
+   "type": "color",
+   "default": "#ffd52941"
+  },
+  {
+   "id": "color15",
+   "label": "Color 4",
+   "type": "color",
+   "default": "#ff9a0c34"
+  },
+  {
+   "id": "color16",
+   "label": "Color 1",
+   "type": "color",
+   "default": "#ff272f42"
+  },
+  {
+   "id": "color6",
+   "label": "Color 2",
+   "type": "color",
+   "default": "#ff979cb3"
+  },
+  {
+   "id": "color7",
+   "label": "Color 3",
+   "type": "color",
+   "default": "#fff12e3c"
+  },
+  {
+   "id": "color8",
+   "label": "Color 1",
+   "type": "color",
+   "default": "#ff246a72"
+  },
+  {
+   "id": "color9",
+   "label": "Color 2",
+   "type": "color",
+   "default": "#ff368f8b"
+  },
+  {
+   "id": "color10",
+   "label": "Color 3",
+   "type": "color",
+   "default": "#fff4dfc4"
+  },
+  {
+   "id": "color11",
+   "label": "Color 4",
+   "type": "color",
+   "default": "#ffdebea9"
+  },
+  {
+   "id": "color17",
+   "label": "Color 1",
+   "type": "color",
+   "default": "#ff1fbf55"
+  },
+  {
+   "id": "color18",
+   "label": "Color 2",
+   "type": "color",
+   "default": "#ff0c4f6c"
+  },
+  {
+   "id": "color19",
+   "label": "Color 3",
+   "type": "color",
+   "default": "#ff01baf0"
+  },
+  {
+   "id": "color20",
+   "label": "Color 4",
+   "type": "color",
+   "default": "#ff757575"
+  },
+  {
+   "id": "color21",
+   "label": "Color 1",
+   "type": "color",
+   "default": "#ff462737"
+  },
+  {
+   "id": "color22",
+   "label": "Color 2",
+   "type": "color",
+   "default": "#fff7b924"
+  },
+  {
+   "id": "color23",
+   "label": "Color 3",
+   "type": "color",
+   "default": "#ffe78627"
+  },
+  {
+   "id": "color24",
+   "label": "Color 1",
+   "type": "color",
+   "default": "#ff494675"
+  },
+  {
+   "id": "color27",
+   "label": "Color 2",
+   "type": "color",
+   "default": "#ff79799d"
+  },
+  {
+   "id": "color25",
+   "label": "Color 3",
+   "type": "color",
+   "default": "#ffffc114"
+  },
+  {
+   "id": "color26",
+   "label": "Color 4",
+   "type": "color",
+   "default": "#ffffd454"
+  },
+  {
+   "id": "color28",
+   "label": "Color 1",
+   "type": "color",
+   "default": "#ffffb6a3"
+  },
+  {
+   "id": "color29",
+   "label": "Color 2",
+   "type": "color",
+   "default": "#fff5d7cc"
+  },
+  {
+   "id": "color30",
+   "label": "Color 3",
+   "type": "color",
+   "default": "#ff4e4e4a"
+  },
+  {
+   "id": "color31",
+   "label": "Color 1",
+   "type": "color",
+   "default": "#fffa6a80"
+  },
+  {
+   "id": "color32",
+   "label": "Color 2",
+   "type": "color",
+   "default": "#ffff304f"
+  },
+  {
+   "id": "color33",
+   "label": "Color 3",
+   "type": "color",
+   "default": "#ff518ce7"
+  },
+  {
+   "id": "color34",
+   "label": "Color 4",
+   "type": "color",
+   "default": "#ff00ffff"
+  }
+ ]
+}

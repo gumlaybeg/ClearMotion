@@ -1,0 +1,43 @@
+{
+ "id": "chromabbr",
+ "name": "Chromatic Abberation",
+ "category": "color",
+ "native": true,
+ "description": "Chromatic Abberation effect.",
+ "params": [
+  {
+   "id": "amp",
+   "label": "Amplitude",
+   "type": "float",
+   "default": -0.15,
+   "min": -10.0,
+   "max": 10.0,
+   "step": 0.0025
+  },
+  {
+   "id": "rgbsplit",
+   "label": "RGB Split",
+   "type": "float",
+   "default": 0.0,
+   "min": -10.0,
+   "max": 10.0,
+   "step": 0.001
+  },
+  {
+   "id": "alphaa",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "new",
+   "label": "New Fisheye",
+   "type": "switch",
+   "default": true
+  }
+ ]
+}

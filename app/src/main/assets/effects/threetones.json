@@ -1,0 +1,155 @@
+{
+ "id": "threetones",
+ "name": "Three Tones",
+ "category": "color",
+ "native": true,
+ "description": "Three Tones effect.",
+ "params": [
+  {
+   "id": "color1",
+   "label": "Color 1",
+   "type": "color",
+   "default": "#ff0000ff"
+  },
+  {
+   "id": "color2",
+   "label": "Color 2",
+   "type": "color",
+   "default": "#ffff0000"
+  },
+  {
+   "id": "color3",
+   "label": "Color 3",
+   "type": "color",
+   "default": "#ff00ff00"
+  },
+  {
+   "id": "bright",
+   "label": "Brightness",
+   "type": "float",
+   "default": 1.0,
+   "min": 1.0,
+   "max": 3.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "blendMode",
+   "label": "Blendmode",
+   "type": "select",
+   "default": 0,
+   "choices": [
+    {
+     "label": "Normal",
+     "value": 0
+    },
+    {
+     "label": "Multiply",
+     "value": 1
+    },
+    {
+     "label": "Screen",
+     "value": 2
+    },
+    {
+     "label": "Overlay",
+     "value": 3
+    },
+    {
+     "label": "Color",
+     "value": 4
+    },
+    {
+     "label": "Lighten",
+     "value": 5
+    },
+    {
+     "label": "Lighten Color",
+     "value": 13
+    },
+    {
+     "label": "Color Dodge",
+     "value": 6
+    },
+    {
+     "label": "Color BURN",
+     "value": 7
+    },
+    {
+     "label": "Linear Dodge",
+     "value": 8
+    },
+    {
+     "label": "Linear BURN",
+     "value": 9
+    },
+    {
+     "label": "Linear Light",
+     "value": 10
+    },
+    {
+     "label": "Darken",
+     "value": 11
+    },
+    {
+     "label": "Darken Color",
+     "value": 12
+    },
+    {
+     "label": "SOFT Light",
+     "value": 14
+    },
+    {
+     "label": "SOFT Overlay",
+     "value": 15
+    },
+    {
+     "label": "HARD Light",
+     "value": 16
+    },
+    {
+     "label": "Vivid Light",
+     "value": 21
+    },
+    {
+     "label": "PIN Light",
+     "value": 22
+    },
+    {
+     "label": "HUE",
+     "value": 17
+    },
+    {
+     "label": "Different",
+     "value": 18
+    },
+    {
+     "label": "Luminance",
+     "value": 19
+    },
+    {
+     "label": "Saturation",
+     "value": 20
+    },
+    {
+     "label": "Divide",
+     "value": 23
+    },
+    {
+     "label": "Substract",
+     "value": 24
+    }
+   ]
+  },
+  {
+   "id": "alphab",
+   "label": "Alpha Blend",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01,
+   "percent": true
+  }
+ ]
+}

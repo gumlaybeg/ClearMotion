@@ -1,0 +1,46 @@
+{
+ "id": "maskblur",
+ "name": "Maskblur",
+ "category": "blur",
+ "native": true,
+ "description": "Maskblur effect.",
+ "params": [
+  {
+   "id": "strength",
+   "label": "Strength",
+   "type": "float",
+   "default": 0.35,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.005
+  },
+  {
+   "id": "channel",
+   "label": "Channel",
+   "type": "select",
+   "default": 0,
+   "choices": [
+    {
+     "label": "Lum",
+     "value": 0
+    },
+    {
+     "label": "R",
+     "value": 1
+    },
+    {
+     "label": "G",
+     "value": 2
+    },
+    {
+     "label": "B",
+     "value": 3
+    },
+    {
+     "label": "A",
+     "value": 4
+    }
+   ]
+  }
+ ]
+}

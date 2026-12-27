@@ -1,0 +1,77 @@
+{
+ "id": "radialwipe",
+ "name": "Radial Wipe",
+ "category": "matte",
+ "native": true,
+ "description": "Radial Wipe effect.",
+ "params": [
+  {
+   "id": "progress",
+   "label": "Progress",
+   "type": "angle",
+   "default": 45.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "offset",
+   "label": "Startangle",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 1.0
+  },
+  {
+   "id": "centerPoint",
+   "label": "Center",
+   "type": "point",
+   "default": [
+    0.0,
+    0.0
+   ],
+   "min": -2000.0,
+   "max": 2000.0,
+   "step": 1.0
+  },
+  {
+   "id": "feather",
+   "label": "Feather",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "direction",
+   "label": "Direction",
+   "type": "select",
+   "default": 0,
+   "choices": [
+    {
+     "label": "Angledir Clockwise",
+     "value": 0
+    },
+    {
+     "label": "Angledir Counter Clockwise",
+     "value": 1
+    },
+    {
+     "label": "Angledir Both",
+     "value": 2
+    }
+   ]
+  },
+  {
+   "id": "repeatCount",
+   "label": "Count",
+   "type": "float",
+   "default": 1.0,
+   "min": 1.0,
+   "max": 16.0,
+   "step": 1.0
+  }
+ ]
+}

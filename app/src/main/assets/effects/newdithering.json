@@ -1,0 +1,73 @@
+{
+ "id": "newdithering",
+ "name": "New Dithering",
+ "category": "color",
+ "native": true,
+ "description": "New Dithering effect.",
+ "params": [
+  {
+   "id": "SRGB_GAMMA",
+   "label": "Gamma",
+   "type": "float",
+   "default": 2.4,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "SRGB_INVERSE_GAMMA",
+   "label": "Inverse Gamma",
+   "type": "float",
+   "default": 2.4,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "SRGB_ALPHA",
+   "label": "RGB Alpha",
+   "type": "float",
+   "default": 0.055,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "blendMode",
+   "label": "Blend Mode",
+   "type": "select",
+   "default": 3,
+   "choices": [
+    {
+     "label": "Layer",
+     "value": 3
+    },
+    {
+     "label": "Normal",
+     "value": 0
+    },
+    {
+     "label": "Multiply",
+     "value": 1
+    },
+    {
+     "label": "Screen",
+     "value": 2
+    }
+   ]
+  }
+ ]
+}

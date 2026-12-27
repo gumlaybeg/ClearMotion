@@ -1,0 +1,65 @@
+{
+ "id": "contourgrad",
+ "name": "Contourgrad",
+ "category": "drawing",
+ "native": true,
+ "description": "Contourgrad effect.",
+ "params": [
+  {
+   "id": "color1",
+   "label": "Color 1",
+   "type": "color",
+   "default": "#fffae965"
+  },
+  {
+   "id": "color2",
+   "label": "Color 2",
+   "type": "color",
+   "default": "#fff16751"
+  },
+  {
+   "id": "width",
+   "label": "Width",
+   "type": "float",
+   "default": 25.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "offset",
+   "label": "Outset",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 150.0,
+   "step": 0.1
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "fill",
+   "label": "Fill",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "fade",
+   "label": "Fade In/Out",
+   "type": "switch",
+   "default": false
+  }
+ ]
+}

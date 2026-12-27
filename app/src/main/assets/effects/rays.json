@@ -1,0 +1,79 @@
+{
+ "id": "rays",
+ "name": "Rays",
+ "category": "color",
+ "native": true,
+ "description": "Rays effect.",
+ "params": [
+  {
+   "id": "centerPoint",
+   "label": "Center",
+   "type": "point",
+   "default": [
+    0.0,
+    0.0
+   ],
+   "min": -2000.0,
+   "max": 2000.0,
+   "step": 1.0
+  },
+  {
+   "id": "strength",
+   "label": "Length",
+   "type": "float",
+   "default": 0.15,
+   "min": 0.0,
+   "max": 4.0,
+   "step": 0.01
+  },
+  {
+   "id": "intensity",
+   "label": "Intensity",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "threshold",
+   "label": "Threshold",
+   "type": "float",
+   "default": 0.6,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "thresholdColor",
+   "label": "Threshold Add",
+   "type": "color",
+   "default": "#ff000000"
+  },
+  {
+   "id": "fillColor",
+   "label": "Color",
+   "type": "color",
+   "default": "#ff2d1ef6"
+  },
+  {
+   "id": "blend",
+   "label": "Blend",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "quality",
+   "label": "Quality",
+   "type": "float",
+   "default": 150.0,
+   "min": 10.0,
+   "max": 800.0,
+   "step": 1.0
+  }
+ ]
+}

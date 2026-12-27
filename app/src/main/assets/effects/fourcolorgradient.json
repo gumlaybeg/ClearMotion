@@ -1,0 +1,121 @@
+{
+ "id": "fourcolorgradient",
+ "name": "Fourcolorgradient",
+ "category": "color",
+ "native": true,
+ "description": "Fourcolorgradient effect.",
+ "params": [
+  {
+   "id": "color1",
+   "label": "Color 1",
+   "type": "color",
+   "default": "#ffff0000"
+  },
+  {
+   "id": "offset1",
+   "label": "Position1",
+   "type": "point",
+   "default": [
+    0.0,
+    -500.0
+   ],
+   "min": -2000.0,
+   "max": 2000.0,
+   "step": 1.0
+  },
+  {
+   "id": "color2",
+   "label": "Color 2",
+   "type": "color",
+   "default": "#ff00ff00"
+  },
+  {
+   "id": "offset2",
+   "label": "Position2",
+   "type": "point",
+   "default": [
+    500.0,
+    -500.0
+   ],
+   "min": -2000.0,
+   "max": 2000.0,
+   "step": 1.0
+  },
+  {
+   "id": "color3",
+   "label": "Color 3",
+   "type": "color",
+   "default": "#ff0000ff"
+  },
+  {
+   "id": "offset3",
+   "label": "Position3",
+   "type": "point",
+   "default": [
+    500.0,
+    0.0
+   ],
+   "min": -2000.0,
+   "max": 2000.0,
+   "step": 1.0
+  },
+  {
+   "id": "color4",
+   "label": "Color4",
+   "type": "color",
+   "default": "#ffff00ff"
+  },
+  {
+   "id": "offset4",
+   "label": "Position4",
+   "type": "point",
+   "default": [
+    0.0,
+    0.0
+   ],
+   "min": -2000.0,
+   "max": 2000.0,
+   "step": 1.0
+  },
+  {
+   "id": "blend",
+   "label": "Blend",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.25,
+   "max": 2.0,
+   "step": 0.001,
+   "percent": true
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 0.75,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001,
+   "percent": true
+  },
+  {
+   "id": "blendMode",
+   "label": "Blendmode",
+   "type": "select",
+   "default": 0,
+   "choices": [
+    {
+     "label": "Normal",
+     "value": 0
+    },
+    {
+     "label": "Multiply",
+     "value": 1
+    },
+    {
+     "label": "Screen",
+     "value": 2
+    }
+   ]
+  }
+ ]
+}

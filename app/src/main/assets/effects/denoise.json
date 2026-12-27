@@ -1,0 +1,47 @@
+{
+ "id": "denoise",
+ "name": "Noise Reduction",
+ "category": "other",
+ "native": true,
+ "description": "Noise Reduction effect.",
+ "params": [
+  {
+   "id": "SAMPLES",
+   "label": "Iterations",
+   "type": "float",
+   "default": 60.0,
+   "min": 10.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "PIXEL_MULTIPLIER",
+   "label": "Radius",
+   "type": "float",
+   "default": 1.5,
+   "min": 0.1,
+   "max": 3.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "strength",
+   "label": "Strength",
+   "type": "float",
+   "default": 0.0,
+   "min": -1000.0,
+   "max": 1000.0,
+   "step": 0.01
+  }
+ ]
+}

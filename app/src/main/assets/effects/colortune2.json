@@ -1,0 +1,61 @@
+{
+ "id": "colortune2",
+ "name": "Color Tune",
+ "category": "color",
+ "native": true,
+ "description": "Color Tune effect.",
+ "params": [
+  {
+   "id": "lift",
+   "label": "Lift",
+   "type": "xyz",
+   "default": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 0.1
+  },
+  {
+   "id": "gamma",
+   "label": "Gamma",
+   "type": "xyz",
+   "default": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 0.1
+  },
+  {
+   "id": "gain",
+   "label": "Gain",
+   "type": "xyz",
+   "default": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 0.1
+  },
+  {
+   "id": "offset",
+   "label": "Offset",
+   "type": "xyz",
+   "default": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 0.1
+  }
+ ]
+}

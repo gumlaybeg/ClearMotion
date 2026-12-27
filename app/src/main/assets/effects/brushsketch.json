@@ -1,0 +1,28 @@
+{
+ "id": "brushsketch",
+ "name": "Brush Sketch",
+ "category": "drawing",
+ "native": true,
+ "description": "Brush Sketch effect.",
+ "params": [
+  {
+   "id": "RADIUSS",
+   "label": "Strength",
+   "type": "float",
+   "default": 10.0,
+   "min": 0.0,
+   "max": 15.0,
+   "step": 1.0
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01,
+   "percent": true
+  }
+ ]
+}

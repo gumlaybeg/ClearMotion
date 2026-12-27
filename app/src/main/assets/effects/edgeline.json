@@ -1,0 +1,96 @@
+{
+ "id": "edgeline",
+ "name": "Edge Line",
+ "category": "drawing",
+ "native": true,
+ "description": "Edge Line effect.",
+ "params": [
+  {
+   "id": "smoothing",
+   "label": "Smoothing",
+   "type": "float",
+   "default": 1.0,
+   "min": 1.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "threshold",
+   "label": "Threshold",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "amp",
+   "label": "Amplitude",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "color2",
+   "label": "Color BG",
+   "type": "color",
+   "default": "#ff000000"
+  },
+  {
+   "id": "color1",
+   "label": "Color FG",
+   "type": "color",
+   "default": "#ff00ffff"
+  },
+  {
+   "id": "blendMode",
+   "label": "Blendmode",
+   "type": "select",
+   "default": 0,
+   "choices": [
+    {
+     "label": "Normal",
+     "value": 0
+    },
+    {
+     "label": "Multiply",
+     "value": 1
+    },
+    {
+     "label": "Screen",
+     "value": 2
+    }
+   ]
+  },
+  {
+   "id": "fix",
+   "label": "Fix Noise",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "newMode",
+   "label": "New Mode",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "invert",
+   "label": "Invert",
+   "type": "switch",
+   "default": false
+  }
+ ]
+}

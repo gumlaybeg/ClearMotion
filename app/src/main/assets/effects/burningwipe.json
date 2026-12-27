@@ -1,0 +1,112 @@
+{
+ "id": "burningwipe",
+ "name": "Burning Wipe+",
+ "category": "matte",
+ "native": true,
+ "description": "Burning Wipe+ effect.",
+ "params": [
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "color",
+   "default": "#ffc53a1b"
+  },
+  {
+   "id": "colorbg",
+   "label": "Color BG",
+   "type": "color",
+   "default": "#ff5baa5b"
+  },
+  {
+   "id": "progressa",
+   "label": "Progress",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "deltab",
+   "label": "Thresold",
+   "type": "float",
+   "default": 0.5,
+   "min": -5.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "deltac",
+   "label": "Evolution",
+   "type": "float",
+   "default": 15.1,
+   "min": -5.0,
+   "max": 50.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "deltad",
+   "label": "Seed",
+   "type": "float",
+   "default": 0.0,
+   "min": -15.0,
+   "max": 15.0,
+   "step": 0.1
+  },
+  {
+   "id": "scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 50.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "position",
+   "label": "Offset",
+   "type": "point",
+   "default": [
+    0.0,
+    0.0
+   ],
+   "min": -2000.0,
+   "max": 2000.0,
+   "step": 1.0
+  },
+  {
+   "id": "stretch",
+   "label": "Stretch",
+   "type": "point",
+   "default": [
+    1.0,
+    1.0
+   ],
+   "min": 0.01,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "angle",
+   "label": "Rotate",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 0.5
+  }
+ ]
+}

@@ -1,0 +1,153 @@
+{
+ "id": "channelmap",
+ "name": "Channel Remap (RGB)",
+ "category": "color",
+ "native": true,
+ "description": "Channel Remap (RGB) effect.",
+ "params": [
+  {
+   "id": "red",
+   "label": "R",
+   "type": "select",
+   "default": 0,
+   "choices": [
+    {
+     "label": "R",
+     "value": 0
+    },
+    {
+     "label": "G",
+     "value": 1
+    },
+    {
+     "label": "B",
+     "value": 2
+    },
+    {
+     "label": "A",
+     "value": 3
+    },
+    {
+     "label": "Y",
+     "value": 4
+    },
+    {
+     "label": "0",
+     "value": 5
+    },
+    {
+     "label": "1",
+     "value": 6
+    }
+   ]
+  },
+  {
+   "id": "green",
+   "label": "G",
+   "type": "select",
+   "default": 1,
+   "choices": [
+    {
+     "label": "R",
+     "value": 0
+    },
+    {
+     "label": "G",
+     "value": 1
+    },
+    {
+     "label": "B",
+     "value": 2
+    },
+    {
+     "label": "A",
+     "value": 3
+    },
+    {
+     "label": "Y",
+     "value": 4
+    },
+    {
+     "label": "0",
+     "value": 5
+    },
+    {
+     "label": "1",
+     "value": 6
+    }
+   ]
+  },
+  {
+   "id": "blue",
+   "label": "B",
+   "type": "select",
+   "default": 2,
+   "choices": [
+    {
+     "label": "R",
+     "value": 0
+    },
+    {
+     "label": "G",
+     "value": 1
+    },
+    {
+     "label": "B",
+     "value": 2
+    },
+    {
+     "label": "A",
+     "value": 3
+    },
+    {
+     "label": "Y",
+     "value": 4
+    },
+    {
+     "label": "0",
+     "value": 5
+    },
+    {
+     "label": "1",
+     "value": 6
+    }
+   ]
+  },
+  {
+   "id": "alpha",
+   "label": "A",
+   "type": "select",
+   "default": 3,
+   "choices": [
+    {
+     "label": "R",
+     "value": 0
+    },
+    {
+     "label": "G",
+     "value": 1
+    },
+    {
+     "label": "B",
+     "value": 2
+    },
+    {
+     "label": "A",
+     "value": 3
+    },
+    {
+     "label": "Y",
+     "value": 4
+    },
+    {
+     "label": "0",
+     "value": 5
+    },
+    {
+     "label": "1",
+     "value": 6
+    }
+   ]
+  }
+ ]
+}

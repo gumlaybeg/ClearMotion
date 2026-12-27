@@ -1,0 +1,47 @@
+{
+ "id": "wipe2new",
+ "name": "[X] Wipe+",
+ "category": "matte",
+ "native": true,
+ "description": "[X] Wipe+ effect.",
+ "params": [
+  {
+   "id": "start",
+   "label": "Start",
+   "type": "float",
+   "default": 0.0,
+   "min": -0.5,
+   "max": 1.5,
+   "step": 0.001,
+   "percent": true
+  },
+  {
+   "id": "end",
+   "label": "End",
+   "type": "float",
+   "default": 1.0,
+   "min": -0.5,
+   "max": 1.5,
+   "step": 0.001,
+   "percent": true
+  },
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 0.5
+  },
+  {
+   "id": "feather",
+   "label": "Feather",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  }
+ ]
+}

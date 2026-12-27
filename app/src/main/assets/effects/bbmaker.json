@@ -1,0 +1,72 @@
+{
+ "id": "bbmaker",
+ "name": "Black Bar Maker+",
+ "category": "drawing",
+ "native": true,
+ "description": "Black Bar Maker+ effect.",
+ "params": [
+  {
+   "id": "start",
+   "label": "Amount",
+   "type": "float",
+   "default": 20.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.15,
+   "percent": true
+  },
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 90.0,
+   "min": -720.0,
+   "max": 720.0,
+   "step": 1.0
+  },
+  {
+   "id": "colorbg",
+   "label": "Color BG",
+   "type": "color",
+   "default": "#00000000"
+  },
+  {
+   "id": "startA",
+   "label": "Start",
+   "type": "float",
+   "default": 0.0,
+   "min": -0.5,
+   "max": 1.5,
+   "step": 0.001,
+   "percent": true
+  },
+  {
+   "id": "endA",
+   "label": "End",
+   "type": "float",
+   "default": 1.0,
+   "min": -0.5,
+   "max": 1.5,
+   "step": 0.001,
+   "percent": true
+  },
+  {
+   "id": "angleA",
+   "label": "Angle",
+   "type": "angle",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 3600.0,
+   "step": 0.5
+  },
+  {
+   "id": "featherA",
+   "label": "Feather",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  }
+ ]
+}

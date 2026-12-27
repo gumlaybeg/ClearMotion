@@ -1,0 +1,48 @@
+{
+ "id": "frostednew",
+ "name": "Frosted Blur",
+ "category": "blur",
+ "native": true,
+ "description": "Frosted Blur effect.",
+ "params": [
+  {
+   "id": "type",
+   "label": "Directions",
+   "type": "select",
+   "default": 2,
+   "choices": [
+    {
+     "label": "X",
+     "value": 0
+    },
+    {
+     "label": "Y",
+     "value": 1
+    },
+    {
+     "label": "XY",
+     "value": 2
+    }
+   ]
+  },
+  {
+   "id": "iter",
+   "label": "Strength",
+   "type": "float",
+   "default": 5.0,
+   "min": 1.0,
+   "max": 10.0,
+   "step": 1.0
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01,
+   "percent": true
+  }
+ ]
+}

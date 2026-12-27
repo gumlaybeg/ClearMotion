@@ -1,0 +1,24 @@
+{
+ "id": "smoothedges",
+ "name": "Smooth Edges",
+ "category": "drawing",
+ "native": true,
+ "description": "Smooth Edges effect.",
+ "params": [
+  {
+   "id": "strength",
+   "label": "Strength",
+   "type": "float",
+   "default": 0.02,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "maskToLayer",
+   "label": "Masktolayer",
+   "type": "switch",
+   "default": false
+  }
+ ]
+}

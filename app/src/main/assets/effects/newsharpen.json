@@ -1,0 +1,48 @@
+{
+ "id": "newsharpen",
+ "name": "New Sharpen",
+ "category": "blur",
+ "native": true,
+ "description": "New Sharpen effect.",
+ "params": [
+  {
+   "id": "strength",
+   "label": "Strength",
+   "type": "float",
+   "default": 0.15,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.005
+  },
+  {
+   "id": "brig",
+   "label": "Brightness",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "iter",
+   "label": "Quality",
+   "type": "float",
+   "default": 2.0,
+   "min": 1.0,
+   "max": 5.0,
+   "step": 1.0
+  },
+  {
+   "id": "whiteonly",
+   "label": "White Sharp",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "bluredonly",
+   "label": "Only Sharp",
+   "type": "switch",
+   "default": false
+  }
+ ]
+}

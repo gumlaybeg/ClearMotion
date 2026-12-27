@@ -1,0 +1,54 @@
+{
+ "id": "smoothchromatic",
+ "name": "Smooth Chromatic",
+ "category": "blur",
+ "native": true,
+ "description": "Smooth Chromatic effect.",
+ "params": [
+  {
+   "id": "OVD",
+   "label": "Anti Overdraw",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "SAMPLE_COUNT",
+   "label": "Quality",
+   "type": "float",
+   "default": 25.0,
+   "min": 10.0,
+   "max": 50.0,
+   "step": 1.0
+  },
+  {
+   "id": "BLUR",
+   "label": "Blur Strength",
+   "type": "float",
+   "default": 0.25,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "FALLOFF",
+   "label": "Fall Off",
+   "type": "float",
+   "default": 3.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01,
+   "percent": true
+  }
+ ]
+}

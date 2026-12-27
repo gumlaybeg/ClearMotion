@@ -1,0 +1,27 @@
+{
+ "id": "feather",
+ "name": "Feather",
+ "category": "opacity",
+ "native": true,
+ "description": "Feather effect.",
+ "params": [
+  {
+   "id": "strength",
+   "label": "Strength",
+   "type": "float",
+   "default": 0.15,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.005
+  },
+  {
+   "id": "iter",
+   "label": "Iterations",
+   "type": "float",
+   "default": 3.0,
+   "min": 1.0,
+   "max": 5.0,
+   "step": 1.0
+  }
+ ]
+}

@@ -1,0 +1,62 @@
+{
+ "id": "sharpenv3",
+ "name": "Sharpen V3",
+ "category": "blur",
+ "native": true,
+ "description": "Sharpen V3 effect.",
+ "params": [
+  {
+   "id": "TYPE",
+   "label": "TYPE",
+   "type": "select",
+   "default": 0,
+   "choices": [
+    {
+     "label": "Noise1",
+     "value": 0
+    },
+    {
+     "label": "Noise2",
+     "value": 1
+    },
+    {
+     "label": "Noise3",
+     "value": 2
+    },
+    {
+     "label": "Noise4",
+     "value": 3
+    }
+   ]
+  },
+  {
+   "id": "radius",
+   "label": "Radius",
+   "type": "float",
+   "default": 1.0,
+   "min": 1.0,
+   "max": 10.0,
+   "step": 0.1
+  },
+  {
+   "id": "sharpness",
+   "label": "Strength",
+   "type": "float",
+   "default": 1.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01,
+   "percent": true
+  }
+ ]
+}

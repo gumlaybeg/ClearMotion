@@ -1,0 +1,92 @@
+{
+ "id": "warpdist",
+ "name": "Warp Distortion",
+ "category": "distort",
+ "native": true,
+ "description": "Warp Distortion effect.",
+ "params": [
+  {
+   "id": "scaleuv",
+   "label": "Scaleuv",
+   "type": "float",
+   "default": 1.0,
+   "min": -1000.0,
+   "max": 1000.0,
+   "step": 0.01
+  },
+  {
+   "id": "warpx",
+   "label": "Warp X",
+   "type": "float",
+   "default": 1.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "warpy",
+   "label": "Warp Y",
+   "type": "float",
+   "default": 1.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "intensity",
+   "label": "Strength",
+   "type": "float",
+   "default": 0.05,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.001,
+   "percent": true
+  },
+  {
+   "id": "amp",
+   "label": "Amplitude",
+   "type": "float",
+   "default": 0.025,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.001,
+   "percent": true
+  },
+  {
+   "id": "speed",
+   "label": "Frequency",
+   "type": "float",
+   "default": 0.25,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.005,
+   "percent": true
+  },
+  {
+   "id": "position",
+   "label": "Offset",
+   "type": "point",
+   "default": [
+    0.0,
+    0.0
+   ],
+   "min": -2000.0,
+   "max": 2000.0,
+   "step": 1.0
+  },
+  {
+   "id": "stretch",
+   "label": "Stretch",
+   "type": "point",
+   "default": [
+    1.0,
+    1.0
+   ],
+   "min": 0.01,
+   "max": 10.0,
+   "step": 0.01
+  }
+ ]
+}

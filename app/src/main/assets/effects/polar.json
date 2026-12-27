@@ -1,0 +1,96 @@
+{
+ "id": "polar",
+ "name": "Polar",
+ "category": "distort",
+ "native": true,
+ "description": "Polar effect.",
+ "params": [
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 3600.0,
+   "step": 0.5
+  },
+  {
+   "id": "crop",
+   "label": "Crop",
+   "type": "float",
+   "default": 2.0,
+   "min": 0.0,
+   "max": 999.0,
+   "step": 1.0
+  },
+  {
+   "id": "feather",
+   "label": "Feather",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 999.0,
+   "step": 1.0
+  },
+  {
+   "id": "scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.01,
+   "max": 8.0,
+   "step": 0.01
+  },
+  {
+   "id": "radius",
+   "label": "Radius",
+   "type": "float",
+   "default": 0.0,
+   "min": -10.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "width",
+   "label": "Width",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "stretch",
+   "label": "Matchratio",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "mirror",
+   "label": "Mirror",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "repeat",
+   "label": "Repeat",
+   "type": "float",
+   "default": 1.0,
+   "min": 1.0,
+   "max": 16.0,
+   "step": 1.0
+  },
+  {
+   "id": "position",
+   "label": "Position",
+   "type": "point",
+   "default": [
+    0.0,
+    0.0
+   ],
+   "min": -2000.0,
+   "max": 2000.0,
+   "step": 1.0
+  }
+ ]
+}

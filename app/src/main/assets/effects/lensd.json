@@ -1,0 +1,97 @@
+{
+ "id": "lensd",
+ "name": "Lens Distortion+",
+ "category": "color",
+ "native": true,
+ "description": "Lens Distortion+ effect.",
+ "params": [
+  {
+   "id": "offs",
+   "label": "Offside",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "amp",
+   "label": "Fish Eye",
+   "type": "float",
+   "default": -0.15,
+   "min": -10.0,
+   "max": 10.0,
+   "step": 0.0025
+  },
+  {
+   "id": "strength",
+   "label": "Strength",
+   "type": "float",
+   "default": 100.0,
+   "min": -1000.0,
+   "max": 1000.0,
+   "step": 1.0
+  },
+  {
+   "id": "blurMax",
+   "label": "Blur Max",
+   "type": "float",
+   "default": 0.2,
+   "min": -10.0,
+   "max": 100.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "aberrationMax",
+   "label": "Abberation Max",
+   "type": "float",
+   "default": 1.2,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "numIters",
+   "label": "Iteration",
+   "type": "float",
+   "default": 50.0,
+   "min": 30.0,
+   "max": 70.0,
+   "step": 1.0
+  },
+  {
+   "id": "bright",
+   "label": "Brightness",
+   "type": "float",
+   "default": 1.0,
+   "min": 1.0,
+   "max": 3.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "new",
+   "label": "New Fisheye",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "iter",
+   "label": "Hardness",
+   "type": "float",
+   "default": 1.0,
+   "min": 1.0,
+   "max": 3.0,
+   "step": 1.0
+  }
+ ]
+}

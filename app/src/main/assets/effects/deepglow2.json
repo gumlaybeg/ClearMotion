@@ -1,0 +1,252 @@
+{
+ "id": "deepglow2",
+ "name": "Deep Glow Enhanced",
+ "category": "drawing",
+ "native": true,
+ "description": "Deep Glow Enhanced effect.",
+ "params": [
+  {
+   "id": "bmode",
+   "label": "Bmode",
+   "type": "select",
+   "default": 2,
+   "choices": [
+    {
+     "label": "Screen",
+     "value": 0
+    },
+    {
+     "label": "Color",
+     "value": 1
+    },
+    {
+     "label": "Linear",
+     "value": 2
+    },
+    {
+     "label": "Layer",
+     "value": 3
+    }
+   ]
+  },
+  {
+   "id": "overd",
+   "label": "Anti Overdraw",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "strength",
+   "label": "Glow Radius",
+   "type": "float",
+   "default": 0.15,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.005
+  },
+  {
+   "id": "oalpha",
+   "label": "Glow Alpha",
+   "type": "float",
+   "default": 0.75,
+   "min": 0.0,
+   "max": 3.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "lowThreshold",
+   "label": "Low Threshold",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.005,
+   "percent": true
+  },
+  {
+   "id": "highThreshold",
+   "label": "High Threshold",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.005,
+   "percent": true
+  },
+  {
+   "id": "feather",
+   "label": "Feather",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "position",
+   "label": "Offset",
+   "type": "point",
+   "default": [
+    0.0,
+    0.0
+   ],
+   "min": -2000.0,
+   "max": 2000.0,
+   "step": 1.0
+  },
+  {
+   "id": "stretch",
+   "label": "Stretch",
+   "type": "point",
+   "default": [
+    0.0,
+    0.0
+   ],
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "satvib",
+   "label": "Saturate Vibrance",
+   "type": "point",
+   "default": [
+    0.0,
+    1.0
+   ],
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "hue",
+   "label": "Hue Shift",
+   "type": "angle",
+   "default": 360.0,
+   "min": 0.0,
+   "max": 3600.0,
+   "step": 0.5
+  },
+  {
+   "id": "calpha",
+   "label": "Comp Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "GCE",
+   "label": "Gamma Correction",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "CHROM",
+   "label": "Enable Chromatic FX",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "strengthhh",
+   "label": "Strength",
+   "type": "float",
+   "default": 0.15,
+   "min": -8.0,
+   "max": 8.0,
+   "step": 0.01
+  },
+  {
+   "id": "angleee",
+   "label": "Angle",
+   "type": "angle",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 3600.0,
+   "step": 0.5
+  },
+  {
+   "id": "OFT",
+   "label": "Offset RGB",
+   "type": "point",
+   "default": [
+    0.0,
+    0.0
+   ],
+   "min": -2000.0,
+   "max": 2000.0,
+   "step": 1.0
+  },
+  {
+   "id": "centerChannel",
+   "label": "Center",
+   "type": "select",
+   "default": 1,
+   "choices": [
+    {
+     "label": "R",
+     "value": 0
+    },
+    {
+     "label": "G",
+     "value": 1
+    },
+    {
+     "label": "B",
+     "value": 2
+    }
+   ]
+  },
+  {
+   "id": "cblend",
+   "label": "Glow Color Blend",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "cmode",
+   "label": "Cmode",
+   "type": "select",
+   "default": 0,
+   "choices": [
+    {
+     "label": "ADD",
+     "value": 0
+    },
+    {
+     "label": "Replace",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "id": "colblend",
+   "label": "Key Color",
+   "type": "color",
+   "default": "#ffffa800"
+  },
+  {
+   "id": "alpb",
+   "label": "Alpha Blend",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "iter",
+   "label": "Iteration",
+   "type": "float",
+   "default": 1.0,
+   "min": 1.0,
+   "max": 3.0,
+   "step": 1.0
+  }
+ ]
+}

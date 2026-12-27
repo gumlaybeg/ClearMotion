@@ -1,0 +1,63 @@
+{
+ "id": "volumetricclouds",
+ "name": "Volumetric Clouds",
+ "category": "procedural",
+ "native": true,
+ "description": "Volumetric Clouds effect.",
+ "params": [
+  {
+   "id": "camera",
+   "label": "Camera",
+   "type": "xyz",
+   "default": [
+    0.0,
+    100.0,
+    -100.0
+   ],
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 0.01
+  },
+  {
+   "id": "densityParam",
+   "label": "Density",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "seed",
+   "label": "Seed",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "shadowColor",
+   "label": "Shadows",
+   "type": "color",
+   "default": "#ff000000"
+  },
+  {
+   "id": "lightColor",
+   "label": "Light",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "fill",
+   "label": "Fill",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01,
+   "percent": true
+  }
+ ]
+}

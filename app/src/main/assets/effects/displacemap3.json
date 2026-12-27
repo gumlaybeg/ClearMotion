@@ -1,0 +1,105 @@
+{
+ "id": "displacemap3",
+ "name": "Displacemap",
+ "category": "distort",
+ "native": true,
+ "description": "Displacemap effect.",
+ "params": [
+  {
+   "id": "offs",
+   "label": "Offset",
+   "type": "point",
+   "default": [
+    0.0,
+    0.0
+   ],
+   "min": -2000.0,
+   "max": 2000.0,
+   "step": 1.0
+  },
+  {
+   "id": "typex",
+   "label": "X",
+   "type": "select",
+   "default": 1,
+   "choices": [
+    {
+     "label": "Lum",
+     "value": 0
+    },
+    {
+     "label": "R",
+     "value": 1
+    },
+    {
+     "label": "G",
+     "value": 2
+    },
+    {
+     "label": "B",
+     "value": 3
+    }
+   ]
+  },
+  {
+   "id": "typey",
+   "label": "Y",
+   "type": "select",
+   "default": 2,
+   "choices": [
+    {
+     "label": "Lum",
+     "value": 0
+    },
+    {
+     "label": "R",
+     "value": 1
+    },
+    {
+     "label": "G",
+     "value": 2
+    },
+    {
+     "label": "B",
+     "value": 3
+    }
+   ]
+  },
+  {
+   "id": "edges",
+   "label": "Edges",
+   "type": "select",
+   "default": 1,
+   "choices": [
+    {
+     "label": "Edges Repeat",
+     "value": 0
+    },
+    {
+     "label": "Edges Mirror",
+     "value": 1
+    },
+    {
+     "label": "Edges Transparent",
+     "value": 2
+    },
+    {
+     "label": "Edges Tile",
+     "value": 3
+    }
+   ]
+  },
+  {
+   "id": "fromctr",
+   "label": "From Center",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "invert",
+   "label": "Invert",
+   "type": "switch",
+   "default": false
+  }
+ ]
+}

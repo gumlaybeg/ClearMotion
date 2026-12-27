@@ -1,0 +1,66 @@
+{
+ "id": "irridescence2",
+ "name": "Iridescence",
+ "category": "procedural",
+ "native": true,
+ "description": "Iridescence effect.",
+ "params": [
+  {
+   "id": "POS",
+   "label": "Offset",
+   "type": "point",
+   "default": [
+    0.0,
+    0.0
+   ],
+   "min": -2000.0,
+   "max": 2000.0,
+   "step": 1.0
+  },
+  {
+   "id": "FREQ",
+   "label": "Zoom",
+   "type": "float",
+   "default": 2.0,
+   "min": 0.1,
+   "max": 4.0,
+   "step": 0.005
+  },
+  {
+   "id": "SMOOTHNESS",
+   "label": "Smoothing",
+   "type": "float",
+   "default": 0.0,
+   "min": -0.25,
+   "max": 0.25,
+   "step": 0.001
+  },
+  {
+   "id": "LACUNARITY",
+   "label": "Distance",
+   "type": "float",
+   "default": 5.0,
+   "min": 0.1,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "AMP",
+   "label": "Amplitude",
+   "type": "float",
+   "default": -0.5,
+   "min": -2.0,
+   "max": 2.0,
+   "step": 0.001
+  },
+  {
+   "id": "LUMA",
+   "label": "Luma",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 2.0,
+   "step": 0.005
+  }
+ ]
+}
