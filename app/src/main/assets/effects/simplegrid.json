@@ -3,7 +3,7 @@
  "name": "Simple Grid",
  "category": "other",
  "native": true,
- "description": "Simple Grid visual effect.",
+ "description": "Overlays a clean wireframe grid with adjustable cell density, scroll speed, and tint color.",
  "params": [
   {
    "id": "position",

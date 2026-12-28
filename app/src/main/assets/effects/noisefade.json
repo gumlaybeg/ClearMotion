@@ -3,7 +3,7 @@
  "name": "Fade Noise",
  "category": "matte",
  "native": true,
- "description": "Fade Noise effect.",
+ "description": "Dissolves the layer away smoothly using an animated procedural noise threshold mask.",
  "params": [
   {
    "id": "PROGRESS",

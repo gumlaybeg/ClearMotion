@@ -3,7 +3,7 @@
  "name": "Dark Glow",
  "category": "color",
  "native": true,
- "description": "Dark Glow effect.",
+ "description": "Adds a moody dark bloom that deepens shadows and colored halation around edges. Tune diffusion radius, blend tint, and alpha.",
  "params": [
   {
    "id": "strength",

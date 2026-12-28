@@ -2,7 +2,7 @@
  "id": "emboss",
  "name": "Emboss",
  "category": "stylize",
- "description": "Applies an emboss effect using luminance gradients along a specified light angle.",
+ "description": "Creates a raised 3D bas-relief metallic carving effect lit from a configurable light angle and strength.",
  "params": [
   {
    "id": "angle",

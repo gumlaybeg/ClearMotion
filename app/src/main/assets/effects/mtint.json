@@ -3,7 +3,7 @@
  "name": "Magic Colortint",
  "category": "other",
  "native": true,
- "description": "Magic Colortint effect.",
+ "description": "Applies a dynamic animated color wash that cycles smoothly through chromatic hues.",
  "params": [
   {
    "id": "progressa",

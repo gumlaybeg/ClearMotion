@@ -3,7 +3,7 @@
  "name": "Color Tune",
  "category": "color",
  "native": true,
- "description": "Color Tune effect.",
+ "description": "Color-grades Lift, Gamma, Gain, and Offset tonal ranges independently for balanced cinematic exposure and contrast.",
  "params": [
   {
    "id": "lift",

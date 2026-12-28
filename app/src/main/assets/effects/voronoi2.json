@@ -3,7 +3,7 @@
  "name": "Voronoi",
  "category": "procedural",
  "native": true,
- "description": "Voronoi effect.",
+ "description": "Synthesizes stained-glass cellular Voronoi patterns with animated phase and adjustable cell line width.",
  "params": [
   {
    "id": "scale",

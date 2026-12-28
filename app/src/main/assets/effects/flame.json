@@ -3,7 +3,7 @@
  "name": "Flame",
  "category": "other",
  "native": true,
- "description": "Flame visual effect.",
+ "description": "Renders flickering stylized flame tongues rising through the frame. Adjust scale, brightness, alpha, and offset.",
  "params": [
   {
    "id": "position",

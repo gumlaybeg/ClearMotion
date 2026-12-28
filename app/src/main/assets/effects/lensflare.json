@@ -2,7 +2,7 @@
  "id": "lensflare",
  "name": "Light Flare",
  "category": "stylize",
- "description": "A bright light with a halo, laid over the picture.",
+ "description": "Renders a radiant optical lens flare with secondary rings positioned at a draggable center point.",
  "params": [
   {
    "id": "center",

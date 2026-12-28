@@ -3,7 +3,7 @@
  "name": "Line Repeat",
  "category": "repeat",
  "native": true,
- "description": "Line Repeat effect.",
+ "description": "Repeats copies of the layer evenly along a straight directional line with rotation and scale progression.",
  "params": [
   {
    "id": "count",

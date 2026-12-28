@@ -2,7 +2,7 @@
  "id": "vignette",
  "name": "Vignette",
  "category": "stylize",
- "description": "Applies a vignette effect to darken edges of the image.",
+ "description": "Darkens or softens the outer corners smoothly to draw focus toward the center of the composition.",
  "params": [
   {
    "id": "amount",

@@ -189,8 +189,19 @@ internal class SceneRenderer {
             if (rawLayer.kind == "camera" || rawLayer.kind == "audio" || rawLayer.kind == "nullobj") continue
             if (solo == 1 && soloSet.isNotEmpty() && rawLayer.id !in soloSet) continue
             if (!rawLayer.activeAt(timeInt)) continue
-            val layer = rawLayer.at(timeInt, s.fps)
-            renderLayer(canvas, s, layer, timeMs, depth = 0)
+            val quantFx = rawLayer.effects.lastOrNull {
+                it["hidden"] != "true" && SoftwareEffects.canonicalId(it["id"] ?: "") == "absent.timequant"
+            }
+            val effectiveTimeMs = if (quantFx != null) {
+                val steps = SoftwareEffects.propFloat(quantFx, "stepsPerSecond", 0f, 5f).coerceIn(0.25f, 120f)
+                val stepMs = 1000.0 / steps.toDouble()
+                kotlin.math.floor(timeMs / stepMs) * stepMs
+            } else {
+                timeMs
+            }
+            val effTimeInt = effectiveTimeMs.roundToInt()
+            val layer = rawLayer.at(effTimeInt, s.fps)
+            renderLayer(canvas, s, layer, effectiveTimeMs, depth = 0)
         }
     }
 
@@ -216,10 +227,14 @@ internal class SceneRenderer {
         if (hasRasterFx) {
             val bounds = localBounds(layer)
             val pad = 80f
-            val bw = (bounds.width() + pad * 2f).roundToInt().coerceIn(16, 1024)
-            val bh = (bounds.height() + pad * 2f).roundToInt().coerceIn(16, 1024)
+            val rawW = (bounds.width() + pad * 2f).coerceAtLeast(16f)
+            val rawH = (bounds.height() + pad * 2f).coerceAtLeast(16f)
+            val renderScale = min(1f, 1024f / max(rawW, rawH))
+            val bw = (rawW * renderScale).roundToInt().coerceIn(16, 1024)
+            val bh = (rawH * renderScale).roundToInt().coerceIn(16, 1024)
             val off = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888)
             val offCanvas = Canvas(off)
+            offCanvas.scale(renderScale, renderScale)
             offCanvas.translate(-bounds.left + pad, -bounds.top + pad)
             drawLayerLocal(offCanvas, s, layer, timeMs, depth)
 
@@ -233,7 +248,8 @@ internal class SceneRenderer {
 
             val processed = SoftwareEffects.applyRasterEffects(off, layer.effects, layer, timeMs, vx, vy, av, sv)
             canvas.concat(matrix)
-            canvas.drawBitmap(processed, bounds.left - pad, bounds.top - pad, Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
+            val dst = RectF(bounds.left - pad, bounds.top - pad, bounds.right + pad, bounds.bottom + pad)
+            canvas.drawBitmap(processed, null, dst, Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
             if (processed !== off) processed.recycle()
             off.recycle()
         } else {
@@ -246,7 +262,21 @@ internal class SceneRenderer {
 
     private fun isRasterEffect(rawId: String): Boolean {
         val id = SoftwareEffects.canonicalId(rawId)
-        return id !in setOf("absent.swing2", "absent.oscillate3", "absent.textprogress", "absent.texttransform", "absent.textspacing")
+        return id !in NON_RASTER_EFFECTS
+    }
+
+    private companion object {
+        val NON_RASTER_EFFECTS = setOf(
+            "absent.swing2",
+            "absent.oscillate3",
+            "absent.vshake",
+            "absent.vshakenew",
+            "absent.objectevo",
+            "absent.timequant",
+            "absent.textprogress",
+            "absent.texttransform",
+            "absent.textspacing",
+        )
     }
 
     private fun drawLayerLocal(canvas: Canvas, s: Scene, layer: Layer, timeMs: Double, depth: Int) {

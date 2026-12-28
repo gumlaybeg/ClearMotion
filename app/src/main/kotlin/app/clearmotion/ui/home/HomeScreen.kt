@@ -4,7 +4,18 @@ import app.clearmotion.platform.BitmapFactory
 import app.clearmotion.platform.Uri
 import app.clearmotion.platform.rememberLauncherForActivityResult
 import app.clearmotion.platform.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -51,6 +62,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -155,6 +167,9 @@ fun HomeScreen(
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var page by rememberSaveable { mutableIntStateOf(0) }
     var creating by remember { mutableStateOf(false) }
+    var manualTutorial by remember { mutableStateOf(false) }
+    var rootOrigin by remember { mutableStateOf(Offset.Zero) }
+    val targetBounds = remember { mutableStateMapOf<String, Rect>() }
     val drawer = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     val navInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
@@ -173,15 +188,35 @@ fun HomeScreen(
         if (toReport.isEmpty()) onImportShown()
     }
 
+    val recordTarget: (String, Rect) -> Unit = remember {
+        { id, rect ->
+            targetBounds[id] = rect.translate(-rootOrigin)
+        }
+    }
+
     ModalNavigationDrawer(
-        drawerContent = { SettingsDrawer(settings) },
+        drawerContent = {
+            SettingsDrawer(
+                settings = settings,
+                onShowTutorial = {
+                    scope.launch { drawer.close() }
+                    page = 0
+                    tab = 0
+                    manualTutorial = true
+                },
+            )
+        },
         drawerState = drawer,
-        scrimColor = Color.Black.copy(alpha = 0.94f),
+        scrimColor = Color(0xFF11131A).copy(alpha = 0.88f),
     ) {
-        Box(Modifier.fillMaxSize().background(Am.HomeBg)) {
+        Box(
+            Modifier.fillMaxSize()
+                .background(Am.HomeBg)
+                .onGloballyPositioned { rootOrigin = it.positionInRoot() },
+        ) {
             Column(Modifier.fillMaxSize().statusBarsPadding()) {
-                if (wide) WideHeader(page, tab, { p, t -> page = p; tab = t }, onSettings = { scope.launch { drawer.open() } }, onReceive, onNew = { creating = true })
-                else TopBar(onMenu = { scope.launch { drawer.open() } }, onReceive = onReceive)
+                if (wide) WideHeader(page, tab, { p, t -> page = p; tab = t }, onSettings = { scope.launch { drawer.open() } }, onReceive, onNew = { creating = true }, onTarget = recordTarget)
+                else TopBar(onMenu = { scope.launch { drawer.open() } }, onReceive = onReceive, onSettingsTarget = { recordTarget("settings", it) })
                 if (page == 1) TemplatesTab(store, version, onTemplate, onOpen, Modifier.weight(1f).then(if (wide) Modifier.widthIn(max = 760.dp).align(Alignment.CenterHorizontally) else Modifier)) else ProjectsPane(
                     Modifier.weight(1f), shown, tab, { tab = it }, settings, version, onOpen, onExport,
                     onUpload = { picker.launch(arrayOf("text/xml", "application/xml", "application/zip", "application/octet-stream")) },
@@ -189,10 +224,11 @@ fun HomeScreen(
                     onDuplicate = { id -> scope.launch { withContext(Dispatchers.IO) { store.duplicate(id) }; version++ } },
                     onDelete = { id -> scope.launch { withContext(Dispatchers.IO) { store.delete(id) }; version++ } },
                     wide = wide,
+                    onBrowseTarget = { recordTarget("browse", it) },
                 )
                 if (!wide) Spacer(Modifier.height(BarHeight + navInset))
             }
-            if (!wide) BottomBar(onNew = { creating = true }, page, { page = it }, Modifier.align(Alignment.BottomCenter), navInset)
+            if (!wide) BottomBar(onNew = { creating = true }, page, { page = it }, Modifier.align(Alignment.BottomCenter), navInset, onTarget = recordTarget)
             if (toReport.isNotEmpty()) ImportDialog(toReport, onDismiss = onImportShown, onOpen = { onImportShown(); toReport.first().let { if (it.template) onTemplate(it.id) else onOpen(it.id) } })
             Presence(creating) {
                 NewProjectSheet(
@@ -200,21 +236,73 @@ fun HomeScreen(
                     onOpen = { id -> version++; onOpen(id) },
                 )
             }
+            val showTutorial = (manualTutorial || !settings.coachMarksSeen) && !creating && toReport.isEmpty()
+            val tutorialSteps = remember(targetBounds.toMap(), wide) {
+                listOf(
+                    CoachMarkStep(
+                        id = "settings",
+                        title = "Preferences & Dark Mode",
+                        body = "Open Settings to switch between light and dark mode, pick themes, adjust layer length, or replay this tutorial.",
+                        targetRect = targetBounds["settings"],
+                        cornerRadius = 14.dp,
+                    ),
+                    CoachMarkStep(
+                        id = "browse",
+                        title = "Projects, Assets & Search",
+                        body = "Filter between Projects and reusable Assets or search your library instantly by title.",
+                        targetRect = targetBounds["browse"],
+                        cornerRadius = 16.dp,
+                    ),
+                    CoachMarkStep(
+                        id = "templates",
+                        title = "Ready-Made Templates",
+                        body = "Browse built-in and saved templates to start with pre-built animations and presets.",
+                        targetRect = targetBounds["templates"],
+                        cornerRadius = 14.dp,
+                    ),
+                    CoachMarkStep(
+                        id = "create",
+                        title = "Create Your Canvas",
+                        body = "Tap here anytime to choose your aspect ratio, resolution, frame rate, and launch a new project.",
+                        targetRect = targetBounds["create"],
+                        cornerRadius = if (wide) 14.dp else 28.dp,
+                    ),
+                )
+            }
+            CoachMarksOverlay(
+                visible = showTutorial,
+                steps = tutorialSteps,
+                onFinish = {
+                    manualTutorial = false
+                    settings.coachMarksSeen = true
+                },
+            )
         }
     }
 }
 
 @Composable
-private fun TopBar(onMenu: () -> Unit, onReceive: (() -> Unit)? = null) {
+private fun TopBar(onMenu: () -> Unit, onReceive: (() -> Unit)? = null, onSettingsTarget: (Rect) -> Unit = {}) {
+    val menuPress = remember { MutableInteractionSource() }
     if (onReceive == null) {
         Box(Modifier.fillMaxWidth().height(57.dp)) {
-            Box(Modifier.align(Alignment.CenterStart).size(50.dp).clickable(onClick = onMenu), contentAlignment = Alignment.Center) {
+            Box(
+                Modifier.align(Alignment.CenterStart).size(50.dp).pressScale(menuPress, pressed = 0.9f)
+                    .onGloballyPositioned { onSettingsTarget(it.boundsInRoot()) }
+                    .clickable(interactionSource = menuPress, indication = LocalIndication.current, onClick = onMenu),
+                contentAlignment = Alignment.Center,
+            ) {
                 Icon(HomeIcons.Menu, "Settings", Modifier.size(24.dp), tint = Am.HomeTitle)
             }
             Text("Clear Motion", Modifier.align(Alignment.Center), color = Am.HomeTitle, fontSize = 22.sp, fontWeight = FontWeight.Medium)
         }
     } else Row(Modifier.fillMaxWidth().height(57.dp).padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(46.dp).clickable(onClick = onMenu), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier.size(48.dp).pressScale(menuPress, pressed = 0.9f)
+                .onGloballyPositioned { onSettingsTarget(it.boundsInRoot()) }
+                .clickable(interactionSource = menuPress, indication = LocalIndication.current, onClick = onMenu),
+            contentAlignment = Alignment.Center,
+        ) {
             Icon(HomeIcons.Menu, "Settings", Modifier.size(24.dp), tint = Am.HomeTitle)
         }
         Text("Clear Motion", Modifier.weight(1f), color = Am.HomeTitle, fontSize = 20.sp, fontWeight = FontWeight.Medium, maxLines = 1)
@@ -245,6 +333,7 @@ private fun ProjectsPane(
     onDuplicate: (String) -> Unit,
     onDelete: (String) -> Unit,
     wide: Boolean = false,
+    onBrowseTarget: (Rect) -> Unit = {},
 ) {
     val thumbs = remember { HashMap<String, ImageBitmap>() }
     val seen = remember { HashSet<Any>() }
@@ -274,7 +363,7 @@ private fun ProjectsPane(
         Column(Modifier.fillMaxSize()) {
             if (!wide) {
                 Spacer(Modifier.height(16.dp))
-                Chips(tab, onTab)
+                Chips(tab, onTab, Modifier.onGloballyPositioned { onBrowseTarget(it.boundsInRoot()) })
             }
             Spacer(Modifier.height(12.dp))
             SearchBar(
@@ -353,8 +442,11 @@ internal fun UploadCard(onUpload: () -> Unit) {
         Spacer(Modifier.width(8.dp))
         Text("Import a project file", Modifier.weight(1f), color = Am.HomeTitle, fontSize = 16.sp, fontWeight = FontWeight.Medium)
         Spacer(Modifier.width(16.dp))
+        val press = remember { MutableInteractionSource() }
         Box(
-            Modifier.height(40.dp).clip(RoundedCornerShape(14.dp)).background(Am.Navy).clickable(onClick = onUpload).padding(horizontal = 16.dp),
+            Modifier.height(40.dp).pressScale(press).clip(RoundedCornerShape(14.dp)).background(Am.Navy)
+                .clickable(interactionSource = press, indication = LocalIndication.current, onClick = onUpload)
+                .padding(horizontal = 16.dp),
             contentAlignment = Alignment.Center,
         ) { Text("Choose file", color = Am.OnNavy, fontSize = 15.sp, fontWeight = FontWeight.Medium) }
     }
@@ -397,19 +489,22 @@ private fun listRows(list: List<ProjectInfo>, byName: Boolean): List<ListRow> =
     }
 
 @Composable
-private fun Chips(tab: Int, onTab: (Int) -> Unit) {
-    Row(Modifier.padding(start = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+private fun Chips(tab: Int, onTab: (Int) -> Unit, modifier: Modifier = Modifier) {
+    Row(modifier.padding(start = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Chip("Projects", tab == 0) { onTab(0) }
         Chip("Assets", tab == 1) { onTab(1) }
     }
 }
 
 @Composable
-internal fun Chip(text: String, selected: Boolean, onClick: () -> Unit) {
+internal fun Chip(text: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val shape = RoundedCornerShape(14.dp)
+    val press = remember { MutableInteractionSource() }
     Box(
-        Modifier.height(40.dp).shadow(3.dp, shape).clip(shape)
-            .background(animatedColor(if (selected) Am.Navy else Am.Card)).clickable(onClick = onClick).padding(horizontal = 16.dp),
+        modifier.height(40.dp).pressScale(press).shadow(3.dp, shape).clip(shape)
+            .background(animatedColor(if (selected) Am.Navy else Am.Card))
+            .clickable(interactionSource = press, indication = LocalIndication.current, onClick = onClick)
+            .padding(horizontal = 16.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(text, color = animatedColor(if (selected) Am.OnNavy else Grey), fontSize = 18.sp, fontWeight = FontWeight.Medium)
@@ -460,10 +555,12 @@ private fun ProjectCard(
     onDelete: () -> Unit,
 ) {
     val coords = remember { arrayOfNulls<LayoutCoordinates>(1) }
+    val cardPress = remember { MutableInteractionSource() }
     Box(
-        modifier.padding(bottom = 12.dp).fillMaxWidth().height(96.dp)
+        modifier.padding(bottom = 12.dp).fillMaxWidth().height(96.dp).pressScale(cardPress, pressed = 0.975f)
             .onGloballyPositioned { coords[0] = it }
-            .clip(RoundedCornerShape(12.dp)).background(Am.Card).clickable(onClick = onOpen),
+            .clip(RoundedCornerShape(12.dp)).background(Am.Card)
+            .clickable(interactionSource = cardPress, indication = LocalIndication.current, onClick = onOpen),
     ) {
         Thumbnail(info, version, thumbs, Modifier.padding(8.dp))
         Column(Modifier.padding(start = 104.dp, top = 16.dp, end = 52.dp)) {
@@ -611,7 +708,11 @@ private fun SearchBar(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
-        if (query.isNotEmpty()) {
+        AnimatedVisibility(
+            visible = query.isNotEmpty(),
+            enter = fadeIn(Motion.fast()) + scaleIn(Motion.bouncySpring(), initialScale = 0.7f),
+            exit = fadeOut(Motion.fast()) + scaleOut(Motion.fast(), targetScale = 0.7f),
+        ) {
             Box(
                 Modifier.size(48.dp).clip(CircleShape).clickable { onQueryChange("") },
                 contentAlignment = Alignment.Center,
@@ -643,10 +744,12 @@ private fun NoSearchResults(query: String, onClear: () -> Unit, modifier: Modifi
             color = Grey, fontSize = 14.sp, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,
         )
         Spacer(Modifier.height(16.dp))
+        val clearPress = remember { MutableInteractionSource() }
         Box(
-            Modifier.height(48.dp).clip(RoundedCornerShape(14.dp)).background(Am.Card)
+            Modifier.height(48.dp).pressScale(clearPress).clip(RoundedCornerShape(14.dp)).background(Am.Card)
                 .border(1.dp, Am.HomeDim.copy(alpha = 0.2f), RoundedCornerShape(14.dp))
-                .clickable(onClick = onClear).padding(horizontal = 20.dp),
+                .clickable(interactionSource = clearPress, indication = LocalIndication.current, onClick = onClear)
+                .padding(horizontal = 20.dp),
             contentAlignment = Alignment.Center,
         ) {
             Text("Clear search", color = Am.HomeTitle, fontSize = 14.sp, fontWeight = FontWeight.Medium)
@@ -663,13 +766,20 @@ private fun EmptyState(
     modifier: Modifier = Modifier,
 ) {
     val accent = Am.Accent
+    val floatTransition = rememberInfiniteTransition(label = "emptyFloat")
+    val floatDp by floatTransition.animateFloat(
+        initialValue = -3f,
+        targetValue = 3f,
+        animationSpec = infiniteRepeatable(tween(2400), RepeatMode.Reverse),
+        label = "floatY",
+    )
     Box(modifier.fillMaxWidth().enterFade()) {
         Column(
             Modifier.align(Alignment.Center).fillMaxWidth().padding(horizontal = 28.dp).padding(bottom = if (arrow) 48.dp else 0.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Box(
-                Modifier.size(116.dp).drawBehind {
+                Modifier.size(116.dp).offset(y = floatDp.dp).drawBehind {
                     drawCircle(
                         Brush.radialGradient(
                             colors = listOf(accent.copy(alpha = 0.28f), accent.copy(alpha = 0.06f), Color.Transparent),
@@ -714,12 +824,13 @@ private fun EmptyState(
             if (onNew != null) {
                 Spacer(Modifier.height(22.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    val newPress = remember { MutableInteractionSource() }
                     Box(
-                        Modifier.height(48.dp)
+                        Modifier.height(48.dp).pressScale(newPress)
                             .shadow(8.dp, RoundedCornerShape(14.dp), ambientColor = accent.copy(alpha = 0.35f), spotColor = accent.copy(alpha = 0.35f))
                             .clip(RoundedCornerShape(14.dp))
                             .background(accent)
-                            .clickable(onClick = onNew)
+                            .clickable(interactionSource = newPress, indication = LocalIndication.current, onClick = onNew)
                             .padding(horizontal = 20.dp),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -729,12 +840,13 @@ private fun EmptyState(
                         }
                     }
                     if (onUpload != null) {
+                        val importPress = remember { MutableInteractionSource() }
                         Box(
-                            Modifier.height(48.dp)
+                            Modifier.height(48.dp).pressScale(importPress)
                                 .clip(RoundedCornerShape(14.dp))
                                 .background(Am.Card)
                                 .border(1.dp, Am.HomeDim.copy(alpha = 0.2f), RoundedCornerShape(14.dp))
-                                .clickable(onClick = onUpload)
+                                .clickable(interactionSource = importPress, indication = LocalIndication.current, onClick = onUpload)
                                 .padding(horizontal = 18.dp),
                             contentAlignment = Alignment.Center,
                         ) {
@@ -746,7 +858,7 @@ private fun EmptyState(
         }
         if (arrow) {
             Column(
-                Modifier.align(Alignment.BottomCenter).padding(bottom = 22.dp),
+                Modifier.align(Alignment.BottomCenter).padding(bottom = 22.dp).offset(y = (floatDp * 0.7f).dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Icon(HomeIcons.ArrowDown, null, Modifier.size(34.dp), tint = Am.HomeTitle.copy(alpha = 0.45f))
@@ -766,7 +878,14 @@ private val PromptText: AnnotatedString = buildAnnotatedString {
 }
 
 @Composable
-private fun BottomBar(onNew: () -> Unit, page: Int, onPage: (Int) -> Unit, modifier: Modifier, navInset: Dp) {
+private fun BottomBar(
+    onNew: () -> Unit,
+    page: Int,
+    onPage: (Int) -> Unit,
+    modifier: Modifier,
+    navInset: Dp,
+    onTarget: (id: String, bounds: Rect) -> Unit = { _, _ -> },
+) {
     Box(modifier.fillMaxWidth().height(BarHeight + PlusOverhang + navInset)) {
         Row(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(BarHeight + navInset)
@@ -777,12 +896,17 @@ private fun BottomBar(onNew: () -> Unit, page: Int, onPage: (Int) -> Unit, modif
             }
             Spacer(Modifier.width(56.dp))
             Box(Modifier.weight(1f), contentAlignment = Alignment.TopCenter) {
-                BarItem("Templates", if (page == 1) HomeIcons.TemplatesTabOn else HomeIcons.TemplatesTab) { onPage(1) }
+                BarItem(
+                    "Templates",
+                    if (page == 1) HomeIcons.TemplatesTabOn else HomeIcons.TemplatesTab,
+                    Modifier.onGloballyPositioned { onTarget("templates", it.boundsInRoot()) },
+                ) { onPage(1) }
             }
         }
         val press = remember { MutableInteractionSource() }
         Box(
             Modifier.align(Alignment.TopCenter).size(56.dp).pressScale(press)
+                .onGloballyPositioned { onTarget("create", it.boundsInRoot()) }
                 .shadow(14.dp, CircleShape, ambientColor = Am.Accent, spotColor = Am.Accent)
                 .background(Am.Accent, CircleShape).clickable(interactionSource = press, indication = null, onClick = onNew),
             contentAlignment = Alignment.Center,
@@ -793,8 +917,13 @@ private fun BottomBar(onNew: () -> Unit, page: Int, onPage: (Int) -> Unit, modif
 }
 
 @Composable
-private fun BarItem(label: String, icon: ImageVector, onClick: () -> Unit) {
-    Column(Modifier.width(78.dp).height(48.dp).clickable(onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally) {
+private fun BarItem(label: String, icon: ImageVector, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val press = remember { MutableInteractionSource() }
+    Column(
+        modifier.width(78.dp).height(48.dp).pressScale(press, pressed = 0.92f)
+            .clickable(interactionSource = press, indication = LocalIndication.current, onClick = onClick),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
         Icon(icon, null, Modifier.size(24.dp), tint = Am.HomeTitle)
         Spacer(Modifier.height(8.dp))
         Text(label, color = Am.HomeTitle, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, maxLines = 1)

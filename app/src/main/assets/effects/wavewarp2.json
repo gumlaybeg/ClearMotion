@@ -3,7 +3,7 @@
  "name": "Wave Warp",
  "category": "distort",
  "native": true,
- "description": "Wave Warp effect.",
+ "description": "Multi-directional wave displacement with phase animation, wave spacing, and magnitude control.",
  "params": [
   {
    "id": "phase",

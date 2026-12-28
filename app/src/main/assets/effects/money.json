@@ -3,7 +3,7 @@
  "name": "Money Filter",
  "category": "other",
  "native": true,
- "description": "Money Filter effect.",
+ "description": "Stylizes the image with engraved greenback banknote tones and crisp quantized contrast.",
  "params": [
   {
    "id": "amplitud",

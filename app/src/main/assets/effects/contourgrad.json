@@ -3,7 +3,7 @@
  "name": "Contourgrad",
  "category": "drawing",
  "native": true,
- "description": "Contourgrad effect.",
+ "description": "Renders glowing two-tone gradient contour lines along detected edges. Customize dual gradient colors, line width, and outset.",
  "params": [
   {
    "id": "color1",

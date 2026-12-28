@@ -3,7 +3,7 @@
  "name": "Puddle",
  "category": "distort",
  "native": true,
- "description": "Puddle effect.",
+ "description": "Simulates gentle liquid puddle surface ripples distorting the underlying layer.",
  "params": [
   {
    "id": "autop",

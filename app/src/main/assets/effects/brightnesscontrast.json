@@ -2,7 +2,7 @@
  "id": "brightnesscontrast",
  "name": "Brightness & Contrast",
  "category": "color",
- "description": "Adjusts the brightness and contrast of the image.",
+ "description": "Adjusts overall brightness and tonal contrast across the image. Lift shadows or punch up highlights and midtone separation.",
  "params": [
   {
    "id": "brightness",

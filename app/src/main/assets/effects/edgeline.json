@@ -3,7 +3,7 @@
  "name": "Edge Line",
  "category": "drawing",
  "native": true,
- "description": "Edge Line effect.",
+ "description": "Extracts clean ink-style edge lines over a customizable background. Tune smoothing, threshold, and line amplitude.",
  "params": [
   {
    "id": "smoothing",

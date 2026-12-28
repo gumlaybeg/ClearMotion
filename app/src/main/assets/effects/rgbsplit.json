@@ -2,7 +2,7 @@
  "id": "rgbsplit",
  "name": "RGB Split",
  "category": "stylize",
- "description": "Chromatic aberration by shifting red and blue channels in opposite directions along an angle.",
+ "description": "Splits red and blue channels apart by a configurable distance and angle for 3D anaglyph or glitch styles.",
  "params": [
   {
    "id": "splitDistance",

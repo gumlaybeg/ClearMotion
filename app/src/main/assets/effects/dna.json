@@ -3,7 +3,7 @@
  "name": "DNA",
  "category": "other",
  "native": true,
- "description": "DNA effect.",
+ "description": "Renders an animated double-helix wave pattern with customizable foreground/background colors and strand density.",
  "params": [
   {
    "id": "color1",

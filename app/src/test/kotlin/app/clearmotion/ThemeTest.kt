@@ -125,4 +125,20 @@ class ThemeTest {
             assertFalse("$name: Navy must stay dark", p.Navy.luminance() > 0.1f)
         }
     }
+
+    @Test fun darkModeIsNotPureBlackAndRemainsReadable() {
+        for ((name, base) in Palette.BuiltIn) {
+            val dark = base.withDarkMode()
+            val darkUiSurfaces = listOf(dark.TopBar, dark.PreviewBg, dark.TimelineBg, dark.Panel, dark.HomeBg, dark.Card, dark.SheetBg, dark.HomePanel, dark.HomeDrawer)
+            for (surface in darkUiSurfaces) {
+                assertNotEquals("$name dark mode surface must not be pure black", Color(0xFF000000), surface)
+            }
+            for (surface in listOf(dark.HomeBg, dark.Card, dark.SheetBg, dark.HomePanel, dark.HomeDrawer)) {
+                assertTrue("$name dark HomeInk contrast", contrast(dark.HomeInk, surface) >= 4.5f)
+                assertTrue("$name dark HomeMid contrast", contrast(dark.HomeMid, surface) >= 4.5f)
+                assertTrue("$name dark HomeDim contrast", contrast(dark.HomeDim, surface) >= 4.5f)
+                assertTrue("$name dark HomeAccent contrast", contrast(dark.HomeAccent, surface) >= 3f)
+            }
+        }
+    }
 }

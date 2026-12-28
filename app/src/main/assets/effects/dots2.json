@@ -3,7 +3,7 @@
  "name": "Dots",
  "category": "procedural",
  "native": true,
- "description": "Dots effect.",
+ "description": "Overprints the image with a repeating circular dot grid pattern. Control dot scale, radius, edge feathering, and phase.",
  "params": [
   {
    "id": "scale",

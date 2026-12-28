@@ -3,7 +3,7 @@
  "name": "Glow",
  "category": "drawing",
  "native": true,
- "description": "Glow effect.",
+ "description": "Surrounds bright areas and layer edges with a luminous halo. Control radius, intensity, hardness, color, and blend mode.",
  "params": [
   {
    "id": "radius",

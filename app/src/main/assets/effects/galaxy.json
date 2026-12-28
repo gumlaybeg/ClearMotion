@@ -3,7 +3,7 @@
  "name": "Galaxy",
  "category": "other",
  "native": true,
- "description": "Galaxy visual effect.",
+ "description": "Swirls an animated spiral galaxy backdrop with glowing inner core, outer nebula arms, and star dust.",
  "params": [
   {
    "id": "color1",

@@ -3,7 +3,7 @@
  "name": "Tone Curve",
  "category": "color",
  "native": true,
- "description": "Tone Curve effect.",
+ "description": "Sculpts exposure across Highlights, Lights, Shadows, and Darks using a smooth parametric S-curve.",
  "params": [
   {
    "id": "highlights",

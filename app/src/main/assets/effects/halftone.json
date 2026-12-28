@@ -2,7 +2,7 @@
  "id": "halftone",
  "name": "Halftone",
  "category": "stylize",
- "description": "Printed dots that grow where the picture is dark.",
+ "description": "Converts tonal values into classic retro print CMYK/ink dot patterns angled across the page.",
  "params": [
   {
    "id": "cell",

@@ -3,7 +3,7 @@
  "name": "Light Particle",
  "category": "other",
  "native": true,
- "description": "Light Particle visual effect.",
+ "description": "Emits directional procedural particles drifting across the viewport for atmospheric overlays.",
  "params": [
   {
    "id": "colorfg",

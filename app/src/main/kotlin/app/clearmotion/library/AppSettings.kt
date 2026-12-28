@@ -19,6 +19,7 @@ class AppSettings(private val context: Context) {
     private var demoModeState by mutableStateOf(prefs.getBoolean("demoMode", false))
     private var loopingPlayState by mutableStateOf(prefs.getBoolean("loopingPlay", false))
     private var xmlUploadState by mutableStateOf(prefs.getBoolean("xmlUpload", false))
+    private var coachMarksSeenState by mutableStateOf(prefs.getBoolean("coachMarksSeen", false))
 
     private var themeState by mutableStateOf(prefs.getString("theme", Themes.DEFAULT)!!)
     private var darkModeState by mutableStateOf(prefs.getBoolean("darkMode", false))
@@ -53,6 +54,10 @@ class AppSettings(private val context: Context) {
     var xmlUpload: Boolean
         get() = xmlUploadState
         set(value) { xmlUploadState = value; prefs.edit().putBoolean("xmlUpload", value).apply() }
+
+    var coachMarksSeen: Boolean
+        get() = coachMarksSeenState
+        set(value) { coachMarksSeenState = value; prefs.edit().putBoolean("coachMarksSeen", value).apply() }
 
     var darkMode: Boolean
         get() = darkModeState

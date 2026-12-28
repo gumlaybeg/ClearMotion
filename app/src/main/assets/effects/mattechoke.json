@@ -3,7 +3,7 @@
  "name": "Mattechoke",
  "category": "matte",
  "native": true,
- "description": "Mattechoke effect.",
+ "description": "Shrinks or expands alpha transparency edges cleanly with optional matte inversion.",
  "params": [
   {
    "id": "choke",

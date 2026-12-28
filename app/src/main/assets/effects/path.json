@@ -3,7 +3,7 @@
  "name": "Path Repeat",
  "category": "repeat",
  "native": true,
- "description": "Path Repeat effect.",
+ "description": "Scatters repeated copies of the layer along an organic flowing distribution pattern.",
  "params": [
   {
    "id": "count",

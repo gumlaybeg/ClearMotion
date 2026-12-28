@@ -3,7 +3,7 @@
  "name": "Shaded Light",
  "category": "other",
  "native": true,
- "description": "Shaded Light visual effect.",
+ "description": "Casts a directional studio spotlight gradient across the layer with customizable light and shadow colors.",
  "params": [
   {
    "id": "color1",

@@ -3,7 +3,7 @@
  "name": "Halftone Dots",
  "category": "drawing",
  "native": true,
- "description": "Draws a stylized dual-color halftone dot screen based on luminance.",
+ "description": "Renders stylized two-color newspaper halftone dots that scale by local image luminance.",
  "params": [
   {
    "id": "amount",

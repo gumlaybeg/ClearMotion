@@ -3,7 +3,7 @@
  "name": "Brush Sketch",
  "category": "drawing",
  "native": true,
- "description": "Brush Sketch effect.",
+ "description": "Turns the layer into a textured ink and brush sketch outline. Control stroke strength and overlay alpha for hand-drawn looks.",
  "params": [
   {
    "id": "RADIUSS",

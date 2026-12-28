@@ -2,7 +2,7 @@
  "id": "sepia",
  "name": "Sepia",
  "category": "color",
- "description": "Warm brown tones, like an old photograph.",
+ "description": "Applies a classic warm sepia monochrome film tone with adjustable blend Amount.",
  "params": [
   {
    "id": "amount",

@@ -2,7 +2,7 @@
  "id": "radialblur",
  "name": "Zoom Blur",
  "category": "blur",
- "description": "Applies a radial zoom blur by averaging samples along rays from a center point with adjustable strength.",
+ "description": "Blurs outward from a focal center point along radial rays to convey high speed or impact.",
  "params": [
   {
    "id": "center",

@@ -3,7 +3,7 @@
  "name": "Grid",
  "category": "procedural",
  "native": true,
- "description": "Grid effect.",
+ "description": "Draws crisp procedural grid lines over the layer with configurable spacing, line thickness, color, and punchout.",
  "params": [
   {
    "id": "position",

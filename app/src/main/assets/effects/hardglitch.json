@@ -3,7 +3,7 @@
  "name": "Glitch Offset",
  "category": "distort",
  "native": true,
- "description": "Glitch Offset visual effect.",
+ "description": "Produces sharp, high-contrast digital block tear glitches gated by threshold and animated progress.",
  "params": [
   {
    "id": "type",

@@ -3,7 +3,7 @@
  "name": "VHS Tape",
  "category": "procedural",
  "native": true,
- "description": "VHS Tape visual effect.",
+ "description": "Applies magnetic tape scanlines, chromatic color bleed, and subtle sinusoidal frame wobble.",
  "params": [
   {
    "id": "progressa",

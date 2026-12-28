@@ -3,7 +3,7 @@
  "name": "New Sharpen",
  "category": "blur",
  "native": true,
- "description": "New Sharpen effect.",
+ "description": "Crisp high-frequency edge sharpening with subtle brightness boost to make soft footage pop.",
  "params": [
   {
    "id": "strength",

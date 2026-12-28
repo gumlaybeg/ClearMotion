@@ -3,7 +3,7 @@
  "name": "Text Progress",
  "category": "text",
  "native": true,
- "description": "Displays part of the text progressively with an optional blinking cursor.",
+ "description": "Typewriter reveal that displays characters progressively from Start to End with an optional blinking cursor.",
  "params": [
   {
    "id": "start",
@@ -31,15 +31,42 @@
    "type": "select",
    "default": 0,
    "choices": [
-    { "label": "None", "value": 0 },
-    { "label": "_", "value": 1 },
-    { "label": "█", "value": 2 },
-    { "label": "▌", "value": 3 },
-    { "label": "▁", "value": 4 },
-    { "label": "▏", "value": 5 },
-    { "label": "▕", "value": 6 },
-    { "label": "▯", "value": 7 },
-    { "label": "▎", "value": 8 }
+    {
+     "label": "None",
+     "value": 0
+    },
+    {
+     "label": "_",
+     "value": 1
+    },
+    {
+     "label": "█",
+     "value": 2
+    },
+    {
+     "label": "▌",
+     "value": 3
+    },
+    {
+     "label": "▁",
+     "value": 4
+    },
+    {
+     "label": "▏",
+     "value": 5
+    },
+    {
+     "label": "▕",
+     "value": 6
+    },
+    {
+     "label": "▯",
+     "value": 7
+    },
+    {
+     "label": "▎",
+     "value": 8
+    }
    ]
   },
   {

@@ -3,7 +3,7 @@
  "name": "Surface Waterwave",
  "category": "distort",
  "native": true,
- "description": "Surface Waterwave effect.",
+ "description": "Distorts the image with smooth multi-frequency liquid surface waves animated by speed and gravity.",
  "params": [
   {
    "id": "water_color",

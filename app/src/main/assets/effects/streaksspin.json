@@ -3,7 +3,7 @@
  "name": "Spin Streaks",
  "category": "blur",
  "native": true,
- "description": "Spin Streaks effect.",
+ "description": "Sweeps glowing rotational light trails around the layer center.",
  "params": [
   {
    "id": "centerPoint",

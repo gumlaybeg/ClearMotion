@@ -2,7 +2,7 @@
  "id": "bulge",
  "name": "Bulge",
  "category": "distort",
- "description": "Applies a fisheye magnify or pinch distortion around a center point with controllable strength and radius",
+ "description": "Applies a spherical fisheye magnify or pinch distortion around a movable center point with controllable strength and radius.",
  "params": [
   {
    "id": "center",

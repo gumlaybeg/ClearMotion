@@ -2,7 +2,7 @@
  "id": "posterize",
  "name": "Posterize",
  "category": "color",
- "description": "Reduces each color channel to a specified number of levels (2-32).",
+ "description": "Reduces continuous color gradients into bold flat tonal bands (2 to 32 levels).",
  "params": [
   {
    "id": "levels",

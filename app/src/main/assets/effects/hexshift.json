@@ -3,7 +3,7 @@
  "name": "Hexshift",
  "category": "distort",
  "native": true,
- "description": "Hexshift effect.",
+ "description": "Quantizes and shifts the image into a crisp hexagonal mosaic cell pattern with adjustable cell size.",
  "params": [
   {
    "id": "strength",

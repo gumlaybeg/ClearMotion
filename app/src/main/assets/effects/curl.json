@@ -3,7 +3,7 @@
  "name": "Curl",
  "category": "distort",
  "native": true,
- "description": "Curl effect.",
+ "description": "Peels and curls the layer edge like turning a physical page. Adjust curl offset, cylinder radius, direction, and corner origin.",
  "params": [
   {
    "id": "offset",

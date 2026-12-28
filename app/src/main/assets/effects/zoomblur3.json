@@ -3,7 +3,7 @@
  "name": "Zoom Blur",
  "category": "blur",
  "native": true,
- "description": "Zoom Blur effect.",
+ "description": "Blurs outward along radial zoom rays from a selectable center point for dynamic speed transitions.",
  "params": [
   {
    "id": "centerPoint",

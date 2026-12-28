@@ -3,7 +3,7 @@
  "name": "Refraction Warp",
  "category": "distort",
  "native": true,
- "description": "Refraction Warp visual effect.",
+ "description": "Produces smooth liquid glass refraction waves undulating cleanly at controllable frequency.",
  "params": [
   {
    "id": "autop",

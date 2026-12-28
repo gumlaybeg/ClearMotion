@@ -3,7 +3,7 @@
  "name": "Displacemap",
  "category": "distort",
  "native": true,
- "description": "Displacemap effect.",
+ "description": "Displaces pixels vertically and horizontally using a procedural ripple heightmap with edge wrapping and offset controls.",
  "params": [
   {
    "id": "offs",

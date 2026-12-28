@@ -3,7 +3,7 @@
  "name": "RGB Motion Blur (beta)",
  "category": "blur",
  "native": true,
- "description": "RGB Motion Blur (beta) effect.",
+ "description": "Applies directional motion blur with slight chromatic RGB channel separation.",
  "params": [
   {
    "id": "strength",

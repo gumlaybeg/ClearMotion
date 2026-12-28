@@ -19,9 +19,11 @@ suspend fun deviceAudio(context: Context): List<DeviceAudio> = withContext(Dispa
     val collection = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
     try {
         context.contentResolver.query(collection, arrayOf("_id", "title", "_display_name", "duration", "date_added"),
-            "duration > 0", null, "date_added DESC, _id DESC")?.use { c ->
-            while (c.moveToNext()) found += DeviceAudio(ContentUris.withAppendedId(collection, c.getLong(0)),
-                c.getString(1) ?: c.getString(2) ?: "", c.getLong(3), c.getLong(4))
+            null, null, "date_added DESC, _id DESC")?.use { c ->
+            while (c.moveToNext()) {
+                val title = c.getString(1)?.takeIf { it.isNotBlank() } ?: c.getString(2)?.takeIf { it.isNotBlank() } ?: "Audio"
+                found += DeviceAudio(ContentUris.withAppendedId(collection, c.getLong(0)), title, c.getLong(3), c.getLong(4))
+            }
         }
     } catch (_: Exception) { }
     found

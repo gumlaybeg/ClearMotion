@@ -3,7 +3,7 @@
  "name": "Wings Line",
  "category": "procedural",
  "native": true,
- "description": "Wings Line effect.",
+ "description": "Draws glowing symmetric winged energy lines sweeping gracefully across the frame.",
  "params": [
   {
    "id": "color1",

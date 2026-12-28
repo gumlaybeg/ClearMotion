@@ -3,7 +3,7 @@
  "name": "Mosaic",
  "category": "blur",
  "native": true,
- "description": "Mosaic effect.",
+ "description": "Breaks the image into uniform rectangular mosaic tiles of configurable block size.",
  "params": [
   {
    "id": "size",

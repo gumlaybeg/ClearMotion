@@ -3,7 +3,7 @@
  "name": "Raindrops Floor",
  "category": "procedural",
  "native": true,
- "description": "Raindrops Floor effect.",
+ "description": "Draws expanding concentric raindrop ripples across the layer over time.",
  "params": [
   {
    "id": "autop",

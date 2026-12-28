@@ -3,7 +3,7 @@
  "name": "Rainbow Flares",
  "category": "procedural",
  "native": true,
- "description": "Rainbow Flares visual effect.",
+ "description": "Adds iridescent spectral light flares and layered chromatic rings floating across highlights.",
  "params": [
   {
    "id": "autop",

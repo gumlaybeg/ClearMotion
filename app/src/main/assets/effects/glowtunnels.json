@@ -3,7 +3,7 @@
  "name": "Glow Tunnels",
  "category": "procedural",
  "native": true,
- "description": "Glow Tunnels effect.",
+ "description": "Draws nested glowing square and circular tunnel portals pulsing forward through space.",
  "params": [
   {
    "id": "autop",

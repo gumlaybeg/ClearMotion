@@ -3,7 +3,7 @@
  "name": "Replacecolor",
  "category": "color",
  "native": true,
- "description": "Replacecolor effect.",
+ "description": "Targets a specific color range and swaps it cleanly for any replacement color.",
  "params": [
   {
    "id": "oldcolor",

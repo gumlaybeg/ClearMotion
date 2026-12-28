@@ -3,7 +3,7 @@
  "name": "Glitch Mask Lines",
  "category": "distort",
  "native": true,
- "description": "Glitch Mask Lines effect.",
+ "description": "Slices the image with rhythmic horizontal digital scan-bar offsets controlled by block size and speed.",
  "params": [
   {
    "id": "autop",

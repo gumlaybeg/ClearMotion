@@ -3,7 +3,7 @@
  "name": "X3D Meteor (Unfinished)",
  "category": "procedural",
  "native": true,
- "description": "X3D Meteor (Unfinished) visual effect.",
+ "description": "Renders animated meteor streaks flying across depth planes. Tune progress, speed, and trajectory multipliers for sci-fi motion overlays.",
  "params": [
   {
    "id": "autop",

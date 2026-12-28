@@ -3,7 +3,7 @@
  "name": "[X] Long Shadow+",
  "category": "color",
  "native": true,
- "description": "[X] Long Shadow+ effect.",
+ "description": "Projects a vibrant multi-step gradient long shadow with customizable angle, length, and fade opacity.",
  "params": [
   {
    "id": "size",

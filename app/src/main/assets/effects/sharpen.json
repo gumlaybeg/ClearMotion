@@ -2,7 +2,7 @@
  "id": "sharpen",
  "name": "Sharpen",
  "category": "stylize",
- "description": "Applies an unsharp mask using a 3x3 neighbourhood to enhance fine details.",
+ "description": "Enhances crisp edge detail and micro-contrast using a configurable sharpening radius and amount.",
  "params": [
   {
    "id": "amount",

@@ -3,6 +3,6 @@
  "name": "Quality Group Fixer",
  "category": "other",
  "native": true,
- "description": "Quality Group Fixer effect.",
+ "description": "Applies balanced micro-sharpening to restore crispness to upscaled or compressed clips.",
  "params": []
 }

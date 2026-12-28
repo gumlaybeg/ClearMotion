@@ -3,7 +3,7 @@
  "name": "Glitch Blocks",
  "category": "distort",
  "native": true,
- "description": "Glitch Blocks effect.",
+ "description": "Applies stepped horizontal offset tearing for punchy digital beat-sync edits.",
  "params": [
   {
    "id": "autop",

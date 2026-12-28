@@ -3,7 +3,7 @@
  "name": "Object Evolution",
  "category": "other",
  "native": true,
- "description": "Can copy the setting like Transform, Stretching, Wipe, Color Blending and Inverter",
+ "description": "Applies animated 3D-style position, depth zoom, and orbital rotation offsets over time.",
  "params": [
   {
    "id": "posx",

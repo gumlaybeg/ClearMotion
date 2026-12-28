@@ -3,7 +3,7 @@
  "name": "Snow Falling",
  "category": "procedural",
  "native": true,
- "description": "Snow Falling effect.",
+ "description": "Simulates multi-depth falling snowfall with foreground parallax motion and wind drift.",
  "params": [
   {
    "id": "autop",

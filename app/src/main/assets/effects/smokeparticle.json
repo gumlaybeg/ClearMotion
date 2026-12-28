@@ -3,7 +3,7 @@
  "name": "Smoke Particle",
  "category": "procedural",
  "native": true,
- "description": "Smoke Particle effect.",
+ "description": "Layers soft drifting smoke puffs and atmospheric haze moving smoothly across the scene.",
  "params": [
   {
    "id": "color1",

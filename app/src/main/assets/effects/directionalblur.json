@@ -2,7 +2,7 @@
  "id": "directionalblur",
  "name": "Directional Blur",
  "category": "blur",
- "description": "Motion blur by averaging samples along a directional angle.",
+ "description": "Applies linear motion blur by smearing pixels along a chosen compass angle and blur length.",
  "params": [
   {
    "id": "blurLength",

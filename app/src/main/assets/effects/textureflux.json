@@ -3,7 +3,7 @@
  "name": "Flux Texture",
  "category": "procedural",
  "native": true,
- "description": "Flux Texture visual effect.",
+ "description": "Generates morphing plasma clouds and fluid marble textures that flow continuously over time.",
  "params": [
   {
    "id": "autop",

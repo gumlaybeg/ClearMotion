@@ -3,7 +3,7 @@
  "name": "Pixelate (Advanced)",
  "category": "distort",
  "native": true,
- "description": "Mosaic pixelation with stretch, rotation, offset, vignette, alpha threshold, and saturation.",
+ "description": "Advanced pixelation with non-square aspect stretch, rotation, vignette shading, and alpha threshold.",
  "params": [
   {
    "id": "size",
@@ -18,7 +18,10 @@
    "id": "stretch",
    "label": "Stretch",
    "type": "point",
-   "default": [1.0, 1.0],
+   "default": [
+    1.0,
+    1.0
+   ],
    "min": 0.01,
    "max": 10.0,
    "step": 0.01
@@ -27,7 +30,10 @@
    "id": "offset",
    "label": "Offset",
    "type": "point",
-   "default": [0.0, 0.0],
+   "default": [
+    0.0,
+    0.0
+   ],
    "min": -1000.0,
    "max": 1000.0,
    "step": 1.0

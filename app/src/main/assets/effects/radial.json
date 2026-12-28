@@ -3,7 +3,7 @@
  "name": "Radial Repeat",
  "category": "repeat",
  "native": true,
- "description": "Radial Repeat effect.",
+ "description": "Arranges repeated copies of the layer evenly in a circular ring or partial arc around a center.",
  "params": [
   {
    "id": "count",

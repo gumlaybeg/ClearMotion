@@ -3,7 +3,7 @@
  "name": "Meteor",
  "category": "other",
  "native": true,
- "description": "Meteor visual effect.",
+ "description": "Sends luminous meteor trails streaking across the sky with glowing tails and customizable speed.",
  "params": [
   {
    "id": "autop",

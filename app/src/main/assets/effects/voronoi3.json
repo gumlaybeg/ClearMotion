@@ -3,7 +3,7 @@
  "name": "Shape Voronoi",
  "category": "procedural",
  "native": true,
- "description": "Shape Voronoi visual effect.",
+ "description": "Draws sharp geometric faceted Voronoi polygons with crisp cellular outlines.",
  "params": [
   {
    "id": "autop",

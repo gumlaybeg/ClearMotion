@@ -1,8 +1,10 @@
 package app.clearmotion.ui.home
 
 import app.clearmotion.platform.Formatter
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -49,6 +51,7 @@ import androidx.compose.ui.unit.sp
 import app.clearmotion.ai.CaptionModel
 import app.clearmotion.library.AppSettings
 import app.clearmotion.ui.theme.Am
+import app.clearmotion.ui.theme.pressScale
 import app.clearmotion.ui.editor.panels.ThinSwitch
 
 private val PanelColor get() = Am.HomePanel
@@ -58,7 +61,7 @@ private val ListLineColor get() = Am.NavyLine
 private val ChosenRow get() = Am.NavyHi
 
 @Composable
-fun SettingsDrawer(settings: AppSettings) {
+fun SettingsDrawer(settings: AppSettings, onShowTutorial: () -> Unit = {}) {
     var transfer by remember { mutableStateOf(false) }
     var about by remember { mutableStateOf(false) }
     var demoNote by remember { mutableStateOf(false) }
@@ -94,6 +97,8 @@ fun SettingsDrawer(settings: AppSettings) {
                 LinkRow(app.clearmotion.platform.transferLabel()) { transfer = true }
                 Spacer(Modifier.height(8.dp))
             }
+            LinkRow("App Tutorial", onClick = onShowTutorial)
+            Spacer(Modifier.height(8.dp))
             LinkRow("About") { about = true }
             CaptionModelRow()
         }
@@ -132,9 +137,12 @@ private fun Divider(inset: androidx.compose.ui.unit.Dp) {
 
 @Composable
 private fun LinkRow(label: String, onClick: () -> Unit) {
+    val press = remember { MutableInteractionSource() }
     Row(
-        Modifier.padding(horizontal = 6.dp).fillMaxWidth().height(44.dp).clip(PanelShape).background(PanelColor)
-            .clickable(onClick = onClick).padding(start = 15.dp, end = 7.dp),
+        Modifier.padding(horizontal = 6.dp).fillMaxWidth().height(48.dp).pressScale(press)
+            .clip(PanelShape).background(PanelColor)
+            .clickable(interactionSource = press, indication = LocalIndication.current, onClick = onClick)
+            .padding(start = 15.dp, end = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(label, Modifier.weight(1f), color = Am.HomeInk, fontSize = 13.sp)

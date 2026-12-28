@@ -3,7 +3,7 @@
  "name": "Linear Streaks",
  "category": "blur",
  "native": true,
- "description": "Linear Streaks effect.",
+ "description": "Smears bright light streaks linearly along an adjustable directional angle.",
  "params": [
   {
    "id": "strength",

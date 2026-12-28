@@ -3,7 +3,7 @@
  "name": "Block Noise",
  "category": "procedural",
  "native": true,
- "description": "Block Noise effect.",
+ "description": "Overlays blocky procedural noise patterns across the layer. Tune block size, horizontal/vertical stretch, monochrome toggle, and strength.",
  "params": [
   {
    "id": "size",

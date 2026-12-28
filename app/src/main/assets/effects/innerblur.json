@@ -3,7 +3,7 @@
  "name": "Inner Blur",
  "category": "blur",
  "native": true,
- "description": "Inner Blur effect.",
+ "description": "Blurs pixels inward while keeping the outer alpha silhouette razor sharp—great for soft interior shading.",
  "params": [
   {
    "id": "strength",

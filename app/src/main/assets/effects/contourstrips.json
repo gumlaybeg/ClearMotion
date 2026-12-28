@@ -3,7 +3,7 @@
  "name": "Contour Strips",
  "category": "procedural",
  "native": true,
- "description": "Contour Strips effect.",
+ "description": "Draws rhythmic undulating contour ribbons across the frame. Adjust strip count, angle, thickness, height, and animation phase.",
  "params": [
   {
    "id": "amount",

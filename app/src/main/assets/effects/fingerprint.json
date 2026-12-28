@@ -3,7 +3,7 @@
  "name": "Fingerprint",
  "category": "other",
  "native": true,
- "description": "Fingerprint visual effect.",
+ "description": "Generates hypnotic concentric wavy fingerprint-style contour rings. Customize foreground/background colors and animation speed.",
  "params": [
   {
    "id": "color1",

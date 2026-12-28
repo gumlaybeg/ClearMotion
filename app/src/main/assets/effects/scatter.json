@@ -3,7 +3,7 @@
  "name": "Scatter Repeat",
  "category": "repeat",
  "native": true,
- "description": "Scatter Repeat effect.",
+ "description": "Distributes randomized clones of the layer across a radial scatter field.",
  "params": [
   {
    "id": "count",

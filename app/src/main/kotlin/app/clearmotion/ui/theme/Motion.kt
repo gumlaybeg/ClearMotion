@@ -4,9 +4,11 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.rememberTransition
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.IndicationNodeFactory
@@ -58,6 +60,24 @@ object Motion {
     fun <T> enter() = tween<T>(EnterMs, easing = EaseOut)
     fun <T> exit() = tween<T>(ExitMs, easing = EaseIn)
     fun <T> fast() = tween<T>(FastMs, easing = EaseOut)
+
+    fun <T> spring(
+        dampingRatio: Float = 0.84f,
+        stiffness: Float = 440f,
+    ) = androidx.compose.animation.core.spring<T>(
+        dampingRatio = dampingRatio,
+        stiffness = stiffness,
+    )
+
+    fun <T> bouncySpring() = androidx.compose.animation.core.spring<T>(
+        dampingRatio = 0.72f,
+        stiffness = 400f,
+    )
+
+    fun <T> gentleSpring() = androidx.compose.animation.core.spring<T>(
+        dampingRatio = Spring.DampingRatioNoBouncy,
+        stiffness = 340f,
+    )
 }
 
 @Composable
@@ -78,10 +98,13 @@ fun Modifier.fadeBackground(on: Boolean, color: Color): Modifier {
 @Composable
 fun Modifier.enterFade(rise: Dp = 0.dp, delayMs: Int = 0): Modifier {
     val p = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { p.animateTo(1f, tween(Motion.EnterMs, delayMs, Motion.EaseOut)) }
+    LaunchedEffect(Unit) {
+        if (delayMs == 0) p.animateTo(1f, Motion.spring(dampingRatio = 0.86f, stiffness = 420f))
+        else p.animateTo(1f, tween(Motion.EnterMs, delayMs, Motion.EaseOut))
+    }
     val risePx = with(LocalDensity.current) { rise.toPx() }
     return graphicsLayer {
-        alpha = p.value
+        alpha = p.value.coerceIn(0f, 1f)
         translationY = (1f - p.value) * risePx
     }
 }
@@ -105,7 +128,7 @@ fun Presence(visible: Boolean, content: @Composable () -> Unit) {
     state.targetState = visible
     val transition = rememberTransition(state, label = "presence")
     val progress = transition.animateFloat(
-        transitionSpec = { if (targetState) Motion.enter() else Motion.exit() },
+        transitionSpec = { if (targetState) Motion.spring(dampingRatio = 0.84f, stiffness = 430f) else Motion.exit() },
         label = "presence",
     ) { if (it) 1f else 0f }
     if (state.currentState || state.targetState) {
@@ -182,7 +205,7 @@ fun Swap(
     SideEffect {
         if (!stage.started) {
             stage.started = true
-            if (stage.enter.value < 1f) scope.launch { stage.enter.animateTo(1f, Motion.enter()) }
+            if (stage.enter.value < 1f) scope.launch { stage.enter.animateTo(1f, Motion.spring(dampingRatio = 0.85f, stiffness = 430f)) }
         }
         for (ghost in board.ghosts.toList()) {
             if (ghost.leaving) continue
@@ -197,7 +220,7 @@ fun Swap(
         Box(
             Modifier.matchParentSize().drawBehind {
                 for (ghost in board.ghosts) {
-                    val a = ghost.enter.value * (1f - ghost.exit.value)
+                    val a = (ghost.enter.value * (1f - ghost.exit.value)).coerceIn(0f, 1f)
                     if (a <= 0f) continue
                     ghost.layer.alpha = a
                     drawLayer(ghost.layer)
@@ -208,7 +231,10 @@ fun Swap(
             Modifier.fillMaxSize()
                 .graphicsLayer {
                     val t = stage.enter.value
-                    alpha = t
+                    alpha = t.coerceIn(0f, 1f)
+                    val s = 0.985f + 0.015f * t
+                    scaleX = s
+                    scaleY = s
                     translationY = (1f - t) * risePx
                 }
                 .drawWithContent { recordInto(stage.layer) },
@@ -257,7 +283,7 @@ class PressIndication(private val tint: Color) : IndicationNodeFactory {
 @Composable
 fun Modifier.pressScale(source: InteractionSource, pressed: Float = 0.96f): Modifier {
     val down by source.collectIsPressedAsState()
-    val s = animateFloatAsState(if (down) pressed else 1f, Motion.fast(), label = "press")
+    val s = animateFloatAsState(if (down) pressed else 1f, Motion.bouncySpring(), label = "press")
     return graphicsLayer {
         scaleX = s.value
         scaleY = s.value

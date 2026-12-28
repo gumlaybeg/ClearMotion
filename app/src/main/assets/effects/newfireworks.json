@@ -3,7 +3,7 @@
  "name": "New Fire Works",
  "category": "other",
  "native": true,
- "description": "New Fire Works effect.",
+ "description": "Draws bursting radial celebration streaks and glowing sparks radiating from the center.",
  "params": [
   {
    "id": "AMOUNT",

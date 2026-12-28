@@ -3,7 +3,7 @@
  "name": "Meltings Screen",
  "category": "distort",
  "native": true,
- "description": "Meltings Screen effect.",
+ "description": "Dripping vertical distortion that makes bright pixels melt downward over time like wet paint.",
  "params": [
   {
    "id": "autop",

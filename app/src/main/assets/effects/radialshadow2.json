@@ -3,7 +3,7 @@
  "name": "Radialshadow",
  "category": "color",
  "native": true,
- "description": "Radialshadow effect.",
+ "description": "Casts a dramatic radial spotlight shadow radiating outward from the layer.",
  "params": [
   {
    "id": "light",

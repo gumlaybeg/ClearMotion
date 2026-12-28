@@ -3,7 +3,7 @@
  "name": "Polar",
  "category": "distort",
  "native": true,
- "description": "Polar effect.",
+ "description": "Maps rectangular coordinates into circular polar geometry for planetoid and tunnel effects.",
  "params": [
   {
    "id": "angle",

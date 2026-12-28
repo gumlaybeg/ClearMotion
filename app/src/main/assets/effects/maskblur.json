@@ -3,7 +3,7 @@
  "name": "Maskblur",
  "category": "blur",
  "native": true,
- "description": "Maskblur effect.",
+ "description": "Blurs the layer while strictly confining the blur within the original alpha mask boundary.",
  "params": [
   {
    "id": "strength",

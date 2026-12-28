@@ -3,7 +3,7 @@
  "name": "Tilerotate",
  "category": "distort",
  "native": true,
- "description": "Tilerotate effect.",
+ "description": "Tiles the layer cleanly while rotating each repeated grid pattern around its center.",
  "params": [
   {
    "id": "rotation",

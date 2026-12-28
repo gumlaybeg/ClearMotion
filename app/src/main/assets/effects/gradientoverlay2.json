@@ -3,7 +3,7 @@
  "name": "Gradient Overlay",
  "category": "color",
  "native": true,
- "description": "Gradient Overlay effect.",
+ "description": "Applies a directional linear two-color gradient wash over the layer with adjustable angle, scale, and opacity.",
  "params": [
   {
    "id": "color1",

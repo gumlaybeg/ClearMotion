@@ -3,7 +3,7 @@
  "name": "Manual Shake",
  "category": "other",
  "native": true,
- "description": "Manual Shake effect.",
+ "description": "Applies organic handheld camera shake across X, Y, zoom Z, and tilt rotation with independent frequencies.",
  "params": [
   {
    "id": "mag",

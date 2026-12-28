@@ -3,7 +3,7 @@
  "name": "Glitch Pixel",
  "category": "distort",
  "native": true,
- "description": "Glitch Pixel effect.",
+ "description": "Breaks the layer into corrupted digital pixel blocks with RGB channel tearing and animated seed jitter.",
  "params": [
   {
    "id": "repeat",

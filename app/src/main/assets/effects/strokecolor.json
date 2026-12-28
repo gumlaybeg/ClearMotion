@@ -3,7 +3,7 @@
  "name": "Stroke Color",
  "category": "drawing",
  "native": true,
- "description": "Stroke Color effect.",
+ "description": "Recolors all opaque pixels cleanly to a chosen ink or stroke color while keeping alpha intact.",
  "params": [
   {
    "id": "color",

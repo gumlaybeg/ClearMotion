@@ -3,7 +3,7 @@
  "name": "Smooth Edges",
  "category": "drawing",
  "native": true,
- "description": "Smooth Edges effect.",
+ "description": "Feathers and anti-aliases jagged alpha cutout borders for seamless compositing.",
  "params": [
   {
    "id": "strength",

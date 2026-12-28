@@ -3,7 +3,7 @@
  "name": "Light Glow",
  "category": "color",
  "native": true,
- "description": "Light Glow effect.",
+ "description": "Blooms bright areas with warm or colored halation controlled by diffusion, threshold, and blend mode.",
  "params": [
   {
    "id": "strength",

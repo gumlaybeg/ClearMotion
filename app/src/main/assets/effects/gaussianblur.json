@@ -3,7 +3,7 @@
  "name": "Gaussian Blur",
  "category": "blur",
  "native": true,
- "description": "Applies a smooth Gaussian blur across the layer.",
+ "description": "Applies a silky, bell-curve Gaussian blur across the layer for natural out-of-focus photography bokeh.",
  "params": [
   {
    "id": "strength",

@@ -3,7 +3,7 @@
  "name": "Stars Gamma",
  "category": "procedural",
  "native": true,
- "description": "Stars Gamma visual effect.",
+ "description": "Generates a deep-field constellation starscape pulsing gently across animated evolution.",
  "params": [
   {
    "id": "autop",

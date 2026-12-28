@@ -2,7 +2,7 @@
  "id": "edgedetect",
  "name": "Edge Detect",
  "category": "stylize",
- "description": "Bright lines where the picture changes, dark elsewhere.",
+ "description": "Highlights sharp brightness transitions as bright outlines against a dark background. Adjust detection Strength.",
  "params": [
   {
    "id": "strength",

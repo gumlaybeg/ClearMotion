@@ -3,7 +3,7 @@
  "name": "Fade In/Out",
  "category": "opacity",
  "native": true,
- "description": "Fade In/Out effect.",
+ "description": "Automatically fades layer opacity in at the start and out at the end based on configurable In and Out durations.",
  "params": [
   {
    "id": "inTime",

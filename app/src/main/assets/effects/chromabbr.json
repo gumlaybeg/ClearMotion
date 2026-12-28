@@ -3,7 +3,7 @@
  "name": "Chromatic Abberation",
  "category": "color",
  "native": true,
- "description": "Chromatic Abberation effect.",
+ "description": "Separates RGB channels toward frame edges for optical chromatic aberration. Tune split distance, distortion amplitude, and fisheye wrap.",
  "params": [
   {
    "id": "amp",

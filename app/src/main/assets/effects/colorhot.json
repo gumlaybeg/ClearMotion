@@ -3,7 +3,7 @@
  "name": "Hotcolor",
  "category": "color",
  "native": true,
- "description": "Hotcolor effect.",
+ "description": "Applies a vivid thermal-style tint wash shifted around the color wheel. Adjust color temperature and tint intensity.",
  "params": [
   {
    "id": "color",

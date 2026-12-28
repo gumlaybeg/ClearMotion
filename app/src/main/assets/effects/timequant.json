@@ -3,7 +3,7 @@
  "name": "Time Quantization",
  "category": "time",
  "native": true,
- "description": "Time Quantization effect.",
+ "description": "Lowers the effective animation frame rate of the layer to create choppy stop-motion or anime stepped motion.",
  "params": [
   {
    "id": "stepsPerSecond",

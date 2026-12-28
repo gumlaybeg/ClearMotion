@@ -3,7 +3,7 @@
  "name": "HDR Quality CC",
  "category": "other",
  "native": true,
- "description": "HDR Quality CC effect.",
+ "description": "Boosts micro-contrast, local sharpening, and tonal punch for an HDR high-dynamic-range look.",
  "params": [
   {
    "id": "strength",

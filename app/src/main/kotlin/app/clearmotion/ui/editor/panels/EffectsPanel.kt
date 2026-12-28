@@ -1,8 +1,10 @@
 package app.clearmotion.ui.editor.panels
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -34,6 +36,7 @@ import app.clearmotion.ui.editor.effects.EffectIcons
 import app.clearmotion.ui.theme.Am
 import app.clearmotion.ui.theme.Presence
 import app.clearmotion.ui.theme.Swap
+import app.clearmotion.ui.theme.pressScale
 
 private var copiedEffects by mutableStateOf<List<XmlNode>>(emptyList())
 
@@ -89,8 +92,9 @@ internal fun EffectsPanel(state: EditorState, modifier: Modifier) {
             if (instance == null) {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                     layer.effects.forEachIndexed { i, effect -> EffectListRow(state, i, effect, catalog.find(effect["id"] ?: "")) }
-                    Box(Modifier.padding(6.5.dp).fillMaxWidth().height(37.dp).clip(RowShape).background(Am.Button)
-                        .clickable { state.playing = false; state.effectBrowserOpen = true }, contentAlignment = Alignment.Center) {
+                    val addPress = remember { MutableInteractionSource() }
+                    Box(Modifier.padding(6.5.dp).fillMaxWidth().height(37.dp).pressScale(addPress).clip(RowShape).background(Am.Button)
+                        .clickable(interactionSource = addPress, indication = LocalIndication.current) { state.playing = false; state.effectBrowserOpen = true }, contentAlignment = Alignment.Center) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(EffectIcons.Add, null, Modifier.size(18.dp), tint = Am.OnDark)
                             Spacer(Modifier.width(6.dp))
@@ -153,10 +157,11 @@ private fun EffectListRow(state: EditorState, index: Int, effect: XmlNode, defin
     var drag by remember { mutableFloatStateOf(0f) }
     val latestIndex by rememberUpdatedState(index)
     var held by remember { mutableIntStateOf(index) }
-    Row(Modifier.padding(start = 6.5.dp, end = 6.5.dp, top = 6.5.dp).fillMaxWidth().height(37.dp).clip(RowShape)
+    val rowPress = remember { MutableInteractionSource() }
+    Row(Modifier.padding(start = 6.5.dp, end = 6.5.dp, top = 6.5.dp).fillMaxWidth().height(37.dp).pressScale(rowPress, pressed = 0.97f).clip(RowShape)
         .background(Am.Field), verticalAlignment = Alignment.CenterVertically) {
         Row(Modifier.weight(1f).fillMaxHeight().alpha(if (definition?.available == true && effect["locallyApplied"] != "true") 1f else 0.35f)
-            .clickable { state.effectIndex = index }.padding(start = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+            .clickable(interactionSource = rowPress, indication = LocalIndication.current) { state.effectIndex = index }.padding(start = 11.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(EffectIcons.Expand, null, Modifier.size(18.dp).alpha(0.3f), tint = Am.OnDark)
             Text(definition?.name ?: effect["id"]?.substringAfterLast('.') ?: "", Modifier.padding(start = 6.dp), color = Am.OnDark, fontSize = 14.sp, maxLines = 1)
         }

@@ -3,7 +3,7 @@
  "name": "Warp Texture+",
  "category": "procedural",
  "native": true,
- "description": "Warp Texture+ effect.",
+ "description": "Synthesizes warped organic fluid textures that shift smoothly across background and foreground colors.",
  "params": [
   {
    "id": "color1",

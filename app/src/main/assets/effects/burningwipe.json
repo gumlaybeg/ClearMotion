@@ -3,7 +3,7 @@
  "name": "Burning Wipe+",
  "category": "matte",
  "native": true,
- "description": "Burning Wipe+ effect.",
+ "description": "Reveals or transitions out the layer with a glowing ember edge wipe. Customize flame color, progress, and edge threshold.",
  "params": [
   {
    "id": "color",

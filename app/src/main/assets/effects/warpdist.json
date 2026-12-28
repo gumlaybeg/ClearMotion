@@ -3,7 +3,7 @@
  "name": "Warp Distortion",
  "category": "distort",
  "native": true,
- "description": "Warp Distortion effect.",
+ "description": "Warps UV coordinates with dual-axis wavy distortion to bend geometry fluidly.",
  "params": [
   {
    "id": "scaleuv",

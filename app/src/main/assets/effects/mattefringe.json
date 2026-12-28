@@ -3,7 +3,7 @@
  "name": "Matte Fringe",
  "category": "matte",
  "native": true,
- "description": "Matte Fringe effect.",
+ "description": "Adds a crisp colored fringe outline around keyed or transparent cutouts to eliminate edge halos.",
  "params": [
   {
    "id": "thickness",

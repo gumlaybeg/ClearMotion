@@ -3,7 +3,7 @@
  "name": "Star",
  "category": "procedural",
  "native": true,
- "description": "Star effect.",
+ "description": "Places a bright glowing star flare burst with shimmering rays at a movable position.",
  "params": [
   {
    "id": "position",

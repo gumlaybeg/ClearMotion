@@ -33,10 +33,13 @@ internal fun cornerRadiusOf(layer: Layer): Float {
     return raw.coerceIn(0f, min(w, h))
 }
 
+private const val BASE_U = 0.08f
+
 internal fun cornerHandlePos(layer: Layer, q: List<Offset>): Offset {
     val w = (layer.prop("size")?.getOrNull(0) ?: 100f).coerceAtLeast(1f)
     val r = cornerRadiusOf(layer)
-    val u = (r / (2f * w)).coerceIn(0f, 0.5f)
+    val frac = (r / (2f * w)).coerceIn(0f, 0.5f) / 0.5f
+    val u = BASE_U + frac * (0.5f - BASE_U)
     return q[0] + (q[1] - q[0]) * u
 }
 
@@ -51,29 +54,33 @@ internal fun cornerRadiusFromPoint(layer: Layer, q: List<Offset>, at: Offset): F
     val lenSq = edge.getDistanceSquared()
     if (lenSq < 1e-4f) return 0f
     val proj = ((at - q[0]).x * edge.x + (at - q[0]).y * edge.y) / lenSq
-    val u = proj.coerceIn(0f, 0.5f)
-    return (u * 2f * w).coerceIn(0f, min(w, h))
+    val u = proj.coerceIn(BASE_U, 0.5f)
+    val frac = (u - BASE_U) / (0.5f - BASE_U)
+    return (frac * w).coerceIn(0f, min(w, h))
 }
 
 @Composable
 internal fun CornerRadiusHandle(state: EditorState, quad: FloatArray?, scale: Float, origin: Offset) {
     val layer = state.selected ?: return
-    if (state.panel != EditorPanel.EditShape || !supportsCornerRadius(layer) || quad == null) return
+    val showInTools = state.panel == EditorPanel.Tools && state.drawing == null
+    if ((state.panel != EditorPanel.EditShape && !showInTools) || !supportsCornerRadius(layer) || quad == null) return
     val q = List(4) { Offset(quad[2 * it], quad[2 * it + 1]) * scale + origin }
     val pos = cornerHandlePos(layer, q)
     val accent = Am.Accent
     Canvas(Modifier.fillMaxSize()) {
-        // Draw white bounding outline with subtle corner handles matching Edit Shape mode
-        val outlineStroke = 1.5.dp.toPx()
-        for (i in 0..3) {
-            drawLine(Color.Black.copy(alpha = 0.45f), q[i], q[(i + 1) % 4], outlineStroke + 1.5.dp.toPx())
-            drawLine(Color.White, q[i], q[(i + 1) % 4], outlineStroke)
-        }
-        val dotR = 5.5.dp.toPx()
-        val dots = q + List(4) { (q[it] + q[(it + 1) % 4]) / 2f }
-        for (d in dots) {
-            drawCircle(Color.White, dotR, d)
-            drawCircle(Color.Black, dotR, d, style = Stroke(1.2.dp.toPx()))
+        if (state.panel == EditorPanel.EditShape) {
+            // Draw white bounding outline with subtle corner handles matching Edit Shape mode
+            val outlineStroke = 1.5.dp.toPx()
+            for (i in 0..3) {
+                drawLine(Color.Black.copy(alpha = 0.45f), q[i], q[(i + 1) % 4], outlineStroke + 1.5.dp.toPx())
+                drawLine(Color.White, q[i], q[(i + 1) % 4], outlineStroke)
+            }
+            val dotR = 5.5.dp.toPx()
+            val dots = q + List(4) { (q[it] + q[(it + 1) % 4]) / 2f }
+            for (d in dots) {
+                drawCircle(Color.White, dotR, d)
+                drawCircle(Color.Black, dotR, d, style = Stroke(1.2.dp.toPx()))
+            }
         }
         // Highlighted green corner-radius pill handle with || grip bars
         val pw = 20.dp.toPx()

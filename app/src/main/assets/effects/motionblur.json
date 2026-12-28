@@ -3,7 +3,7 @@
  "name": "Motion Blur",
  "category": "blur",
  "native": true,
- "description": "Smears the layer in one direction, as if it moved fast.",
+ "description": "Blurs the layer in the direction of motion based on velocity or a fixed travel angle.",
  "params": [
   {
    "id": "angle",

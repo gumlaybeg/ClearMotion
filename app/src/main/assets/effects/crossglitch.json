@@ -3,7 +3,7 @@
  "name": "Glitch Noise",
  "category": "distort",
  "native": true,
- "description": "Glitch Noise effect.",
+ "description": "Slices the image with sharp cross-axis digital glitch bars and noise. Tune distortion strength, bar thickness, and random seed.",
  "params": [
   {
    "id": "progress",

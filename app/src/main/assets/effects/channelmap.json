@@ -3,7 +3,7 @@
  "name": "Channel Remap (RGB)",
  "category": "color",
  "native": true,
- "description": "Channel Remap (RGB) effect.",
+ "description": "Remaps Red, Green, Blue, and Alpha channels to any source channel. Great for surreal false-color grading or channel isolation.",
  "params": [
   {
    "id": "red",

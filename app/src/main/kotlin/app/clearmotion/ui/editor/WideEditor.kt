@@ -68,7 +68,7 @@ fun PhoneScreen(content: @Composable () -> Unit) {
         content()
         return
     }
-    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.6f)).pointerInput(Unit) {}.padding(24.dp), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxSize().background(Color(0xFF11131A).copy(alpha = 0.6f)).pointerInput(Unit) {}.padding(24.dp), contentAlignment = Alignment.Center) {
         BoxWithConstraints(Modifier.sizeIn(maxWidth = PhoneWidth * 1.2f, maxHeight = PhoneHeight * 1.2f), contentAlignment = Alignment.Center) {
             val fit = minOf(maxWidth / PhoneWidth, maxHeight / PhoneHeight)
             val density = LocalDensity.current

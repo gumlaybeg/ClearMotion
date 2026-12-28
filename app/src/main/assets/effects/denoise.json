@@ -3,7 +3,7 @@
  "name": "Noise Reduction",
  "category": "other",
  "native": true,
- "description": "Noise Reduction effect.",
+ "description": "Reduces digital speckle and color noise while smoothing flat surfaces. Adjust strength, radius, and blend alpha.",
  "params": [
   {
    "id": "SAMPLES",

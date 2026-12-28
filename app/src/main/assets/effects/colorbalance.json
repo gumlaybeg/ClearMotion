@@ -2,7 +2,7 @@
  "id": "colorbalance",
  "name": "Colour Balance",
  "category": "color",
- "description": "Adds a color cast separately to shadows, midtones, and highlights controlled by three color parameters.",
+ "description": "Shifts shadow, midtone, and highlight color casts independently using three intuitive tint controls and a blend amount.",
  "params": [
   {
    "id": "shadows",

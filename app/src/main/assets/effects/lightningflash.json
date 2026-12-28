@@ -3,7 +3,7 @@
  "name": "Lightning Flash",
  "category": "procedural",
  "native": true,
- "description": "Lightning Flash effect.",
+ "description": "Generates pulsing electric lightning arcs connecting glow points across the frame.",
  "params": [
   {
    "id": "color1",

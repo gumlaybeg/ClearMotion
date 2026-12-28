@@ -2,10 +2,12 @@ package app.clearmotion.ui.editor.effects
 
 import app.clearmotion.platform.BackHandler
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -44,7 +46,9 @@ import app.clearmotion.model.addEffect
 import app.clearmotion.model.effects
 import app.clearmotion.ui.editor.PanelIcons
 import app.clearmotion.ui.theme.Am
+import app.clearmotion.ui.theme.Motion
 import app.clearmotion.ui.theme.Swap
+import app.clearmotion.ui.theme.pressScale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -115,7 +119,11 @@ fun EffectBrowser(state: EditorState) {
             val actions = if (searching || category == "ai") AiAction.entries.filter { it.offered && (query.isBlank() || it.title.contains(query, true)) } else emptyList()
             LazyVerticalGrid(GridCells.Fixed(3), Modifier.fillMaxSize(), contentPadding = PaddingValues(10.dp)) {
                 items(actions, key = { "ai-${it.name}" }) { action -> AiTile(action, state.selected, ai) }
-                items(results, key = { it.id }) { effect -> EffectTile(catalog, effect, 100f, { pick(effect) }, { detail = effect }, effect.id in favourites) }
+                items(results, key = { it.id }) { effect ->
+                    Box(Modifier.animateItem(fadeInSpec = null, placementSpec = Motion.enter(), fadeOutSpec = Motion.exit())) {
+                        EffectTile(catalog, effect, 100f, { pick(effect) }, { detail = effect }, effect.id in favourites)
+                    }
+                }
             }
         } else {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -145,10 +153,15 @@ fun EffectBrowser(state: EditorState) {
                 EffectCategories.chunked(2).forEach { row ->
                     Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(1.5.dp)) {
                         row.forEach { (key, name) ->
-                            Box(Modifier.weight(1f).height(66.5.dp).padding(bottom = 1.5.dp).clickable { category = key }, contentAlignment = Alignment.Center) {
+                            val press = remember { MutableInteractionSource() }
+                            Box(
+                                Modifier.weight(1f).height(66.5.dp).padding(bottom = 1.5.dp).pressScale(press, pressed = 0.97f)
+                                    .clickable(interactionSource = press, indication = LocalIndication.current) { category = key },
+                                contentAlignment = Alignment.Center,
+                            ) {
                                 if (key == "ai") AiBackdrop(Modifier.fillMaxSize())
                                 else Thumbnail(catalog, catalog.listed(key).firstOrNull()?.thumbnail, Modifier.fillMaxSize(), ContentScale.Crop)
-                                Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)))
+                                Box(Modifier.fillMaxSize().background(Color(0xFF11131A).copy(alpha = 0.52f)))
                                 Text(name, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                             }
                         }
@@ -174,7 +187,13 @@ private fun BrowserButton(icon: ImageVector, onClick: () -> Unit) {
 
 @Composable
 private fun EffectTile(catalog: EffectCatalog, effect: EffectDefinition, width: Float, onClick: () -> Unit, onLongClick: () -> Unit, favourite: Boolean) {
-    Column(Modifier.width(width.dp).alpha(if (effect.available) 1f else 0.35f).combinedClickable(onClick = onClick, onLongClick = onLongClick).padding(5.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    val press = remember { MutableInteractionSource() }
+    Column(
+        Modifier.width(width.dp).pressScale(press, pressed = 0.94f).alpha(if (effect.available) 1f else 0.35f)
+            .combinedClickable(interactionSource = press, indication = LocalIndication.current, onClick = onClick, onLongClick = onLongClick)
+            .padding(5.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
         Box {
             Thumbnail(catalog, effect.thumbnail, Modifier.size((width - 7).dp).clip(RoundedCornerShape(5.dp)))
             if (favourite) Icon(PanelIcons.Star, null, Modifier.align(Alignment.TopEnd).size(14.dp), tint = Am.Accent)

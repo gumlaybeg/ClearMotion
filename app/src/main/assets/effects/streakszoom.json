@@ -3,7 +3,7 @@
  "name": "Zoom Streaks",
  "category": "blur",
  "native": true,
- "description": "Zoom Streaks effect.",
+ "description": "Pulls luminous motion streaks radially toward the viewer from the center.",
  "params": [
   {
    "id": "centerPoint",

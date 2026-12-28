@@ -3,7 +3,7 @@
  "name": "Key Spill Cleaner",
  "category": "matte",
  "native": true,
- "description": "Key Spill Cleaner effect.",
+ "description": "Suppresses green/blue screen color spill around keyed edges by selectively desaturating fringe hues.",
  "params": [
   {
    "id": "strength",

@@ -3,7 +3,7 @@
  "name": "Feather Falls",
  "category": "procedural",
  "native": true,
- "description": "Feather Falls visual effect.",
+ "description": "Spawns gently drifting feather-like glowing particles across the frame with rotation and wind sway.",
  "params": [
   {
    "id": "AMOUNT",

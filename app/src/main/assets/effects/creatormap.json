@@ -3,7 +3,7 @@
  "name": "Random HashMaps",
  "category": "procedural",
  "native": true,
- "description": "Random HashMaps visual effect.",
+ "description": "Creates abstract hash-noise geometric hashmaps that evolve over time. Control pattern offset, scale, and animation speed.",
  "params": [
   {
    "id": "position",

@@ -3,7 +3,7 @@
  "name": "360viewer",
  "category": "distort",
  "native": true,
- "description": "360viewer effect.",
+ "description": "Maps spherical 360 video coordinates with adjustable field-of-view distance and orientation.",
  "params": [
   {
    "id": "orient",

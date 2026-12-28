@@ -2,7 +2,7 @@
  "id": "tile",
  "name": "Tile",
  "category": "repeat",
- "description": "Repeats the picture in a grid.",
+ "description": "Tiles the layer seamlessly into a repeating grid with adjustable scale, offset, and alternating mirror flip.",
  "params": [
   {
    "id": "scale",

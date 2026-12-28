@@ -3,7 +3,7 @@
  "name": "Long Shadow",
  "category": "color",
  "native": true,
- "description": "Long Shadow effect.",
+ "description": "Projects a smooth directional long drop shadow extending from the layer alpha silhouette.",
  "params": [
   {
    "id": "size",

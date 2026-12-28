@@ -3,7 +3,7 @@
  "name": "High Tech Tunnel",
  "category": "other",
  "native": true,
- "description": "High Tech Tunnel effect.",
+ "description": "Renders a futuristic wireframe tech tunnel receding toward the center with glowing depth planes.",
  "params": [
   {
    "id": "MAX_RAY_STEPS",

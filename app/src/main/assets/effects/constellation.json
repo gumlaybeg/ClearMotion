@@ -3,7 +3,7 @@
  "name": "Constellation",
  "category": "procedural",
  "native": true,
- "description": "Constellation effect.",
+ "description": "Connects drifting glowing nodes into an animated geometric star-mesh network. Customize line color, density scale, and progress.",
  "params": [
   {
    "id": "color1",

@@ -3,7 +3,7 @@
  "name": "Stretch Segment",
  "category": "distort",
  "native": true,
- "description": "Stretches pixels apart along a configurable line and angle with optional smoothing.",
+ "description": "Pulls and stretches a slice of the layer apart along a seam line and angle.",
  "params": [
   {
    "id": "angle",

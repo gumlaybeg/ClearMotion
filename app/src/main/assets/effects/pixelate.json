@@ -2,7 +2,7 @@
  "id": "pixelate",
  "name": "Pixelate",
  "category": "stylize",
- "description": "Applies a mosaic pixelation effect by replacing areas with square blocks of the top-left pixel's color.",
+ "description": "Pixelates the layer into sharp retro square blocks with configurable pixel size.",
  "params": [
   {
    "id": "blockSize",

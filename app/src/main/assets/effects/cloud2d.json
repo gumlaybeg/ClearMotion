@@ -3,7 +3,7 @@
  "name": "Clouds 2D",
  "category": "procedural",
  "native": true,
- "description": "Clouds 2D visual effect.",
+ "description": "Generates billowing 2D procedural clouds drifting across your layer. Customize cloud color, backdrop tint, and flow speed.",
  "params": [
   {
    "id": "autop",

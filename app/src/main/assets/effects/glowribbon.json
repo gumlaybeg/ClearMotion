@@ -3,7 +3,7 @@
  "name": "Glow Ribbon+",
  "category": "procedural",
  "native": true,
- "description": "Make Glow Ribbon quickly and easly",
+ "description": "Weaves luminous glowing silk ribbons undulating smoothly across the frame with customizable color and speed.",
  "params": [
   {
    "id": "colorkey",

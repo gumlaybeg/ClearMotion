@@ -3,7 +3,7 @@
  "name": "Edge Glow",
  "category": "drawing",
  "native": true,
- "description": "Edge Glow effect.",
+ "description": "Detects layer contours and makes them radiate with selectable neon glow, threshold, and blur spread.",
  "params": [
   {
    "id": "smoothing",

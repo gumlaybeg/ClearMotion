@@ -3,7 +3,7 @@
  "name": "Pinch Bulge Inside",
  "category": "distort",
  "native": true,
- "description": "Pinch Bulge Inside effect.",
+ "description": "Applies a localized inward pinch distortion focused softly inside the frame.",
  "params": [
   {
    "id": "centerPoint",

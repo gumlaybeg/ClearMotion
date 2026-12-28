@@ -3,7 +3,7 @@
  "name": "Jelly Cubes",
  "category": "other",
  "native": true,
- "description": "Jelly Cubes visual effect.",
+ "description": "Synthesizes translucent bouncy 3D-style shaded cubes across the viewport with adjustable camera angles.",
  "params": [
   {
    "id": "AMOUNT",

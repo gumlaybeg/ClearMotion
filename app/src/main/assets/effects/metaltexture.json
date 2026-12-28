@@ -3,7 +3,7 @@
  "name": "Metal Texture+",
  "category": "procedural",
  "native": true,
- "description": "Metal Texture+ effect.",
+ "description": "Overlays brushed anodized metallic sheen and fine specular grain with stretch and brightness controls.",
  "params": [
   {
    "id": "texC",

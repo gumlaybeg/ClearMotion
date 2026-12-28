@@ -3,7 +3,7 @@
  "name": "Volumetric Clouds",
  "category": "procedural",
  "native": true,
- "description": "Volumetric Clouds effect.",
+ "description": "Adds soft multi-layered atmospheric volumetric clouds with sunlight scatter highlights.",
  "params": [
   {
    "id": "camera",

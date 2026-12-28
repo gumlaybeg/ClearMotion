@@ -3,7 +3,7 @@
  "name": "Halftonedotscmyk",
  "category": "drawing",
  "native": true,
- "description": "Halftonedotscmyk effect.",
+ "description": "Simulates offset four-color CMYK cyan, magenta, yellow, and black halftone printing screens.",
  "params": [
   {
    "id": "amount",

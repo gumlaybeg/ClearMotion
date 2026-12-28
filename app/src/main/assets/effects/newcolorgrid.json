@@ -3,7 +3,7 @@
  "name": "Color Grid V2",
  "category": "other",
  "native": true,
- "description": "Color Grid V2 effect.",
+ "description": "Overlays a vibrant luminous matrix color grid with smooth animated highlights.",
  "params": [
   {
    "id": "color1",

@@ -1,5 +1,6 @@
 package app.clearmotion.ui.home
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -22,10 +23,14 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -33,28 +38,56 @@ import app.clearmotion.library.ProjectInfo
 import app.clearmotion.ui.editor.ChromeIcons
 import app.clearmotion.ui.theme.Am
 import app.clearmotion.ui.theme.Motion
+import app.clearmotion.ui.theme.pressScale
 
 internal val WideCard = Modifier.widthIn(max = 420.dp)
 
 @Composable
-internal fun WideHeader(page: Int, tab: Int, onTab: (page: Int, tab: Int) -> Unit, onSettings: () -> Unit, onReceive: (() -> Unit)?, onNew: () -> Unit) {
+internal fun WideHeader(
+    page: Int,
+    tab: Int,
+    onTab: (page: Int, tab: Int) -> Unit,
+    onSettings: () -> Unit,
+    onReceive: (() -> Unit)?,
+    onNew: () -> Unit,
+    onTarget: (id: String, bounds: Rect) -> Unit = { _, _ -> },
+) {
     Row(Modifier.fillMaxWidth().height(72.dp).padding(horizontal = 20.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
         Text("Clear Motion", color = Am.HomeTitle, fontSize = 22.sp, fontWeight = FontWeight.Medium, maxLines = 1)
         Spacer(Modifier.width(16.dp))
-        Chip("Projects", page == 0 && tab == 0) { onTab(0, 0) }
-        Chip("Assets", page == 0 && tab == 1) { onTab(0, 1) }
-        Chip("Templates", page == 1) { onTab(1, tab) }
+        Row(
+            Modifier.onGloballyPositioned { onTarget("browse", it.boundsInRoot()) },
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Chip("Projects", page == 0 && tab == 0) { onTab(0, 0) }
+            Chip("Assets", page == 0 && tab == 1) { onTab(0, 1) }
+        }
+        Chip(
+            "Templates",
+            page == 1,
+            modifier = Modifier.onGloballyPositioned { onTarget("templates", it.boundsInRoot()) },
+        ) { onTab(1, tab) }
         Spacer(Modifier.weight(1f))
-        HeaderButton("New project", HomeIcons.Plus, Am.Accent, Am.OnAccent, onNew)
-        if (onReceive != null) HeaderButton("Receive from phone", HomeIcons.Receive, Am.Navy, Am.OnNavyAccent, onReceive)
-        HeaderButton("Settings", ChromeIcons.Gear, Am.Card, Am.HomeTitle, onSettings)
+        HeaderButton("New project", HomeIcons.Plus, Am.Accent, Am.OnAccent, Modifier.onGloballyPositioned { onTarget("create", it.boundsInRoot()) }, onNew)
+        if (onReceive != null) HeaderButton("Receive from phone", HomeIcons.Receive, Am.Navy, Am.OnNavyAccent, onClick = onReceive)
+        HeaderButton("Settings", ChromeIcons.Gear, Am.Card, Am.HomeTitle, Modifier.onGloballyPositioned { onTarget("settings", it.boundsInRoot()) }, onSettings)
     }
 }
 
 @Composable
-private fun HeaderButton(label: String, icon: ImageVector, background: Color, content: Color, onClick: () -> Unit) {
+private fun HeaderButton(
+    label: String,
+    icon: ImageVector,
+    background: Color,
+    content: Color,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    val press = remember { MutableInteractionSource() }
     Button(
-        onClick, Modifier.height(40.dp), shape = RoundedCornerShape(14.dp),
+        onClick, modifier.height(40.dp).pressScale(press), shape = RoundedCornerShape(14.dp),
+        interactionSource = press,
         colors = ButtonDefaults.buttonColors(containerColor = background, contentColor = content),
         contentPadding = PaddingValues(horizontal = 16.dp),
     ) {

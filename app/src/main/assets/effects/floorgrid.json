@@ -1,9 +1,9 @@
 {
  "id": "floorgrid",
- "name": "360\u00b0 Floor Grid",
+ "name": "360° Floor Grid",
  "category": "other",
  "native": true,
- "description": "360\u00b0 Floor Grid visual effect.",
+ "description": "Draws a 3D perspective synthwave floor grid receding to the horizon. Adjust grid position, edge color, and rotation.",
  "params": [
   {
    "id": "colora",

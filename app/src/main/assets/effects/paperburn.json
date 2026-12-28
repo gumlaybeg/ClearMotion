@@ -3,7 +3,7 @@
  "name": "Paper Burn",
  "category": "other",
  "native": true,
- "description": "Paper Burn effect.",
+ "description": "Applies a warm charred amber edge burn and glowing ember tint across the layer.",
  "params": [
   {
    "id": "color",

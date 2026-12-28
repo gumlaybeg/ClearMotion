@@ -3,7 +3,7 @@
  "name": "Spikes Lines",
  "category": "procedural",
  "native": true,
- "description": "Spikes Lines effect.",
+ "description": "Draws dynamic anime-style radial speed lines converging toward the center.",
  "params": [
   {
    "id": "color1",

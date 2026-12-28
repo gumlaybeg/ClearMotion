@@ -2,7 +2,7 @@
  "id": "invert",
  "name": "Invert",
  "category": "color",
- "description": "Inverts the color channels of the image with a blend amount and optional alpha inversion.",
+ "description": "Inverts RGB color values for negative-film visuals, with blend amount and optional alpha inversion.",
  "params": [
   {
    "id": "amount",

@@ -3,7 +3,7 @@
  "name": "Glitch Random Pattern",
  "category": "distort",
  "native": true,
- "description": "Glitch Random Pattern effect.",
+ "description": "Scatters randomized geometric glitch slices across the frame with rotation and scale variation.",
  "params": [
   {
    "id": "autop",

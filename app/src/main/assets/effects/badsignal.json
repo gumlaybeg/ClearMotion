@@ -3,7 +3,7 @@
  "name": "Bad Signal",
  "category": "procedural",
  "native": true,
- "description": "Bad Signal effect.",
+ "description": "Simulates analog TV interference with noisy horizontal dropouts and static bands. Toggle greyscale mode, auto progress, and distortion strength.",
  "params": [
   {
    "id": "typeX",

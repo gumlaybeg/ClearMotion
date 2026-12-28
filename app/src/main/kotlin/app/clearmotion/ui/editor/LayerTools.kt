@@ -334,7 +334,7 @@ fun ValueKeypad(request: KeypadRequest, onClose: () -> Unit, modifier: Modifier 
     BackHandler(onBack = onClose)
     val silent = remember { MutableInteractionSource() }
     Column(modifier) {
-        Box(Modifier.weight(1f).fillMaxWidth().background(Color.Black.copy(alpha = 0.8f)).clickable(silent, null, onClick = onClose))
+        Box(Modifier.weight(1f).fillMaxWidth().background(Color(0xFF11131A).copy(alpha = 0.8f)).clickable(silent, null, onClick = onClose))
         Column(Modifier.fillMaxWidth().height(247.dp).background(Am.TimelineBg).clickable(silent, null) {}.padding(horizontal = 6.dp)) {
             Spacer(Modifier.height(7.5.dp))
             Row(Modifier.height(40.dp), Arrangement.spacedBy(5.dp)) {

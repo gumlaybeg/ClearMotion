@@ -3,7 +3,7 @@
  "name": "Motion Blur (Auto)",
  "category": "blur",
  "native": true,
- "description": "Automatically blurs the layer based on its velocity from Move & Transform.",
+ "description": "Automatically applies position and rotation motion blur driven directly by Move & Transform keyframes.",
  "params": [
   {
    "id": "tune",

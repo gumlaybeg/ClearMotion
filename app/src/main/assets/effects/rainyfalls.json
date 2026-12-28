@@ -3,7 +3,7 @@
  "name": "Rainy Screen",
  "category": "distort",
  "native": true,
- "description": "Rainy Screen effect.",
+ "description": "Distorts the image with streaming diagonal raindrop streaks running down the glass.",
  "params": [
   {
    "id": "autop",

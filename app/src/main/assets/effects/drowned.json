@@ -3,7 +3,7 @@
  "name": "Drowned",
  "category": "other",
  "native": true,
- "description": "Drowned effect.",
+ "description": "Creates a submerged underwater refraction shimmer with dual-axis flow distortion and subtle color depth.",
  "params": [
   {
    "id": "autop",

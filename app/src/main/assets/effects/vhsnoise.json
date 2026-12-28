@@ -3,7 +3,7 @@
  "name": "VHS Noise",
  "category": "other",
  "native": true,
- "description": "VHS Noise visual effect.",
+ "description": "Scatters flickering analog tape static lines and tracking artifacts horizontally across the frame.",
  "params": [
   {
    "id": "progress",

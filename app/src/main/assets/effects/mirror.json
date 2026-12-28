@@ -2,7 +2,7 @@
  "id": "mirror",
  "name": "Mirror",
  "category": "repeat",
- "description": "Reflects one half of the image across a mirror line defined by an angle and a center point.",
+ "description": "Reflects half of the layer symmetrically across an adjustable mirror axis line and angle.",
  "params": [
   {
    "id": "angle",

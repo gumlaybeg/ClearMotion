@@ -2,7 +2,7 @@
  "id": "chromakey",
  "name": "Chroma Key",
  "category": "key",
- "description": "Removes one colour, such as a green screen.",
+ "description": "Removes a chosen key color (such as green or blue screen) with clean tolerance and edge softness controls.",
  "params": [
   {
    "id": "key",

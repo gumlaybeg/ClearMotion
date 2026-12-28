@@ -3,7 +3,7 @@
  "name": "New Dithering",
  "category": "color",
  "native": true,
- "description": "New Dithering effect.",
+ "description": "Applies crisp retro stipple dithering to reduce color banding into patterned halftone pixels.",
  "params": [
   {
    "id": "SRGB_GAMMA",

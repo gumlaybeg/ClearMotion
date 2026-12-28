@@ -3,7 +3,7 @@
  "name": "Glitch VHS",
  "category": "distort",
  "native": true,
- "description": "Glitch VHS effect.",
+ "description": "Reconstructs analog VHS tracking noise, wave jitter, and color bleed across the layer.",
  "params": [
   {
    "id": "progressa",

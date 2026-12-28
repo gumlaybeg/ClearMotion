@@ -3,7 +3,7 @@
  "name": "LUT Stealer",
  "category": "color",
  "native": true,
- "description": "LUT Stealer effect.",
+ "description": "Applies a filmic color-grading LUT look with adjustable blend level to unify scene colors.",
  "params": [
   {
    "id": "enableLut",

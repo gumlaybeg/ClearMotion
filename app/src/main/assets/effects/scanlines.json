@@ -2,7 +2,7 @@
  "id": "scanlines",
  "name": "Scanlines",
  "category": "stylize",
- "description": "Adds horizontal scanlines for a CRT monitor effect with optional vertical rolling.",
+ "description": "Overlays dark horizontal CRT scanlines with adjustable spacing, darkness, and rolling speed.",
  "params": [
   {
    "id": "spacing",

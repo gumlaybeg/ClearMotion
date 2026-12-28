@@ -3,7 +3,7 @@
  "name": "3D Particles (Beta)",
  "category": "3d",
  "native": true,
- "description": "3D Particles (Beta) visual effect.",
+ "description": "Scatters depth-layered glowing particles drifting smoothly through 3D-like space.",
  "params": [
   {
    "id": "autop",

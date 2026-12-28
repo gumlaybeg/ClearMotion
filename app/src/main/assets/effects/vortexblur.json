@@ -3,7 +3,7 @@
  "name": "Vortex Blur",
  "category": "blur",
  "native": true,
- "description": "Vortex Blur effect.",
+ "description": "Combines spiral rotational blur around a focal point for disorienting dream or impact transitions.",
  "params": [
   {
    "id": "centerPoint",

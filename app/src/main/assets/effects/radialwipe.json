@@ -3,7 +3,7 @@
  "name": "Radial Wipe",
  "category": "matte",
  "native": true,
- "description": "Radial Wipe effect.",
+ "description": "Wipes the layer in or out like the sweeping hand of a clock around a customizable angle.",
  "params": [
   {
    "id": "progress",

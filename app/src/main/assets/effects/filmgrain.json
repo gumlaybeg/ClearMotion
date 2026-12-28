@@ -2,7 +2,7 @@
  "id": "filmgrain",
  "name": "Film Grain",
  "category": "noise",
- "description": "Animated monochrome film grain with adjustable amount, grain size, and animation speed.",
+ "description": "Adds organic animated 35mm cinema grain with adjustable grain intensity, particle size, and playback speed.",
  "params": [
   {
    "id": "amount",

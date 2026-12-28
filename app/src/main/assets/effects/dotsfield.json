@@ -3,7 +3,7 @@
  "name": "Dots Field",
  "category": "procedural",
  "native": true,
- "description": "Dots Field effect.",
+ "description": "Fills the frame with an animated field of rhythmic pulsing dots. Customize dot color, background color, and flow speed.",
  "params": [
   {
    "id": "color1",

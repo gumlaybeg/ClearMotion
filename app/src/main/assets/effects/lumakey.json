@@ -2,7 +2,7 @@
  "id": "lumakey",
  "name": "Luma Key",
  "category": "key",
- "description": "Removes the dark parts of the layer (or the light ones).",
+ "description": "Keys out dark shadows or bright highlights based on luminance threshold and edge softness.",
  "params": [
   {
    "id": "threshold",

@@ -3,7 +3,7 @@
  "name": "Free Palette Color",
  "category": "drawing",
  "native": true,
- "description": "Free Palette Color effect.",
+ "description": "Recolors luminance bands across a 4-to-6 color custom palette for bold posterized pop-art grades.",
  "params": [
   {
    "id": "color35",

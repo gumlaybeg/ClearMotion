@@ -3,7 +3,7 @@
  "name": "Retro Grid and Sun",
  "category": "other",
  "native": true,
- "description": "Retro Grid and Sun visual effect.",
+ "description": "Creates an iconic 80s retro landscape combining a striped neon sun with an animated perspective horizon grid.",
  "params": [
   {
    "id": "scalex",

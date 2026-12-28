@@ -3,7 +3,7 @@
  "name": "Iridescence",
  "category": "procedural",
  "native": true,
- "description": "Iridescence effect.",
+ "description": "Applies shimmering soap-bubble rainbow interference gradients across the layer.",
  "params": [
   {
    "id": "POS",

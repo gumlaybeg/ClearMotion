@@ -150,7 +150,7 @@ fun Preview(state: EditorState, modifier: Modifier = Modifier) {
                         if ((centre - down.position).getDistance() < 24.dp.toPx()) 9 else -1
                     } else if (startLayer != null && startQuad != null && state.panel == EditorPanel.ColorFill && startLayer.fillType == "gradient") {
                         gradientHandleAt(startLayer, startQuad, down.position, 24.dp.toPx())
-                    } else if (startLayer != null && startQuad != null && state.panel == EditorPanel.EditShape && cornerHandleHit(startLayer, startQuad, down.position, 28.dp.toPx())) {
+                    } else if (startLayer != null && startQuad != null && (state.panel == EditorPanel.EditShape || (state.panel == EditorPanel.Tools && state.drawing == null)) && cornerHandleHit(startLayer, startQuad, down.position, 28.dp.toPx())) {
                         CORNER_RADIUS_HANDLE
                     } else if (startLayer != null && startQuad != null && (state.panel == EditorPanel.Tools || (state.panel == EditorPanel.Effects && adjusting == null))) {
                         handlesOf(startQuad).indexOfFirst { (it - down.position).getDistance() < 20.dp.toPx() }

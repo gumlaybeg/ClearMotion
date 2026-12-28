@@ -3,7 +3,7 @@
  "name": "Box Blur",
  "category": "blur",
  "native": true,
- "description": "Box Blur effect.",
+ "description": "Fast multi-pass box blur that evenly softens details without harsh ringing. Adjust Strength to dial in subtle softening or heavy blur.",
  "params": [
   {
    "id": "strength",

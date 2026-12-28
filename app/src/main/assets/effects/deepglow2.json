@@ -3,7 +3,7 @@
  "name": "Deep Glow Enhanced",
  "category": "drawing",
  "native": true,
- "description": "Deep Glow Enhanced effect.",
+ "description": "Rich multi-stage optical glow with threshold filtering and anti-overdraw smoothing for vibrant neon highlights.",
  "params": [
   {
    "id": "bmode",

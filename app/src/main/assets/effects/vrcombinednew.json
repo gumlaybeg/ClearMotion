@@ -3,7 +3,7 @@
  "name": "VR Combined",
  "category": "other",
  "native": true,
- "description": "VR Combined effect.",
+ "description": "Updated 360-degree sphere-to-flat projection with flattened horizon and camera rotation.",
  "params": [
   {
    "id": "orient",

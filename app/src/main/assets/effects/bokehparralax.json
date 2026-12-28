@@ -3,7 +3,7 @@
  "name": "Bokeh Parallax",
  "category": "procedural",
  "native": true,
- "description": "Bokeh Parallax visual effect.",
+ "description": "Layers soft glowing bokeh orbs drifting with parallax motion. Control scale, brightness, alpha opacity, rotation, and evolution.",
  "params": [
   {
    "id": "progressa",

@@ -3,7 +3,7 @@
  "name": "Black Bar Maker+",
  "category": "drawing",
  "native": true,
- "description": "Black Bar Maker+ effect.",
+ "description": "Frames the composition with animated cinema black bars (letterbox/pillarbox). Customize bar coverage amount, angle, color, and start/end offsets.",
  "params": [
   {
    "id": "start",

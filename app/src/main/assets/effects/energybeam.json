@@ -3,7 +3,7 @@
  "name": "Energy Beam",
  "category": "procedural",
  "native": true,
- "description": "Energy Beam effect.",
+ "description": "Projects a bright glowing plasma beam between start and end coordinates with customizable core and aura colors.",
  "params": [
   {
    "id": "start",

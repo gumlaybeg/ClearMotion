@@ -3,7 +3,7 @@
  "name": "Gaussian Blur+",
  "category": "blur",
  "native": true,
- "description": "Gaussian Blur+ effect.",
+ "description": "High-smoothness Gaussian blur with compositing fill controls for bright highlight preservation.",
  "params": [
   {
    "id": "mode",

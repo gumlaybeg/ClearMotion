@@ -3,7 +3,7 @@
  "name": "Pixel Sorter",
  "category": "other",
  "native": true,
- "description": "Pixel Sorter effect.",
+ "description": "Sorts pixel runs horizontally by brightness threshold to create sleek digital streak art.",
  "params": [
   {
    "id": "progressx",

@@ -3,7 +3,7 @@
  "name": "Star Trails",
  "category": "other",
  "native": true,
- "description": "Star Trails effect.",
+ "description": "Draws sweeping comet-like star trails arcing smoothly across the frame.",
  "params": [
   {
    "id": "color",

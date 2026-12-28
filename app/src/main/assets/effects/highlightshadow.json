@@ -3,7 +3,7 @@
  "name": "Highlight Shadow",
  "category": "color",
  "native": true,
- "description": "Highlight Shadow effect.",
+ "description": "Recovers detail in bright highlights and lifts dark shadow regions independently without clipping midtones.",
  "params": [
   {
    "id": "highlights",

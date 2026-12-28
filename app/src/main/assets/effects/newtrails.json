@@ -3,7 +3,7 @@
  "name": "New Startrails",
  "category": "other",
  "native": true,
- "description": "New Startrails effect.",
+ "description": "Draws glowing radial motion trails fanning outward with adjustable color and rotation speed.",
  "params": [
   {
    "id": "color1",

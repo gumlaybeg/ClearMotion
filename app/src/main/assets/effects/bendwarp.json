@@ -3,7 +3,7 @@
  "name": "Bend",
  "category": "distort",
  "native": true,
- "description": "Bend effect.",
+ "description": "Bends and curves the layer smoothly along an origin and directional angle. Adjust bend amount, start point, and curvature.",
  "params": [
   {
    "id": "originType",

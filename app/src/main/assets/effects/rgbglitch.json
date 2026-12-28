@@ -3,7 +3,7 @@
  "name": "Glitch RGB",
  "category": "distort",
  "native": true,
- "description": "Glitch RGB effect.",
+ "description": "Combines horizontal slice glitches with aggressive RGB color channel splitting.",
  "params": [
   {
    "id": "progressd",

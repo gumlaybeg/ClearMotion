@@ -1,10 +1,17 @@
 package app.clearmotion.ui.home
 
 import app.clearmotion.platform.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -62,8 +69,11 @@ import app.clearmotion.library.NewProjectChoice
 import app.clearmotion.library.ProjectStore
 import app.clearmotion.model.Scene
 import app.clearmotion.ui.theme.Am
+import app.clearmotion.ui.theme.Motion
+import app.clearmotion.ui.theme.animatedColor
 import app.clearmotion.ui.theme.presence
 import app.clearmotion.ui.theme.presenceScrim
+import app.clearmotion.ui.theme.pressScale
 import kotlin.math.roundToInt
 
 private val Ink get() = Am.HomeInk
@@ -173,7 +183,7 @@ fun NewProjectSheet(
     BackHandler(onBack = onClose)
     val form = remember { Form(settings.newProject, existingTitles) }
     Box(Modifier.fillMaxSize()) {
-        Box(Modifier.fillMaxSize().presenceScrim(Color.Black.copy(alpha = 0.7f)).pointerInput(Unit) { detectTapGestures { } })
+        Box(Modifier.fillMaxSize().presenceScrim(Color(0xFF11131A).copy(alpha = 0.72f)).pointerInput(Unit) { detectTapGestures { } })
         Box(Modifier.align(Alignment.BottomCenter).widthIn(max = 480.dp).presence(slide = 1f, fade = false)) {
             SheetBody(form, onClose, onCreate = {
                 settings.newProject = form.choice()
@@ -205,13 +215,20 @@ private fun SheetBody(form: Form, onClose: () -> Unit, onCreate: () -> Unit) {
         FormRow("Background") { BackgroundField(form) }
         Spacer(Modifier.height(16.dp))
         Row(Modifier.padding(horizontal = 32.dp).fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            Box(Modifier.height(48.dp).clickable(onClick = onCreate), contentAlignment = Alignment.Center) {
+            val createPress = remember { MutableInteractionSource() }
+            Box(
+                Modifier.height(48.dp).pressScale(createPress)
+                    .clickable(interactionSource = createPress, indication = LocalIndication.current, onClick = onCreate),
+                contentAlignment = Alignment.Center,
+            ) {
                 Text(if (form.element) "CREATE ASSET" else "CREATE PROJECT", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Medium)
             }
         }
         Spacer(Modifier.height(52.dp))
+        val closePress = remember { MutableInteractionSource() }
         Box(
-            Modifier.align(Alignment.CenterHorizontally).size(60.dp).clickable(onClick = onClose),
+            Modifier.align(Alignment.CenterHorizontally).size(60.dp).pressScale(closePress, pressed = 0.92f)
+                .clickable(interactionSource = closePress, indication = LocalIndication.current, onClick = onClose),
             contentAlignment = Alignment.Center,
         ) {
             Icon(HomeIcons.Close, "Cancel", Modifier.size(24.dp), tint = Am.HomeTitle)
@@ -232,13 +249,17 @@ private fun TypeToggle(form: Form) {
 
 @Composable
 private fun Segment(text: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val press = remember { MutableInteractionSource() }
+    val bg = animatedColor(if (selected) Am.Navy else Color.Transparent)
+    val fg = animatedColor(if (selected) Am.OnNavyAccent else Am.HomeTitle)
     Box(
-        modifier.fillMaxHeight()
-            .then(if (selected) Modifier.shadow(3.dp, FieldShape).background(Am.Navy, FieldShape) else Modifier)
-            .clip(FieldShape).clickable(onClick = onClick),
+        modifier.fillMaxHeight().pressScale(press)
+            .then(if (selected) Modifier.shadow(3.dp, FieldShape) else Modifier)
+            .background(bg, FieldShape)
+            .clip(FieldShape).clickable(interactionSource = press, indication = LocalIndication.current, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, color = if (selected) Am.OnNavyAccent else Am.HomeTitle, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+        Text(text, color = fg, fontSize = 15.sp, fontWeight = FontWeight.Medium)
     }
 }
 
@@ -251,11 +272,18 @@ private fun NameField(form: Form) {
             textStyle = TextStyle(color = Ink, fontSize = 16.sp), singleLine = true, cursorBrush = SolidColor(Am.HomeTitle),
         )
         Box(Modifier.align(Alignment.TopStart).offset(y = 31.dp).padding(horizontal = 4.dp).fillMaxWidth().height(1.dp).background(Am.HomeMid))
-        Box(
-            Modifier.align(Alignment.CenterEnd).offset(x = 12.dp).size(48.dp).clickable { form.name = "" },
-            contentAlignment = Alignment.Center,
+        AnimatedVisibility(
+            visible = form.name.isNotEmpty(),
+            enter = fadeIn(Motion.fast()) + scaleIn(Motion.bouncySpring(), initialScale = 0.7f),
+            exit = fadeOut(Motion.fast()) + scaleOut(Motion.fast(), targetScale = 0.7f),
+            modifier = Modifier.align(Alignment.CenterEnd).offset(x = 12.dp),
         ) {
-            Icon(HomeIcons.ClearCircle, "Clear title field", Modifier.size(24.dp), tint = Ink)
+            Box(
+                Modifier.size(48.dp).clickable { form.name = "" },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(HomeIcons.ClearCircle, "Clear title field", Modifier.size(24.dp), tint = Ink)
+            }
         }
     }
 }
@@ -277,13 +305,20 @@ private fun AspectRow(form: Form) {
 
 @Composable
 private fun AspectButton(w: Dp, h: Dp, selected: Boolean, onClick: () -> Unit, content: @Composable BoxScope.() -> Unit) {
-    Box(Modifier.height(56.dp).clickable(onClick = onClick).padding(horizontal = 9.25.dp), contentAlignment = Alignment.Center) {
+    val press = remember { MutableInteractionSource() }
+    Box(
+        Modifier.height(56.dp).pressScale(press, pressed = 0.92f)
+            .clickable(interactionSource = press, indication = LocalIndication.current, onClick = onClick)
+            .padding(horizontal = 9.25.dp),
+        contentAlignment = Alignment.Center,
+    ) {
         val frame = Modifier.size(w, h)
+        val bg = animatedColor(if (selected) Am.Accent else Am.Card)
         val look = if (selected) {
             val shape = RoundedCornerShape(2.dp)
-            Modifier.background(Am.Accent, shape).border(1.dp, Am.HomeTitle, shape)
+            Modifier.background(bg, shape).border(1.dp, Am.HomeTitle, shape)
         } else {
-            Modifier.background(Am.Card).corners(Am.HomeTitle)
+            Modifier.background(bg).corners(Am.HomeTitle)
         }
         Box(frame.then(look), contentAlignment = Alignment.Center, content = content)
     }

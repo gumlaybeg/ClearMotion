@@ -3,7 +3,7 @@
  "name": "RGB Gamma",
  "category": "color",
  "native": true,
- "description": "RGB Gamma effect.",
+ "description": "Adjusts gamma curves independently for Red, Green, and Blue channels to fix color casts.",
  "params": [
   {
    "id": "redGamma",

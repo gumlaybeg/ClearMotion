@@ -3,7 +3,7 @@
  "name": "Fractwarp",
  "category": "distort",
  "native": true,
- "description": "Fractwarp effect.",
+ "description": "Distorts the layer organically using layered fractal noise fields. Adjust magnitude, detail octaves, and parallax drift.",
  "params": [
   {
    "id": "offs",

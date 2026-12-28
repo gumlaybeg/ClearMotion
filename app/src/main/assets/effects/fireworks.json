@@ -3,7 +3,7 @@
  "name": "Firework Particle",
  "category": "other",
  "native": true,
- "description": "Firework Particle visual effect.",
+ "description": "Bursts colorful radial firework trails and glowing sparks across the canvas synchronized to progress.",
  "params": [
   {
    "id": "blendMode",

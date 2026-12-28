@@ -2,7 +2,7 @@
  "id": "levels",
  "name": "Levels",
  "category": "color",
- "description": "Adjusts the levels of the image with input black/white points, gamma, and output black/white points.",
+ "description": "Remaps input black/white points, midtone gamma, and output range for precise tonal correction.",
  "params": [
   {
    "id": "inBlack",

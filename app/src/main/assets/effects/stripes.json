@@ -3,7 +3,7 @@
  "name": "Stripes",
  "category": "procedural",
  "native": true,
- "description": "Stripes effect.",
+ "description": "Overlays angled geometric stripes with customizable count, width, phase animation, and color.",
  "params": [
   {
    "id": "amount",

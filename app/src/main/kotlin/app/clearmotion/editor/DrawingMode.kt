@@ -145,7 +145,7 @@ suspend fun EditorState.convertToOutline() {
         s.update(layer.id) { l ->
             val keep = l.node.children.filter { child ->
                 child.name != "path" && child.name != "content" && child.name != "property" &&
-                    !(child.name == "effect" && child.attrs["id"] == app.clearmotion.compat.ForeignEffectIds.TEXT_SPACING)
+                    !(child.name == "effect" && (child.attrs["id"] == app.clearmotion.compat.ForeignEffectIds.TEXT_SPACING || child.attrs["id"] == "absent.textspacing"))
             }
             val attrs = l.node.attrs - setOf("s", "size", "font", "wrapWidth", "align")
             l.copy(node = l.node.copy(name = "shape", attrs = if ("label" in attrs) attrs else attrs + ("label" to l.label), children = keep)).withContours(contours)

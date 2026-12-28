@@ -3,7 +3,7 @@
  "name": "Corner Pin (fixed)",
  "category": "transform",
  "native": true,
- "description": "Corner Pin (fixed) effect.",
+ "description": "Precision 4-corner perspective warp anchored to Top Left, Top Right, Bottom Left, and Bottom Right coordinates.",
  "params": [
   {
    "id": "tl",

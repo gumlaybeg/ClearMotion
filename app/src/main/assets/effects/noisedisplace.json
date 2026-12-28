@@ -2,7 +2,7 @@
  "id": "noisedisplace",
  "name": "Noise Displace",
  "category": "distort",
- "description": "Displaces pixels using smooth value noise that animates over time.",
+ "description": "Organically warps and ripples pixels using smooth animated simplex-like noise.",
  "params": [
   {
    "id": "amount",

@@ -3,7 +3,7 @@
  "name": "Star Glint",
  "category": "drawing",
  "native": true,
- "description": "Star Glint visual effect.",
+ "description": "Generates sparkling star-shaped light glints across highlights with adjustable spread radius, strength, and color.",
  "params": [
   {
    "id": "type",

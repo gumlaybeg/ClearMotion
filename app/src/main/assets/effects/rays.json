@@ -3,7 +3,7 @@
  "name": "Rays",
  "category": "color",
  "native": true,
- "description": "Rays effect.",
+ "description": "Extrudes glowing volumetric god-rays radiating outward from bright highlights and text.",
  "params": [
   {
    "id": "centerPoint",

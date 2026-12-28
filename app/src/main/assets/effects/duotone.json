@@ -2,7 +2,7 @@
  "id": "duotone",
  "name": "Duotone",
  "category": "color",
- "description": "Applies a two-color gradient map based on luminance with contrast and amount controls.",
+ "description": "Maps shadows and highlights onto two selectable colors with adjustable tonal contrast and blend amount.",
  "params": [
   {
    "id": "contrast",

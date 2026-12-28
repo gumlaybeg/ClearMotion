@@ -3,7 +3,7 @@
  "name": "Isoline",
  "category": "other",
  "native": true,
- "description": "Isoline effect.",
+ "description": "Extracts wavy elevation isoline bands driven by brightness thresholds and fractal noise.",
  "params": [
   {
    "id": "position",

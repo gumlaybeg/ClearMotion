@@ -3,7 +3,7 @@
  "name": "Contourlines",
  "category": "drawing",
  "native": true,
- "description": "Contourlines effect.",
+ "description": "Traces topographic contour outlines around luminance and alpha edges. Adjust line color, width, outset offset, and opacity.",
  "params": [
   {
    "id": "color",

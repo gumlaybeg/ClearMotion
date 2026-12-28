@@ -163,7 +163,9 @@ internal object ExtendedEffects {
     }
 
     private fun applyCartoon(src: Bitmap, fx: XmlNode, t: Float): Bitmap {
-        val levels = SoftwareEffects.propInt(fx, "levels", t, 5).coerceIn(2, 16)
+        val strength = SoftwareEffects.propFloat(fx, "strength", t, 20f)
+        val levels = SoftwareEffects.propInt(fx, "levels", t, (10 - (strength * 0.25f).roundToInt()).coerceIn(3, 8)).coerceIn(2, 16)
+        val outlineCol = SoftwareEffects.propColor(fx, "outline_color", t, 0xFF000000.toInt())
         val w = src.width; val h = src.height
         val pix = IntArray(w * h)
         src.getPixels(pix, 0, w, 0, 0, w, h)
@@ -179,8 +181,8 @@ internal object ExtendedEffects {
                 val lum = ((p ushr 16) and 0xFF) * 0.299f + ((p ushr 8) and 0xFF) * 0.587f + (p and 0xFF) * 0.114f
                 val lumR = ((pr ushr 16) and 0xFF) * 0.299f + ((pr ushr 8) and 0xFF) * 0.587f + (pr and 0xFF) * 0.114f
                 val lumD = ((pd ushr 16) and 0xFF) * 0.299f + ((pd ushr 8) and 0xFF) * 0.587f + (pd and 0xFF) * 0.114f
-                if (abs(lum - lumR) + abs(lum - lumD) > 48f) {
-                    out[y * w + x] = a
+                if (abs(lum - lumR) + abs(lum - lumD) > (48f - strength * 0.5f).coerceIn(18f, 64f)) {
+                    out[y * w + x] = a or (outlineCol and 0x00FFFFFF)
                 } else {
                     val r = ((((p ushr 16) and 0xFF) / step).roundToInt() * step).roundToInt().coerceIn(0, 255)
                     val g = ((((p ushr 8) and 0xFF) / step).roundToInt() * step).roundToInt().coerceIn(0, 255)
@@ -193,9 +195,9 @@ internal object ExtendedEffects {
     }
 
     private fun applyRgbGamma(src: Bitmap, fx: XmlNode, t: Float): Bitmap {
-        val gr = SoftwareEffects.propFloat(fx, "r", t, SoftwareEffects.propFloat(fx, "gammaR", t, 1f)).coerceIn(0.1f, 4f)
-        val gg = SoftwareEffects.propFloat(fx, "g", t, SoftwareEffects.propFloat(fx, "gammaG", t, 1f)).coerceIn(0.1f, 4f)
-        val gb = SoftwareEffects.propFloat(fx, "b", t, SoftwareEffects.propFloat(fx, "gammaB", t, 1f)).coerceIn(0.1f, 4f)
+        val gr = SoftwareEffects.propFloat(fx, "redGamma", t, SoftwareEffects.propFloat(fx, "r", t, 1f)).coerceIn(0.1f, 4f)
+        val gg = SoftwareEffects.propFloat(fx, "greenGamma", t, SoftwareEffects.propFloat(fx, "g", t, 1f)).coerceIn(0.1f, 4f)
+        val gb = SoftwareEffects.propFloat(fx, "blueGamma", t, SoftwareEffects.propFloat(fx, "b", t, 1f)).coerceIn(0.1f, 4f)
         val lr = IntArray(256) { ((it / 255f).pow(1f / gr) * 255f).roundToInt().coerceIn(0, 255) }
         val lg = IntArray(256) { ((it / 255f).pow(1f / gg) * 255f).roundToInt().coerceIn(0, 255) }
         val lb = IntArray(256) { ((it / 255f).pow(1f / gb) * 255f).roundToInt().coerceIn(0, 255) }
@@ -210,15 +212,16 @@ internal object ExtendedEffects {
     }
 
     private fun applyLightGlow(src: Bitmap, fx: XmlNode, t: Float): Bitmap {
-        val radius = (SoftwareEffects.propFloat(fx, "radius", t, 0.25f) * 28f).roundToInt().coerceIn(2, 24)
-        val alpha = SoftwareEffects.propFloat(fx, "alpha", t, 0.8f).coerceIn(0f, 1.5f)
-        val tint = SoftwareEffects.propColor(fx, "color", t, 0xFFFFEEDD.toInt())
+        val strength = SoftwareEffects.propFloat(fx, "strength", t, 0.25f)
+        val radius = (strength * 48f).roundToInt().coerceIn(2, 24)
+        val alpha = (SoftwareEffects.propFloat(fx, "alpha", t, 0.75f) * SoftwareEffects.propFloat(fx, "intensity", t, 1f)).coerceIn(0f, 1.8f)
+        val tint = SoftwareEffects.propColor(fx, "color", t, 0xFFFF5566.toInt())
         val blur = SoftwareEffects.boxBlurPublic(src, radius, passes = 2)
         val out = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
         val c = Canvas(out)
         c.drawBitmap(src, 0f, 0f, null)
         val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            this.alpha = (alpha * 190f).roundToInt().coerceIn(0, 255)
+            this.alpha = (alpha * 195f).roundToInt().coerceIn(0, 255)
             colorFilter = ColorMatrixColorFilter(ColorMatrix().apply {
                 setScale(Color.red(tint) / 255f, Color.green(tint) / 255f, Color.blue(tint) / 255f, 1f)
             })
@@ -268,42 +271,77 @@ internal object ExtendedEffects {
     }
 
     private fun applyInnerGlow(src: Bitmap, fx: XmlNode, t: Float): Bitmap {
-        val radius = (SoftwareEffects.propFloat(fx, "radius", t, 18f) * 0.25f).roundToInt().coerceIn(2, 18)
+        val rawRadius = SoftwareEffects.propFloat(fx, "radius", t, 50f)
+        val radius = (rawRadius * 0.25f).roundToInt().coerceIn(2, 24)
         val alpha = SoftwareEffects.propFloat(fx, "alpha", t, 0.75f).coerceIn(0f, 1f)
-        val color = SoftwareEffects.propColor(fx, "color", t, 0xFFFFFFFF.toInt())
-        val out = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
-        val c = Canvas(out)
-        c.drawBitmap(src, 0f, 0f, null)
-        val r = hypot(src.width * 0.5f, src.height * 0.5f)
-        val p = Paint().apply {
-            shader = RadialGradient(
-                src.width * 0.5f, src.height * 0.5f, r,
-                intArrayOf(Color.TRANSPARENT, Color.argb((alpha * 220f).roundToInt(), Color.red(color), Color.green(color), Color.blue(color))),
-                floatArrayOf((1f - radius / 24f).coerceIn(0.2f, 0.85f), 1f), Shader.TileMode.CLAMP,
-            )
-            xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_ATOP)
+        val hardness = SoftwareEffects.propFloat(fx, "hardness", t, 0.2f).coerceIn(0f, 1f)
+        val color = SoftwareEffects.propColor(fx, "color", t, 0xFFFFFFAA.toInt())
+        val blendMode = SoftwareEffects.propInt(fx, "blendMode", t, 2)
+
+        val w = src.width
+        val h = src.height
+        val pix = IntArray(w * h)
+        src.getPixels(pix, 0, w, 0, 0, w, h)
+
+        val invMask = IntArray(w * h)
+        val cr = Color.red(color)
+        val cg = Color.green(color)
+        val cb = Color.blue(color)
+        for (i in pix.indices) {
+            val a = (pix[i] ushr 24) and 0xFF
+            val invA = 255 - a
+            invMask[i] = (invA shl 24) or (cr shl 16) or (cg shl 8) or cb
         }
-        c.drawRect(0f, 0f, src.width.toFloat(), src.height.toFloat(), p)
-        return out
+        val maskBmp = Bitmap.createBitmap(invMask, w, h, Bitmap.Config.ARGB_8888)
+        val blur = SoftwareEffects.boxBlurPublic(maskBmp, radius, passes = 2)
+        if (blur !== maskBmp) maskBmp.recycle()
+
+        val blurPix = IntArray(w * h)
+        blur.getPixels(blurPix, 0, w, 0, 0, w, h)
+        if (blur !== src) blur.recycle()
+
+        val boost = 1f + hardness * 1.8f
+        for (i in pix.indices) {
+            val p = pix[i]
+            val sa = (p ushr 24) and 0xFF
+            if (sa == 0) continue
+            val ma = (((blurPix[i] ushr 24) and 0xFF) / 255f * boost * alpha).coerceIn(0f, 1f)
+            if (ma <= 0.001f) continue
+            val sr = (p ushr 16) and 0xFF
+            val sg = (p ushr 8) and 0xFF
+            val sb = p and 0xFF
+            val (br, bg, bb) = when (blendMode) {
+                1 -> Triple((sr * cr) / 255, (sg * cg) / 255, (sb * cb) / 255) // Multiply
+                2 -> Triple(255 - ((255 - sr) * (255 - cr)) / 255, 255 - ((255 - sg) * (255 - cg)) / 255, 255 - ((255 - sb) * (255 - cb)) / 255) // Screen
+                else -> Triple(cr, cg, cb) // Normal
+            }
+            val or = (sr + (br - sr) * ma).roundToInt().coerceIn(0, 255)
+            val og = (sg + (bg - sg) * ma).roundToInt().coerceIn(0, 255)
+            val ob = (sb + (bb - sb) * ma).roundToInt().coerceIn(0, 255)
+            pix[i] = (sa shl 24) or (or shl 16) or (og shl 8) or ob
+        }
+        return Bitmap.createBitmap(pix, w, h, Bitmap.Config.ARGB_8888)
     }
 
     private fun applyStarGlint(src: Bitmap, fx: XmlNode, t: Float, timeMs: Double): Bitmap {
         val out = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
         val c = Canvas(out)
         c.drawBitmap(src, 0f, 0f, null)
-        val intensity = SoftwareEffects.propFloat(fx, "intensity", t, SoftwareEffects.propFloat(fx, "alpha", t, 0.8f)).coerceIn(0f, 2f)
-        val color = SoftwareEffects.propColor(fx, "color", t, 0xFFFFFFFF.toInt())
+        val strength = SoftwareEffects.propFloat(fx, "strength", t, SoftwareEffects.propFloat(fx, "intensity", t, 0.75f))
+        val alpha = SoftwareEffects.propFloat(fx, "alpha", t, 1f)
+        val scale = SoftwareEffects.propFloat(fx, "scale", t, 1f).coerceIn(0.2f, 3f)
+        val color = SoftwareEffects.propColor(fx, "color1", t, SoftwareEffects.propColor(fx, "color", t, 0xFFF4B446.toInt()))
         val time = (timeMs / 1000.0).toFloat()
         val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            this.color = Color.argb((intensity * 180f).roundToInt().coerceIn(0, 255), Color.red(color), Color.green(color), Color.blue(color))
-            strokeWidth = max(2f, src.width * 0.008f)
+            this.color = Color.argb((strength * alpha * 200f).roundToInt().coerceIn(0, 255), Color.red(color), Color.green(color), Color.blue(color))
+            strokeWidth = max(2f, src.width * 0.009f)
             strokeCap = Paint.Cap.ROUND
             xfermode = PorterDuffXfermode(PorterDuff.Mode.ADD)
         }
         for (i in 0 until 6) {
             val fxPos = ((sin(i * 12.9898f) * 43758.5f).let { it - floor(it) }) * src.width
             val fyPos = ((sin(i * 78.233f) * 43758.5f).let { it - floor(it) }) * src.height
-            val len = max(src.width, src.height) * 0.1f * (0.5f + 0.5f * abs(sin(time * 2.1f + i)))
+            val len = max(src.width, src.height) * 0.11f * scale * (0.5f + 0.5f * abs(sin(time * 2.1f + i)))
             c.drawLine(fxPos - len, fyPos, fxPos + len, fyPos, p)
             c.drawLine(fxPos, fyPos - len, fxPos, fyPos + len, p)
         }
@@ -311,8 +349,9 @@ internal object ExtendedEffects {
     }
 
     private fun applyMatteFringe(src: Bitmap, fx: XmlNode, t: Float): Bitmap {
-        val color = SoftwareEffects.propColor(fx, "color", t, 0xFFFFFFFF.toInt())
-        val alpha = SoftwareEffects.propFloat(fx, "alpha", t, 0.8f).coerceIn(0f, 1f)
+        val thickness = SoftwareEffects.propFloat(fx, "thickness", t, 5f).coerceIn(0f, 30f)
+        val color = SoftwareEffects.propColor(fx, "excludeColor1", t, SoftwareEffects.propColor(fx, "color", t, 0xFFFFFFFF.toInt()))
+        val alpha = SoftwareEffects.propFloat(fx, "feather", t, SoftwareEffects.propFloat(fx, "alpha", t, 0.7f)).coerceIn(0.1f, 1f)
         val out = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
         val c = Canvas(out)
         val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -323,7 +362,7 @@ internal object ExtendedEffects {
                 0f,0f,0f,alpha,0f,
             )))
         }
-        val d = max(2f, min(src.width, src.height) * 0.012f)
+        val d = max(2f, thickness)
         c.drawBitmap(src, -d, 0f, p); c.drawBitmap(src, d, 0f, p)
         c.drawBitmap(src, 0f, -d, p); c.drawBitmap(src, 0f, d, p)
         c.drawBitmap(src, 0f, 0f, null)
@@ -394,16 +433,19 @@ internal object ExtendedEffects {
     }
 
     private fun applyHardGlitch(src: Bitmap, fx: XmlNode, t: Float, timeMs: Double): Bitmap {
-        val amount = SoftwareEffects.propFloat(fx, "amount", t, SoftwareEffects.propFloat(fx, "strength", t, 0.3f)).coerceIn(0f, 2f)
+        val amp = SoftwareEffects.propFloat(fx, "glitchAmplitude", t, SoftwareEffects.propFloat(fx, "amount", t, 1f))
+        val prog = SoftwareEffects.propFloat(fx, "progress", t, 0.65f)
+        val seedOff = SoftwareEffects.propFloat(fx, "seed", t, 0f)
+        val amount = (amp * prog * 0.25f).coerceIn(0f, 2f)
         val w = src.width; val h = src.height
         val pix = IntArray(w * h); src.getPixels(pix, 0, w, 0, 0, w, h)
         val out = IntArray(w * h)
-        val frameSeed = floor(timeMs / 90.0).toInt()
+        val frameSeed = floor(timeMs / 90.0).toInt() + seedOff.roundToInt()
         val bandH = max(4, h / 18)
         for (y in 0 until h) {
             val band = y / bandH
             val hVal = sin((band * 17.3f + frameSeed * 31.7f)).let { it - floor(it) }
-            val shift = if (hVal > 0.62f) ((hVal - 0.8f) * amount * w * 0.35f).roundToInt() else 0
+            val shift = if (hVal > 0.55f) ((hVal - 0.75f) * amount * w * 0.35f).roundToInt() else 0
             val row = y * w
             for (x in 0 until w) {
                 val sx = (x + shift).coerceIn(0, w - 1)
@@ -414,7 +456,7 @@ internal object ExtendedEffects {
     }
 
     private fun applyGlitchScatter(src: Bitmap, fx: XmlNode, t: Float, timeMs: Double): Bitmap {
-        val strength = SoftwareEffects.propFloat(fx, "strength", t, 0.4f).coerceIn(0f, 2f)
+        val strength = SoftwareEffects.propFloat(fx, "PAMP", t, SoftwareEffects.propFloat(fx, "strength", t, 0.5f)).coerceIn(0f, 2f)
         val out = applyHardGlitch(src, fx, t, timeMs)
         val rgbOff = (strength * 10f).roundToInt().coerceIn(2, 24)
         val w = out.width; val h = out.height
@@ -478,16 +520,28 @@ internal object ExtendedEffects {
 
     private fun applyDither(src: Bitmap, fx: XmlNode, t: Float): Bitmap {
         val bayer = intArrayOf(0,8,2,10, 12,4,14,6, 3,11,1,9, 15,7,13,5)
+        val grey = SoftwareEffects.propBool(fx, "greyscale", t, false)
+        val inv = SoftwareEffects.propBool(fx, "inv", t, false)
+        val scale = SoftwareEffects.propFloat(fx, "scale", t, 1.5f).roundToInt().coerceIn(1, 6)
         val w = src.width; val h = src.height
         val pix = IntArray(w * h); src.getPixels(pix, 0, w, 0, 0, w, h)
         for (y in 0 until h) {
             val row = y * w
+            val by = (y / scale) and 3
             for (x in 0 until w) {
                 val p = pix[row + x]
                 val a = p and 0xFF000000.toInt()
-                val lum = (((p ushr 16) and 0xFF) * 0.299f + ((p ushr 8) and 0xFF) * 0.587f + (p and 0xFF) * 0.114f) / 255f
-                val th = (bayer[(y and 3) * 4 + (x and 3)] + 0.5f) / 16f
-                pix[row + x] = a or if (lum >= th) 0x00FFFFFF else 0x00000000
+                val th = (bayer[by * 4 + ((x / scale) and 3)] + 0.5f) / 16f
+                if (grey) {
+                    var lum = (((p ushr 16) and 0xFF) * 0.299f + ((p ushr 8) and 0xFF) * 0.587f + (p and 0xFF) * 0.114f) / 255f
+                    if (inv) lum = 1f - lum
+                    pix[row + x] = a or if (lum >= th) 0x00FFFFFF else 0x00000000
+                } else {
+                    val r = if (((p ushr 16) and 0xFF) / 255f >= th) 255 else 0
+                    val g = if (((p ushr 8) and 0xFF) / 255f >= th) 255 else 0
+                    val b = if ((p and 0xFF) / 255f >= th) 255 else 0
+                    pix[row + x] = a or (r shl 16) or (g shl 8) or b
+                }
             }
         }
         return Bitmap.createBitmap(pix, w, h, Bitmap.Config.ARGB_8888)
@@ -521,13 +575,16 @@ internal object ExtendedEffects {
     }
 
     private fun applyFake3d(src: Bitmap, fx: XmlNode, t: Float): Bitmap {
-        val depth = SoftwareEffects.propInt(fx, "depth", t, 12).coerceIn(2, 24)
+        val depth = (SoftwareEffects.propFloat(fx, "progresse", t, SoftwareEffects.propFloat(fx, "depth", t, 3f)) * 4f).roundToInt().coerceIn(2, 24)
         val angle = Math.toRadians(SoftwareEffects.propFloat(fx, "angle", t, 45f).toDouble())
+        val sideCol = SoftwareEffects.propColor(fx, "colorx", t, 0xFF38C0C3.toInt())
         val out = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
         val c = Canvas(out)
         val dx = cos(angle).toFloat() * 1.4f; val dy = sin(angle).toFloat() * 1.4f
         val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            colorFilter = ColorMatrixColorFilter(ColorMatrix().apply { setScale(0.55f, 0.55f, 0.65f, 1f) })
+            colorFilter = ColorMatrixColorFilter(ColorMatrix().apply {
+                setScale(Color.red(sideCol) / 255f * 0.7f, Color.green(sideCol) / 255f * 0.7f, Color.blue(sideCol) / 255f * 0.7f, 1f)
+            })
         }
         for (i in depth downTo 1) c.drawBitmap(src, dx * i, dy * i, p)
         c.drawBitmap(src, 0f, 0f, null)
@@ -538,12 +595,17 @@ internal object ExtendedEffects {
         val out = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
         val c = Canvas(out)
         c.drawBitmap(src, 0f, 0f, null)
-        val color = SoftwareEffects.propColor(fx, "color", t, 0xFFFFEECC.toInt())
+        val light = SoftwareEffects.propColor(fx, "color2", t, SoftwareEffects.propColor(fx, "color", t, 0xFFFFEECC.toInt()))
+        val dark = SoftwareEffects.propColor(fx, "color1", t, 0xFF000000.toInt())
+        val (dx, dy) = SoftwareEffects.propVec2(fx, "DIST", t, 0.25f, 0.15f)
         val r = max(src.width, src.height) * 0.75f
         val p = Paint().apply {
             shader = RadialGradient(
-                src.width * 0.35f, src.height * 0.3f, r,
-                intArrayOf(Color.argb(145, Color.red(color), Color.green(color), Color.blue(color)), Color.argb(130, 0, 0, 0)),
+                src.width * (0.5f - dx * 0.5f), src.height * (0.5f - dy * 0.5f), r,
+                intArrayOf(
+                    Color.argb(145, Color.red(light), Color.green(light), Color.blue(light)),
+                    Color.argb(135, Color.red(dark), Color.green(dark), Color.blue(dark)),
+                ),
                 floatArrayOf(0f, 1f), Shader.TileMode.CLAMP,
             )
             xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_ATOP)
@@ -553,9 +615,12 @@ internal object ExtendedEffects {
     }
 
     private fun applyRepeat(src: Bitmap, fx: XmlNode, t: Float): Bitmap {
-        val count = SoftwareEffects.propInt(fx, "count", t, 3).coerceIn(1, 8)
-        val (ox, oy) = SoftwareEffects.propVec2(fx, "offset", t, 40f, 0f)
+        val count = SoftwareEffects.propInt(fx, "count", t, 10).coerceIn(1, 10)
+        val (ox, oy) = SoftwareEffects.propVec2(fx, "offset", t, 24f, 0f)
+        val effOx = if (ox == 0f && oy == 0f) 18f else ox
         val scale = SoftwareEffects.propFloat(fx, "scale", t, 1f).coerceIn(0.3f, 2f)
+        val angle = SoftwareEffects.propFloat(fx, "angle", t, 0f)
+        val alpha = SoftwareEffects.propFloat(fx, "alpha", t, 1f).coerceIn(0f, 1f)
         val out = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
         val c = Canvas(out)
         val m = Matrix()
@@ -564,8 +629,9 @@ internal object ExtendedEffects {
             val s = scale.pow(i)
             m.reset()
             m.setScale(s, s, src.width * 0.5f, src.height * 0.5f)
-            m.postTranslate(ox * i, oy * i)
-            p.alpha = ((1f - i.toFloat() / (count + 1)) * 255f).roundToInt().coerceIn(40, 255)
+            m.postRotate(angle * i, src.width * 0.5f, src.height * 0.5f)
+            m.postTranslate(effOx * i, -oy * i)
+            p.alpha = ((1f - i.toFloat() / (count + 1)) * alpha * 255f).roundToInt().coerceIn(25, 255)
             c.drawBitmap(src, m, p)
         }
         return out

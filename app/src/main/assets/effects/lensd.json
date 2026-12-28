@@ -3,7 +3,7 @@
  "name": "Lens Distortion+",
  "category": "color",
  "native": true,
- "description": "Lens Distortion+ effect.",
+ "description": "Combines optical barrel/pincushion lens curvature with edge chromatic aberration color fringing.",
  "params": [
   {
    "id": "offs",

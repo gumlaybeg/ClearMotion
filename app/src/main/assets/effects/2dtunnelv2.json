@@ -3,7 +3,7 @@
  "name": "2DTunnel V2",
  "category": "other",
  "native": true,
- "description": "2DTunnel V2 visual effect.",
+ "description": "Creates an animated neon 2D tunnel with sinusoidal patterns receding in depth. Adjust foreground/background colors, pattern scale, and speed.",
  "params": [
   {
    "id": "color1",

@@ -3,7 +3,7 @@
  "name": "Vibrance Saturation",
  "category": "color",
  "native": true,
- "description": "Vibrance Saturation effect.",
+ "description": "Boosts muted colors naturally via Vibrance alongside global Saturation without clipping skin tones.",
  "params": [
   {
    "id": "saturation",

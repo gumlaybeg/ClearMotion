@@ -3,7 +3,7 @@
  "name": "Repeat",
  "category": "repeat",
  "native": true,
- "description": "Repeat effect.",
+ "description": "Stacks echoing trailing copies of the layer offset by position, rotation angle, and cumulative scale.",
  "params": [
   {
    "id": "count",

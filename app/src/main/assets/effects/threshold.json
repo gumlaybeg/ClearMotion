@@ -2,7 +2,7 @@
  "id": "threshold",
  "name": "Threshold",
  "category": "color",
- "description": "Pure black and white, split at a brightness.",
+ "description": "Converts the layer into stark two-tone black and white contrast around an adjustable brightness cutoff.",
  "params": [
   {
    "id": "level",

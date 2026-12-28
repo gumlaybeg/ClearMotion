@@ -3,7 +3,7 @@
  "name": "Swing",
  "category": "transform",
  "native": true,
- "description": "Rotates a layer back and forth, generating a rocking or swinging motion.",
+ "description": "Rocks the layer gently or energetically back and forth between two angles using sine or triangle waves.",
  "params": [
   {
    "id": "freq",
@@ -47,8 +47,14 @@
    "type": "select",
    "default": 0,
    "choices": [
-    { "label": "Sine", "value": 0 },
-    { "label": "Triangle", "value": 1 }
+    {
+     "label": "Sine",
+     "value": 0
+    },
+    {
+     "label": "Triangle",
+     "value": 1
+    }
    ]
   }
  ]

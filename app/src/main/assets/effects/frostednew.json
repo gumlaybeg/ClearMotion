@@ -3,7 +3,7 @@
  "name": "Frosted Blur",
  "category": "blur",
  "native": true,
- "description": "Frosted Blur effect.",
+ "description": "Scatters pixels randomly in micro-offsets for a realistic frosted glass privacy-blur texture.",
  "params": [
   {
    "id": "type",

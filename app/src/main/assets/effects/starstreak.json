@@ -3,7 +3,7 @@
  "name": "Stars Glint V2",
  "category": "drawing",
  "native": true,
- "description": "Stars Glint V2 effect.",
+ "description": "Draws crisp diagonal star glare streaks across bright specular highlights.",
  "params": [
   {
    "id": "range",

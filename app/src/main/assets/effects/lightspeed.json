@@ -3,7 +3,7 @@
  "name": "Light Speed",
  "category": "other",
  "native": true,
- "description": "Light Speed visual effect.",
+ "description": "Streams high-velocity radial warp star streaks simulating hyperspace jump motion.",
  "params": [
   {
    "id": "typeX",

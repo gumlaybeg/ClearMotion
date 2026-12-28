@@ -3,7 +3,7 @@
  "name": "[X] Wipe+",
  "category": "matte",
  "native": true,
- "description": "[X] Wipe+ effect.",
+ "description": "Reveals or hides part of the layer along a linear edge wipe defined by Start, End, Angle, and Feather.",
  "params": [
   {
    "id": "start",

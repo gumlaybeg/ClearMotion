@@ -3,7 +3,7 @@
  "name": "Blur",
  "category": "blur",
  "native": true,
- "description": "A smooth, even blur.",
+ "description": "Applies a smooth, uniform blur across the entire layer. Adjust Strength to soften edges or create out-of-focus depth.",
  "params": [
   {
    "id": "strength",

@@ -3,7 +3,7 @@
  "name": "Channel Remap (HSV)",
  "category": "color",
  "native": true,
- "description": "Channel Remap (HSV) effect.",
+ "description": "Remaps Hue, Saturation, Value, and Alpha channels independently. Ideal for stylized prism shifts and psychedelic color swaps.",
  "params": [
   {
    "id": "hue",

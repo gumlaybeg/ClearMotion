@@ -3,7 +3,7 @@
  "name": "Fake 3D",
  "category": "other",
  "native": true,
- "description": "Fake 3D visual effect.",
+ "description": "Extrudes the layer into stacked angled depth slices to simulate a 3D block object. Customize depth, extrusion angle, and side color.",
  "params": [
   {
    "id": "colorx",

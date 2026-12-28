@@ -3,7 +3,7 @@
  "name": "Corner Pin (beta)",
  "category": "transform",
  "native": true,
- "description": "Corner Pin (beta) effect.",
+ "description": "Warps the layer by pinning its four corners to custom coordinates for perspective tilts and screen replacements.",
  "params": [
   {
    "id": "TL",

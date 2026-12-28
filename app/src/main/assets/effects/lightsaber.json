@@ -3,7 +3,7 @@
  "name": "Random Light Saber",
  "category": "procedural",
  "native": true,
- "description": "Random Light Saber effect.",
+ "description": "Draws glowing laser sword energy beams with bright white cores and colored plasma aura.",
  "params": [
   {
    "id": "color1",

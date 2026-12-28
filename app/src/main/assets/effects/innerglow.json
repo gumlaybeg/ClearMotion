@@ -3,7 +3,7 @@
  "name": "Inner Glow",
  "category": "drawing",
  "native": true,
- "description": "Inner Glow effect.",
+ "description": "Adds an interior luminous glow along the inside edges of shapes, text, and cutouts with blend mode control.",
  "params": [
   {
    "id": "radius",

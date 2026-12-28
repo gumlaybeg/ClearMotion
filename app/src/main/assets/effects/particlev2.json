@@ -3,7 +3,7 @@
  "name": "StarGlow Particle V2",
  "category": "procedural",
  "native": true,
- "description": "StarGlow Particle V2 visual effect.",
+ "description": "Generates lively floating spark and dust particles with controllable speed, density, and tint.",
  "params": [
   {
    "id": "AMOUNT",

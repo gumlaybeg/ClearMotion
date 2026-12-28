@@ -3,7 +3,7 @@
  "name": "Chromatic VortexBlur",
  "category": "blur",
  "native": true,
- "description": "Warps the layer by rotating it different amounts based on the distance from a center-point, resulting in a vortex or whirlpool-like distortion.",
+ "description": "Combines rotational vortex swirl warping with RGB color fringing around a customizable center point.",
  "params": [
   {
    "id": "centerPoint",

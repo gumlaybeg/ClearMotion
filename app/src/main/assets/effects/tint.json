@@ -2,7 +2,7 @@
  "id": "tint",
  "name": "Tint",
  "category": "color",
- "description": "Maps the picture's luminance between a shadow colour and a highlight colour with a blend amount.",
+ "description": "Duotones the layer cleanly by mapping darks to Shadow Colour and lights to Highlight Colour.",
  "params": [
   {
    "id": "amount",

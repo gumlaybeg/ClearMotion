@@ -3,7 +3,7 @@
  "name": "Ribbon",
  "category": "procedural",
  "native": true,
- "description": "Ribbon effect.",
+ "description": "Draws flowing translucent harmonic ribbons weaving across the frame.",
  "params": [
   {
    "id": "amplitude",

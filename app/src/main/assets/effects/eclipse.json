@@ -3,7 +3,7 @@
  "name": "Eclipse",
  "category": "procedural",
  "native": true,
- "description": "Eclipse effect.",
+ "description": "Generates a glowing solar eclipse corona halo over the layer. Adjust glow color, progress, and animation speed.",
  "params": [
   {
    "id": "color1",

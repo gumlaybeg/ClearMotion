@@ -3,7 +3,7 @@
  "name": "Random Visual #1",
  "category": "other",
  "native": true,
- "description": "Random Visual #1 visual effect.",
+ "description": "Generates evolving abstract visual grid and hash patterns ideal for VJ and background loops.",
  "params": [
   {
    "id": "autop",

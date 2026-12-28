@@ -3,7 +3,7 @@
  "name": "Text Spacing",
  "category": "text",
  "native": true,
- "description": "Adjusts letter spacing and line spacing for text layers.",
+ "description": "Adjusts horizontal letter tracking and vertical line spacing dynamically on text layers.",
  "params": [
   {
    "id": "letterspacing",

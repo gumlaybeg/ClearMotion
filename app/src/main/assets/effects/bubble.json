@@ -3,7 +3,7 @@
  "name": "Bubble",
  "category": "procedural",
  "native": true,
- "description": "Bubble effect.",
+ "description": "Fills the frame with floating translucent bubbles of varying sizes. Adjust speed, progress, and bubble scale.",
  "params": [
   {
    "id": "autop",

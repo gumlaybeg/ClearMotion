@@ -3,7 +3,7 @@
  "name": "Clean CRT",
  "category": "procedural",
  "native": true,
- "description": "Clean CRT effect.",
+ "description": "Adds crisp retro CRT monitor scanlines and subtle phosphor glow. Adjust line speed, intensity, and animated scan progress.",
  "params": [
   {
    "id": "autop",

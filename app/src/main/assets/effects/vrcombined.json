@@ -3,7 +3,7 @@
  "name": "VR Combined",
  "category": "distort",
  "native": true,
- "description": "VR Combined effect.",
+ "description": "Applies immersive curved 360-degree equirectangular perspective distortion and orientation control.",
  "params": [
   {
    "id": "orient",

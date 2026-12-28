@@ -3,7 +3,7 @@
  "name": "Color Grid",
  "category": "other",
  "native": true,
- "description": "Color Grid effect.",
+ "description": "Overlays a shifting prismatic color grid with smooth hue cycling. Control grid scale, brightness, alpha, and hue evolution.",
  "params": [
   {
    "id": "progressa",

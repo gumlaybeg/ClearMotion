@@ -3,7 +3,7 @@
  "name": "Water Reflection",
  "category": "distort",
  "native": true,
- "description": "Water Reflection effect.",
+ "description": "Reflects the upper half of the frame into shimmering rippled water below a movable waterline.",
  "params": [
   {
    "id": "autop",

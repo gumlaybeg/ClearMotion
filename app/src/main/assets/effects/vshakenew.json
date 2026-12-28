@@ -3,7 +3,7 @@
  "name": "Manual Shake 2",
  "category": "other",
  "native": true,
- "description": "Manual Shake 2 effect.",
+ "description": "Dual-layer shake combining random jitter and smooth sinusoidal sway for energetic impact or floating camera motion.",
  "params": [
   {
    "id": "amp",

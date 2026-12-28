@@ -3,7 +3,7 @@
  "name": "Pixel Explosion",
  "category": "other",
  "native": true,
- "description": "Pixel Explosion visual effect.",
+ "description": "Shatters the image into square pixel chunks that burst outward as Progress advances.",
  "params": [
   {
    "id": "color1",

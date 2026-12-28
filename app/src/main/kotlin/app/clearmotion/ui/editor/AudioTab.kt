@@ -6,14 +6,18 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.MediaPlayer
 import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,6 +34,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -42,6 +47,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -63,8 +70,16 @@ internal fun AudioTab(state: EditorState, modifier: Modifier, library: AddLibrar
     val scope = rememberCoroutineScope()
     var adding by remember { mutableStateOf(false) }
     var speaking by remember { mutableStateOf(false) }
+    var permTick by remember { mutableIntStateOf(0) }
     val files = library.audio
-    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { library.audioRevision++ }
+    val hasPermission = remember(permTick, library.audioRevision) {
+        if (Build.VERSION.SDK_INT < 33) true
+        else context.checkSelfPermission(Manifest.permission.READ_MEDIA_AUDIO) == PackageManager.PERMISSION_GRANTED
+    }
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        permTick++
+        library.audioRevision++
+    }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             runCatching { context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
@@ -72,11 +87,23 @@ internal fun AudioTab(state: EditorState, modifier: Modifier, library: AddLibrar
         }
     }
     androidx.compose.runtime.LaunchedEffect(Unit) {
-        if (android.os.Build.VERSION.SDK_INT < 33) return@LaunchedEffect
+        if (Build.VERSION.SDK_INT < 33) return@LaunchedEffect
         val prefs = context.getSharedPreferences("media", Context.MODE_PRIVATE)
-        if (context.checkSelfPermission(Manifest.permission.READ_MEDIA_AUDIO) != PackageManager.PERMISSION_GRANTED && !prefs.getBoolean("askedAudio", false)) {
+        if (!hasPermission && !prefs.getBoolean("askedAudio", false)) {
             prefs.edit().putBoolean("askedAudio", true).apply()
             permission.launch(Manifest.permission.READ_MEDIA_AUDIO)
+        }
+    }
+    fun requestOrOpenSettings() {
+        val prefs = context.getSharedPreferences("media", Context.MODE_PRIVATE)
+        val count = prefs.getInt("askAudioCount", 0)
+        if (Build.VERSION.SDK_INT >= 33 && count < 2) {
+            prefs.edit().putInt("askAudioCount", count + 1).apply()
+            permission.launch(Manifest.permission.READ_MEDIA_AUDIO)
+        } else {
+            runCatching {
+                context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
         }
     }
     val preview = remember { SoundPreview(context) }
@@ -86,22 +113,51 @@ internal fun AudioTab(state: EditorState, modifier: Modifier, library: AddLibrar
         item(key = "viewAll") {
             Box(Modifier.width(80.dp).fillMaxHeight(), Alignment.Center) {
                 Column(
-                    Modifier.size(75.dp).clip(RoundedCornerShape(2.dp)).background(Am.Well).clickable { picker.launch(arrayOf("audio/*")) },
-                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
+                    Modifier.size(75.dp).clip(RoundedCornerShape(6.dp)).background(Am.Well).clickable { picker.launch(arrayOf("audio/*")) },
+                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
                 ) {
                     MediaGridIcon(Modifier.size(20.dp))
-                    Text("View All", Modifier.padding(top = 4.dp), color = Am.OnDark, fontSize = 14.sp, maxLines = 1)
+                    Text("View All", Modifier.padding(top = 4.dp), color = Am.OnDark, fontSize = 13.sp, maxLines = 1)
                 }
             }
         }
         item(key = "speech") {
             Box(Modifier.width(80.dp).fillMaxHeight(), Alignment.Center) {
                 Column(
-                    Modifier.size(75.dp).clip(RoundedCornerShape(2.dp)).background(Am.Well).clickable { speaking = true },
-                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
+                    Modifier.size(75.dp).clip(RoundedCornerShape(6.dp)).background(Am.Well).clickable { speaking = true }.padding(horizontal = 4.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
                 ) {
                     Icon(ChromeIcons.Captions, null, Modifier.size(20.dp), tint = Am.OnDark)
-                    Text("Text to Speech", Modifier.padding(top = 4.dp), color = Am.OnDark, fontSize = 11.sp, maxLines = 1)
+                    Text("Text to\nSpeech", Modifier.padding(top = 3.dp), color = Am.OnDark, fontSize = 10.sp, lineHeight = 12.sp, textAlign = TextAlign.Center, maxLines = 2)
+                }
+            }
+        }
+        if (files.isEmpty()) {
+            item(key = "browse_audio") {
+                Box(Modifier.width(80.dp).fillMaxHeight(), Alignment.Center) {
+                    Column(
+                        Modifier.size(75.dp).clip(RoundedCornerShape(6.dp)).background(Am.Well).clickable { picker.launch(arrayOf("audio/*")) }.padding(horizontal = 4.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+                    ) {
+                        Icon(ChromeIcons.AudioTab, contentDescription = "Browse Audio", modifier = Modifier.size(20.dp), tint = Am.Accent)
+                        Spacer(Modifier.height(3.dp))
+                        Text("Pick Audio", color = Am.OnDark, fontSize = 10.sp, lineHeight = 12.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center, maxLines = 2)
+                    }
+                }
+            }
+            item(key = "access_audio") {
+                val label = if (!hasPermission && Build.VERSION.SDK_INT >= 33) "Allow Audio" else "Refresh"
+                Box(Modifier.width(80.dp).fillMaxHeight(), Alignment.Center) {
+                    Column(
+                        Modifier.size(75.dp).clip(RoundedCornerShape(6.dp)).background(Am.Well).clickable {
+                            if (!hasPermission && Build.VERSION.SDK_INT >= 33) requestOrOpenSettings() else library.audioRevision++
+                        }.padding(horizontal = 4.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+                    ) {
+                        Icon(ChromeIcons.Plus, contentDescription = label, modifier = Modifier.size(20.dp), tint = Am.OnDark)
+                        Spacer(Modifier.height(3.dp))
+                        Text(label, color = Am.OnDarkDim, fontSize = 10.sp, lineHeight = 12.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center, maxLines = 2)
+                    }
                 }
             }
         }

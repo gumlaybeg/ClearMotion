@@ -3,7 +3,7 @@
  "name": "Fourcolorgradient",
  "category": "color",
  "native": true,
- "description": "Fourcolorgradient effect.",
+ "description": "Blends four independent corner colors smoothly across the layer using adjustable gradient anchor positions.",
  "params": [
   {
    "id": "color1",

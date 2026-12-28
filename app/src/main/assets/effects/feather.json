@@ -3,7 +3,7 @@
  "name": "Feather",
  "category": "opacity",
  "native": true,
- "description": "Feather effect.",
+ "description": "Softens the outer edges of the layer into transparency for smooth compositing and vignette masks.",
  "params": [
   {
    "id": "strength",

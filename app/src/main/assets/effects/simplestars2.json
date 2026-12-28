@@ -3,7 +3,7 @@
  "name": "Simple Stars",
  "category": "procedural",
  "native": true,
- "description": "Simple Stars effect.",
+ "description": "Sprinkles twinkling star points across the layer with customizable color, size, and glow.",
  "params": [
   {
    "id": "starParallax",

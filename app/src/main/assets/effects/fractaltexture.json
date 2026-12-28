@@ -3,7 +3,7 @@
  "name": "Fractal Texture",
  "category": "procedural",
  "native": true,
- "description": "Fractal Texture effect.",
+ "description": "Synthesizes intricate multi-octave fractal cloud and marbling textures with rotation, scale, and blend controls.",
  "params": [
   {
    "id": "offset",

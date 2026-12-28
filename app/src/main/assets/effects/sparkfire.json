@@ -3,7 +3,7 @@
  "name": "Sparks",
  "category": "procedural",
  "native": true,
- "description": "Sparks visual effect.",
+ "description": "Emits glowing fiery ember sparks drifting upward for action and title accents.",
  "params": [
   {
    "id": "PROGRESS",

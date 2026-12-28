@@ -3,7 +3,7 @@
  "name": "Three Tones",
  "category": "color",
  "native": true,
- "description": "Three Tones effect.",
+ "description": "Maps shadows, midtones, and highlights to three selectable palette colors with blend control.",
  "params": [
   {
    "id": "color1",

@@ -2,7 +2,7 @@
  "id": "exposure",
  "name": "Exposure",
  "category": "color",
- "description": "Simulates photographic exposure with stops, offset, and gamma correction.",
+ "description": "Simulates camera exposure adjustment in f-stops alongside black-level offset and gamma curve control.",
  "params": [
   {
    "id": "stops",

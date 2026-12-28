@@ -3,7 +3,7 @@
  "name": "Channelshift",
  "category": "color",
  "native": true,
- "description": "Channelshift effect.",
+ "description": "Offsets Red, Green, and Blue channels radially along any angle for crisp chromatic separation.",
  "params": [
   {
    "id": "strength",

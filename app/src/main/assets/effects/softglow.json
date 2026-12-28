@@ -3,7 +3,7 @@
  "name": "Soft Glow",
  "category": "color",
  "native": true,
- "description": "Soft Glow effect.",
+ "description": "Adds a dreamy pastel highlight bloom by blending a blurred copy with brightness and diffusion controls.",
  "params": [
   {
    "id": "strength",

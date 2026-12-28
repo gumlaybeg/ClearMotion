@@ -3,7 +3,7 @@
  "name": "Audio Visualisation+",
  "category": "other",
  "native": true,
- "description": "Audio Visualisation+ visual effect.",
+ "description": "Draws stylized equalizer bars reacting over your layer in real time. Adjust dual colors, amplitude, tolerance, and animation evolution.",
  "params": [
   {
    "id": "color1",

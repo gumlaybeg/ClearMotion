@@ -3,7 +3,7 @@
  "name": "Swirl",
  "category": "distort",
  "native": true,
- "description": "Swirl effect.",
+ "description": "Twists the image into a vortex whirlpool around a movable center with adjustable radius and twist strength.",
  "params": [
   {
    "id": "centerPoint",

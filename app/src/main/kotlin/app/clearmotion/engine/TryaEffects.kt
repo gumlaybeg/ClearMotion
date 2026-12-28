@@ -40,85 +40,125 @@ internal object TryaEffects {
             // --- Blur family ---
             "absent.boxblur3", "absent.boxblurplus", "absent.gaussianblurplus",
             "absent.hexagonblur", "absent.lensblurobs", "absent.maskblur", "absent.denoise" -> {
-                val s = f(fx, "strength", t, f(fx, "radius", t, 0.15f))
+                val s = when (id) {
+                    "absent.hexagonblur" -> f(fx, "STRENGTH", t, 50f) * 0.004f
+                    "absent.lensblurobs" -> f(fx, "RADIUS", t, 1f) * 0.14f
+                    "absent.denoise" -> max(f(fx, "strength", t, 0f), f(fx, "PIXEL_MULTIPLIER", t, 1.5f) * 0.035f)
+                    else -> f(fx, "strength", t, f(fx, "radius", t, 0.15f))
+                }
                 val r = (s * min(src.width, src.height) * 0.08f).roundToInt().coerceIn(0, 28)
                 val passes = if (id == "absent.gaussianblurplus" || id == "absent.lensblurobs") 3 else 2
                 if (id == "absent.maskblur") maskBlur(src, r) else SoftwareEffects.boxBlurPublic(src, r, passes)
             }
-            "absent.frostednew" -> frostedGlass(src, f(fx, "strength", t, f(fx, "amount", t, 12f)), time)
+            "absent.frostednew" -> frostedGlass(src, f(fx, "iter", t, f(fx, "strength", t, 5f)) * 2.2f, time)
             "absent.zoomblur3" -> zoomBlur(src, fx, t)
-            "absent.moblurplus" -> directionalMix(src, f(fx, "strength", t, 12f), f(fx, "angle", t, 0f), false)
-            "absent.rgbmoblur" -> directionalMix(src, f(fx, "strength", t, 10f), f(fx, "angle", t, 0f), true)
+            "absent.moblurplus" -> directionalMix(src, f(fx, "tune", t, f(fx, "strength", t, 1f)) * 12f, f(fx, "angle", t, 0f), false)
+            "absent.rgbmoblur" -> directionalMix(src, (f(fx, "strength", t, 0.01f) * 600f).coerceIn(2f, 24f), f(fx, "angle", t, 0f), true)
             "absent.vortexblur" -> vortexBlur(src, fx, t, false)
             "absent.smoothchromatic" -> vortexBlur(src, fx, t, true)
-            "absent.mosaic" -> mosaic(src, f(fx, "size", t, f(fx, "blockSize", t, 16f)))
-            "absent.newsharpen", "absent.sharpenv3", "absent.qualityfixer", "absent.hdr" ->
-                sharpen(src, f(fx, "strength", t, f(fx, "amount", t, 0.5f)))
-            "absent.opticcompesation" -> opticComp(src, f(fx, "fov", t, f(fx, "strength", t, 0.35f)))
+            "absent.mosaic" -> mosaic(src, f(fx, "size", t, f(fx, "blockSize", t, 10f)))
+            "absent.newsharpen" -> sharpen(src, f(fx, "strength", t, 0.15f) * 4f + (f(fx, "brig", t, 1f) - 1f) * 0.5f)
+            "absent.sharpenv3" -> sharpen(src, f(fx, "sharpness", t, 1f))
+            "absent.qualityfixer" -> sharpen(src, 0.65f)
+            "absent.hdr" -> sharpen(src, f(fx, "strength", t, 0.2f) * 2f + f(fx, "exposure", t, 0.75f) * 0.35f)
+            "absent.opticcompesation" -> {
+                val k = (f(fx, "fov", t, 0f) + f(fx, "distortion", t, 0f) + f(fx, "strength", t, 0.01f) * 25f).coerceIn(-1f, 1.5f)
+                val opt = opticComp(src, k)
+                val sep = f(fx, "separation", t, 0.1f) * 40f
+                if (abs(sep) > 0.5f) rgbSeparate(opt, sep, 0f).also { if (opt !== src) opt.recycle() } else opt
+            }
 
             // --- Color family ---
             "absent.channelmap" -> channelMapRgb(src, fx, t)
             "absent.channelmaphsv" -> channelMapHsv(src, fx, t)
-            "absent.chromabbr", "absent.rgbsep", "absent.rgbsepnew", "absent.lensd" ->
-                rgbSeparate(src, f(fx, "strength", t, f(fx, "offset", t, f(fx, "amount", t, 6f))), f(fx, "angle", t, 0f))
-            "absent.satvib" -> saturationVibrance(src, f(fx, "saturation", t, 0f), f(fx, "vib", t, 0f))
-            "absent.highlightshadow" -> brightnessContrast(src, f(fx, "highlights", t, 0.1f) * 0.4f, f(fx, "shadows", t, 0.1f) * 0.4f)
+            "absent.chromabbr" -> rgbSeparate(src, f(fx, "amp", t, -0.15f) * -60f + f(fx, "rgbsplit", t, 0f) * 25f, 0f)
+            "absent.rgbsep" -> {
+                val raw = f(fx, "strength", t, 0.15f)
+                val px = if (abs(raw) <= 2.5f) raw * min(src.width, src.height) * 0.08f else raw
+                rgbSeparate(src, px, f(fx, "angle", t, 0f))
+            }
+            "absent.rgbsepnew" -> {
+                val raw = f(fx, "strengthh", t, 0.15f) + f(fx, "strength", t, 0f)
+                val px = if (abs(raw) <= 2.5f) raw * min(src.width, src.height) * 0.08f else raw
+                rgbSeparate(src, px, f(fx, "angle", t, 0f))
+            }
+            "absent.lensd" -> {
+                val amp = f(fx, "amp", t, -0.15f)
+                val abMax = f(fx, "aberrationMax", t, 1.2f)
+                val warped = opticComp(src, amp * 1.4f)
+                rgbSeparate(warped, abMax * 5f, 0f).also { if (warped !== src) warped.recycle() }
+            }
+            "absent.satvib" -> saturationVibrance(src, f(fx, "saturation", t, 0f), f(fx, "vib", t, 1f))
+            "absent.highlightshadow" -> highlightShadow(src, f(fx, "highlights", t, 1f), f(fx, "shadows", t, 1f))
             "absent.threetones" -> threeTones(src, col(fx, "color1", t, 0xFF0000FF.toInt()), col(fx, "color2", t, 0xFFFF0000.toInt()), col(fx, "color3", t, 0xFF00FF00.toInt()), f(fx, "alphab", t, 1f))
             "absent.fourcolorgradient" -> fourColorGrad(src, fx, t)
             "absent.gradientoverlay2" -> gradientOverlay(src, fx, t)
             "absent.spectralmap" -> spectralMap(src, f(fx, "phase", t, 0f))
-            "absent.replacecolor" -> replaceColor(src, col(fx, "fromColor", t, col(fx, "color1", t, 0xFF00FF00.toInt())), col(fx, "toColor", t, col(fx, "color2", t, 0xFF0088FF.toInt())), f(fx, "threshold", t, 0.25f))
-            "absent.colorhot", "absent.mtint" -> tintOverlay(src, col(fx, "color", t, 0xFFFF5500.toInt()), f(fx, "strength", t, f(fx, "amount", t, 0.45f)))
-            "absent.colortune2", "absent.tonecurve", "absent.lutreader" ->
-                brightnessContrast(src, f(fx, "brightness", t, f(fx, "exposure", t, 0.04f)), f(fx, "contrast", t, 0.12f))
+            "absent.replacecolor" -> replaceColor(
+                src,
+                col(fx, "oldcolor", t, col(fx, "fromColor", t, 0xFFFF0000.toInt())),
+                col(fx, "newcolor", t, col(fx, "toColor", t, 0xFF0000FF.toInt())),
+                f(fx, "threshold", t, 0.25f),
+            )
+            "absent.colorhot" -> colorHot(src, fx, t)
+            "absent.mtint" -> mTint(src, fx, t)
+            "absent.colortune2" -> colorTune2(src, fx, t)
+            "absent.tonecurve" -> toneCurve(src, fx, t)
+            "absent.lutreader" -> lutGrade(src, fx, t)
             "absent.softglow", "absent.deepglow2", "absent.darkglow" ->
                 glowVariant(src, fx, t, dark = id == "absent.darkglow")
             "absent.longshadow2", "absent.radialshadow2" -> longShadow(src, fx, t)
             "absent.rays", "absent.starstreak" -> lightRays(src, fx, t)
-            "absent.newdithering" -> dither(src, f(fx, "strength", t, 0.5f))
+            "absent.newdithering" -> dither(src, f(fx, "alpha", t, 1f) * 0.5f)
             "absent.money" -> posterizeTint(src, 0xFF22AA55.toInt(), 4)
-            "absent.freepalette" -> posterizeTint(src, col(fx, "color", t, 0xFFFFAA44.toInt()), 5)
+            "absent.freepalette" -> freePalette(src, fx, t)
 
             // --- Opacity & Matte ---
-            "absent.fade" -> applyFade(src, t, f(fx, "inTime", t, 0.25f), f(fx, "outTime", t, 0.25f))
+            "absent.fade" -> applyFade(src, t, f(fx, "inTime", t, 0.5f), f(fx, "outTime", t, 0.5f))
             "absent.feather" -> applyFeather(src, f(fx, "strength", t, 0.15f))
             "absent.wipe2new", "absent.burningwipe" -> linearWipe(src, fx, t, burn = id == "absent.burningwipe")
             "absent.radialwipe" -> radialWipe(src, fx, t)
-            "absent.mattechoke", "absent.smoothedges" -> applyFeather(src, f(fx, "strength", t, 0.08f))
-            "absent.noisefade" -> noiseFade(src, f(fx, "progress", t, f(fx, "strength", t, 0.35f)), time)
+            "absent.mattechoke" -> matteChoke(src, f(fx, "choke", t, 5f), b(fx, "invert", t, false))
+            "absent.smoothedges" -> applyFeather(src, f(fx, "strength", t, 0.02f) * 4f)
+            "absent.noisefade" -> noiseFade(src, f(fx, "PROGRESS", t, f(fx, "progress", t, 0.5f)), time)
             "absent.spillcleanup" -> saturationVibrance(src, -0.15f, -0.2f)
 
             // --- Drawing / Stylize ---
             "absent.findedges", "absent.edgeline", "absent.edgeglow", "absent.contour", "absent.contourgrad" ->
                 edgeStylize(src, fx, t, glow = id == "absent.edgeglow" || id == "absent.contourgrad")
             "absent.brushsketch" -> edgeStylize(src, fx, t, glow = false)
-            "absent.halftonedotscmyk" -> halftoneCmyk(src, f(fx, "size", t, 8f))
+            "absent.halftonedotscmyk" -> {
+                val amt = f(fx, "amount", t, 100f).coerceIn(10f, 300f)
+                val cell = (800f / amt).coerceIn(4f, 20f)
+                halftoneCmyk(src, cell)
+            }
             "absent.bbmaker" -> posterizeTint(src, 0xFFFFFFFF.toInt(), 6)
-            "absent.pixelsorter" -> pixelSort(src, f(fx, "threshold", t, 0.45f))
+            "absent.pixelsorter" -> pixelSort(src, fx, t)
 
             // --- Distort family ---
-            "absent.swirl4", "absent.curl" -> swirl(src, fx, t)
+            "absent.swirl4" -> swirl(src, fx, t)
+            "absent.curl" -> pageCurl(src, fx, t)
             "absent.pinchbulgeinside" -> pinchInside(src, fx, t)
             "absent.polar" -> polarCoord(src)
             "absent.puddle", "absent.waterwave", "absent.rainyfalls", "absent.meltings" -> waveRipple(src, fx, t, time)
-            "absent.watereflection" -> waterReflection(src, f(fx, "position", t, 0.5f), time)
+            "absent.watereflection" -> waterReflection(src, f(fx, "g_Amount", t, 0.8f) * 0.65f, time)
             "absent.warpdist", "absent.fractalwarp4", "absent.displacemap3", "absent.displacemaprad" ->
                 warpNoise(src, fx, t, time)
             "absent.tilerotate2" -> tileTransform(src, fx, t, rotate = true)
             "absent.tileshift2" -> tileTransform(src, fx, t, rotate = false)
-            "absent.hexshift" -> mosaic(src, f(fx, "size", t, 14f))
+            "absent.hexshift" -> mosaic(src, f(fx, "size", t, 10f))
             "absent.crossglitch", "absent.glitchlines", "absent.glitchpixel",
             "absent.glitchrand", "absent.glitchvhs", "absent.newoffsetglitch", "absent.rgbglitch" ->
-                glitchShift(src, fx, t, time, rgbSplit = id == "absent.rgbglitch" || id == "absent.glitchvhs")
-            "absent.vrcombined", "absent.vrcombinednew", "absent.vrplayer" -> opticComp(src, 0.25f)
+                glitchShift(src, fx, t, time, rgbSplit = id == "absent.rgbglitch" || id == "absent.glitchvhs" || id == "absent.glitchpixel")
+            "absent.vrcombined", "absent.vrcombinednew", "absent.vrplayer" -> opticComp(src, 0.25f * f(fx, "dist", t, 1f))
 
             // --- Transform & Repeat ---
             "absent.transform" -> rasterTransform(src, fx, t)
-            "absent.cornerpin3", "absent.cornerpin4" -> cornerPinApprox(src, fx, t)
-            "absent.grid" -> repeatGrid(src, i(fx, "count", t, 3).coerceIn(2, 6))
-            "absent.line" -> repeatLine(src, i(fx, "count", t, 4).coerceIn(2, 8), f(fx, "angle", t, 0f))
-            "absent.path", "absent.scatter" -> repeatScatter(src, i(fx, "count", t, 5).coerceIn(2, 10))
-            "absent.radial" -> repeatRadial(src, i(fx, "count", t, 6).coerceIn(2, 12))
+            "absent.cornerpin3", "absent.cornerpin4" -> cornerPinWarp(src, fx, t, isPin4 = id == "absent.cornerpin4")
+            "absent.grid" -> repeatGrid(src, i(fx, "count", t, 5).coerceIn(2, 6))
+            "absent.line" -> repeatLine(src, i(fx, "count", t, 5).coerceIn(2, 8), f(fx, "angle", t, 0f))
+            "absent.path", "absent.scatter" -> repeatScatter(src, i(fx, "count", t, 8).coerceIn(2, 10))
+            "absent.radial" -> repeatRadial(src, i(fx, "count", t, 8).coerceIn(2, 12), f(fx, "sweep", t, 360f))
 
             else -> TryaProceduralEffects.apply(id, src, fx, t, time)
         }
@@ -191,7 +231,8 @@ internal object TryaEffects {
     }
 
     private fun vortexBlur(src: Bitmap, fx: XmlNode, t: Float, chromatic: Boolean): Bitmap {
-        val angle = f(fx, "strength", t, 0.15f) * 35f
+        val rawStr = f(fx, "BLUR", t, f(fx, "strength", t, 0.15f))
+        val angle = rawStr * 35f
         val out = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
         val c = Canvas(out)
         val cx = src.width * 0.5f; val cy = src.height * 0.5f
@@ -299,8 +340,10 @@ internal object TryaEffects {
 
     private fun rgbSeparate(src: Bitmap, amount: Float, angleDeg: Float): Bitmap {
         val rad = Math.toRadians(angleDeg.toDouble())
-        val ox = (cos(rad) * amount.coerceIn(-40f, 40f)).roundToInt()
-        val oy = (sin(rad) * amount.coerceIn(-40f, 40f)).roundToInt()
+        val rawOx = cos(rad) * amount.coerceIn(-40f, 40f)
+        val rawOy = sin(rad) * amount.coerceIn(-40f, 40f)
+        val ox = if (abs(amount) > 0.05f && abs(rawOx) < 1f && abs(rawOy) < 1f) (if (rawOx >= 0) 2 else -2) else rawOx.roundToInt()
+        val oy = rawOy.roundToInt()
         val w = src.width; val h = src.height
         val pix = IntArray(w * h); src.getPixels(pix, 0, w, 0, 0, w, h)
         val out = IntArray(w * h)
@@ -428,13 +471,122 @@ internal object TryaEffects {
         return out
     }
 
+    private fun highlightShadow(src: Bitmap, highlights: Float, shadows: Float): Bitmap {
+        val w = src.width; val h = src.height
+        val pix = IntArray(w * h); src.getPixels(pix, 0, w, 0, 0, w, h)
+        val sLift = (shadows - 0.5f) * 0.25f
+        val hLift = (highlights - 0.5f) * 0.25f
+        for (idx in pix.indices) {
+            val p = pix[idx]
+            val a = p and 0xFF000000.toInt()
+            val r = (p ushr 16) and 0xFF; val g = (p ushr 8) and 0xFF; val b = p and 0xFF
+            val lum = (r * 0.2126f + g * 0.7152f + b * 0.0722f) / 255f
+            val delta = (sLift * (1f - lum) * (1f - lum) + hLift * lum * lum) * 255f
+            pix[idx] = a or ((r + delta).roundToInt().coerceIn(0, 255) shl 16) or
+                ((g + delta).roundToInt().coerceIn(0, 255) shl 8) or
+                (b + delta).roundToInt().coerceIn(0, 255)
+        }
+        return Bitmap.createBitmap(pix, w, h, Bitmap.Config.ARGB_8888)
+    }
+
+    private fun colorHot(src: Bitmap, fx: XmlNode, t: Float): Bitmap {
+        val hue = f(fx, "tint", t, 60f)
+        val tintCol = Color.HSVToColor(floatArrayOf(((hue % 360f) + 360f) % 360f, 0.85f, 1f))
+        return tintOverlay(src, tintCol, 0.42f)
+    }
+
+    private fun mTint(src: Bitmap, fx: XmlNode, t: Float): Bitmap {
+        val progA = f(fx, "progressa", t, 1.4f)
+        val alpha = f(fx, "alpha", t, 0.5f).coerceIn(0f, 1f)
+        val tintCol = Color.HSVToColor(floatArrayOf((progA * 110f) % 360f, 0.75f, 0.95f))
+        return tintOverlay(src, tintCol, alpha * 0.65f)
+    }
+
+    private fun colorTune2(src: Bitmap, fx: XmlNode, t: Float): Bitmap {
+        val (_, liftG) = v2(fx, "lift", t, 0f, 1f)
+        val (_, gammaG) = v2(fx, "gamma", t, 0f, 1f)
+        val (_, gainG) = v2(fx, "gain", t, 0f, 1f)
+        val (_, offG) = v2(fx, "offset", t, 0f, 1f)
+        val bright = (liftG - 1f) * 0.15f + (offG - 1f) * 0.15f + 0.04f
+        val contrast = ((gainG - 1f) * 0.35f + (gammaG - 1f) * 0.25f + 0.12f).coerceIn(-0.6f, 1.2f)
+        return brightnessContrast(src, bright, contrast)
+    }
+
+    private fun toneCurve(src: Bitmap, fx: XmlNode, t: Float): Bitmap {
+        val darks = f(fx, "darks", t, 0f)
+        val shadows = f(fx, "shadows", t, 0f)
+        val lights = f(fx, "lights", t, 0f)
+        val highlights = f(fx, "highlights", t, 0f)
+        val alpha = f(fx, "alpha", t, 1f).coerceIn(0f, 1f)
+        val w = src.width; val h = src.height
+        val pix = IntArray(w * h); src.getPixels(pix, 0, w, 0, 0, w, h)
+        val lut = IntArray(256) { v ->
+            val x = v / 255f
+            val baseS = (x - 0.5f) * 1.12f + 0.5f
+            val delta = darks * (1f - x).pow(3) + shadows * (1f - x) * (1f - x) * x * 4f +
+                lights * x * (1f - x) * 2f + highlights * x * x * x
+            val y = x + ((baseS - x) * 0.45f + delta * 0.5f) * alpha
+            (y * 255f).roundToInt().coerceIn(0, 255)
+        }
+        for (idx in pix.indices) {
+            val p = pix[idx]
+            pix[idx] = (p and 0xFF000000.toInt()) or (lut[(p ushr 16) and 0xFF] shl 16) or (lut[(p ushr 8) and 0xFF] shl 8) or lut[p and 0xFF]
+        }
+        return Bitmap.createBitmap(pix, w, h, Bitmap.Config.ARGB_8888)
+    }
+
+    private fun lutGrade(src: Bitmap, fx: XmlNode, t: Float): Bitmap {
+        val level = f(fx, "lutLevel", t, 1f).coerceIn(0f, 1f)
+        val w = src.width; val h = src.height
+        val pix = IntArray(w * h); src.getPixels(pix, 0, w, 0, 0, w, h)
+        for (idx in pix.indices) {
+            val p = pix[idx]
+            val a = p and 0xFF000000.toInt()
+            val r = (p ushr 16) and 0xFF; val g = (p ushr 8) and 0xFF; val b = p and 0xFF
+            val tr = (r * 1.06f + 6f).coerceIn(0f, 255f)
+            val tg = (g * 1.01f).coerceIn(0f, 255f)
+            val tb = (b * 0.92f + 8f).coerceIn(0f, 255f)
+            val nr = (r + (tr - r) * level).roundToInt().coerceIn(0, 255)
+            val ng = (g + (tg - g) * level).roundToInt().coerceIn(0, 255)
+            val nb = (b + (tb - b) * level).roundToInt().coerceIn(0, 255)
+            pix[idx] = a or (nr shl 16) or (ng shl 8) or nb
+        }
+        return Bitmap.createBitmap(pix, w, h, Bitmap.Config.ARGB_8888)
+    }
+
+    private fun freePalette(src: Bitmap, fx: XmlNode, t: Float): Bitmap {
+        val pal = listOf(
+            col(fx, "colora", t, 0xFF684C41.toInt()),
+            col(fx, "colorb", t, 0xFF4FA3A5.toInt()),
+            col(fx, "colorc", t, 0xFFFDAE38.toInt()),
+            col(fx, "colord", t, 0xFFF75435.toInt()),
+            col(fx, "color35", t, 0xFF1E2239.toInt()),
+            col(fx, "color36", t, 0xFF00FFA8.toInt()),
+        )
+        val w = src.width; val h = src.height
+        val pix = IntArray(w * h); src.getPixels(pix, 0, w, 0, 0, w, h)
+        for (idx in pix.indices) {
+            val p = pix[idx]
+            val lum = (((p ushr 16) and 0xFF) * 0.2126f + ((p ushr 8) and 0xFF) * 0.7152f + (p and 0xFF) * 0.0722f) / 255f
+            val c = pal[(lum * pal.size).toInt().coerceIn(0, pal.lastIndex)]
+            pix[idx] = (p and 0xFF000000.toInt()) or (c and 0x00FFFFFF)
+        }
+        return Bitmap.createBitmap(pix, w, h, Bitmap.Config.ARGB_8888)
+    }
+
     private fun glowVariant(src: Bitmap, fx: XmlNode, t: Float, dark: Boolean): Bitmap {
-        val r = (f(fx, "radius", t, 0.25f) * 48f).roundToInt().coerceIn(2, 24)
+        val s = f(fx, "strength", t, f(fx, "radius", t, 0.2f)).coerceIn(0.02f, 1.5f)
+        val r = (s * 48f).roundToInt().coerceIn(2, 24)
         val blur = SoftwareEffects.boxBlurPublic(src, r, 2)
+        val tint = col(fx, "color", t, col(fx, "colblend", t, 0xFFFF5566.toInt()))
+        val alphaVal = f(fx, "alpha", t, f(fx, "oalpha", t, f(fx, "intensity", t, 0.75f))).coerceIn(0.05f, 1.5f)
         val out = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
         val c = Canvas(out)
         val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            alpha = (f(fx, "intensity", t, 0.8f) * 200f).roundToInt().coerceIn(40, 255)
+            alpha = (alphaVal * 200f).roundToInt().coerceIn(40, 255)
+            colorFilter = ColorMatrixColorFilter(ColorMatrix().apply {
+                setScale(Color.red(tint) / 255f, Color.green(tint) / 255f, Color.blue(tint) / 255f, 1f)
+            })
             xfermode = PorterDuffXfermode(if (dark) PorterDuff.Mode.MULTIPLY else PorterDuff.Mode.SCREEN)
         }
         c.drawBitmap(src, 0f, 0f, null)
@@ -532,17 +684,26 @@ internal object TryaEffects {
     }
 
     private fun linearWipe(src: Bitmap, fx: XmlNode, t: Float, burn: Boolean): Bitmap {
-        val end = f(fx, "end", t, 0.75f).coerceIn(0f, 1f)
-        val out = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
-        val c = Canvas(out); c.drawBitmap(src, 0f, 0f, null)
-        val cutX = src.width * end
-        c.drawRect(cutX, 0f, src.width.toFloat(), src.height.toFloat(), Paint().apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) })
-        if (burn) {
-            c.drawRect((cutX - 10f).coerceAtLeast(0f), 0f, cutX, src.height.toFloat(), Paint().apply {
-                color = 0xFFFF6600.toInt(); xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_ATOP)
-            })
+        val start = if (burn) 0f else f(fx, "start", t, 0f).coerceIn(0f, 1f)
+        val end = if (burn) (1f - f(fx, "deltab", t, 0.5f).coerceIn(0.05f, 0.95f)) else f(fx, "end", t, 1f).coerceIn(0f, 1f)
+        val rad = Math.toRadians(f(fx, "angle", t, 0f).toDouble())
+        val cs = cos(rad).toFloat(); val sn = sin(rad).toFloat()
+        val w = src.width; val h = src.height
+        val pix = IntArray(w * h); src.getPixels(pix, 0, w, 0, 0, w, h)
+        val burnCol = col(fx, "color", t, 0xFFFF6600.toInt())
+        for (y in 0 until h) {
+            val ny = y.toFloat() / h - 0.5f
+            for (x in 0 until w) {
+                val nx = x.toFloat() / w - 0.5f
+                val u = nx * cs + ny * sn + 0.5f
+                if (u < start || u > end) {
+                    pix[y * w + x] = 0
+                } else if (burn && (end - u) < 0.04f && pix[y * w + x] != 0) {
+                    pix[y * w + x] = (pix[y * w + x] and 0xFF000000.toInt()) or (burnCol and 0x00FFFFFF)
+                }
+            }
         }
-        return out
+        return Bitmap.createBitmap(pix, w, h, Bitmap.Config.ARGB_8888)
     }
 
     private fun radialWipe(src: Bitmap, fx: XmlNode, t: Float): Bitmap {
@@ -569,17 +730,37 @@ internal object TryaEffects {
         return Bitmap.createBitmap(pix, w, h, Bitmap.Config.ARGB_8888)
     }
 
+    private fun matteChoke(src: Bitmap, choke: Float, invert: Boolean): Bitmap {
+        val r = abs(choke).roundToInt().coerceIn(1, 14)
+        val w = src.width; val h = src.height
+        val pix = IntArray(w * h); src.getPixels(pix, 0, w, 0, 0, w, h)
+        val out = IntArray(w * h)
+        val shrink = choke >= 0f
+        for (y in 0 until h) for (x in 0 until w) {
+            var targetA = if (shrink) 255 else 0
+            for (dy in -r..r step 2) for (dx in -r..r step 2) {
+                val a = (pix[(y + dy).coerceIn(0, h - 1) * w + (x + dx).coerceIn(0, w - 1)] ushr 24) and 0xFF
+                if (shrink) { if (a < targetA) targetA = a } else { if (a > targetA) targetA = a }
+            }
+            if (invert) targetA = 255 - targetA
+            out[y * w + x] = (targetA shl 24) or (pix[y * w + x] and 0x00FFFFFF)
+        }
+        return Bitmap.createBitmap(out, w, h, Bitmap.Config.ARGB_8888)
+    }
+
     private fun edgeStylize(src: Bitmap, fx: XmlNode, t: Float, glow: Boolean): Bitmap {
         val w = src.width; val h = src.height
         val pix = IntArray(w * h); src.getPixels(pix, 0, w, 0, 0, w, h)
         val out = IntArray(w * h)
-        val tint = col(fx, "color", t, 0xFF00EEFF.toInt())
+        val tint = col(fx, "fillColor", t, col(fx, "color1", t, col(fx, "color", t, 0xFF00EEFF.toInt())))
         val tr = Color.red(tint); val tg = Color.green(tint); val tb = Color.blue(tint)
+        val inv = b(fx, "invert", t, false)
         fun lum(p: Int) = ((p ushr 16) and 0xFF) * 0.3f + ((p ushr 8) and 0xFF) * 0.59f + (p and 0xFF) * 0.11f
         for (y in 1 until h - 1) for (x in 1 until w - 1) {
             val gx = abs(lum(pix[y * w + x + 1]) - lum(pix[y * w + x - 1]))
             val gy = abs(lum(pix[(y + 1) * w + x]) - lum(pix[(y - 1) * w + x]))
-            val e = ((gx + gy) * 1.8f).coerceIn(0f, 255f) / 255f
+            var e = ((gx + gy) * 1.8f).coerceIn(0f, 255f) / 255f
+            if (inv) e = 1f - e
             val a = Color.alpha(pix[y * w + x])
             out[y * w + x] = if (glow) Color.argb(a, (e * tr).roundToInt(), (e * tg).roundToInt(), (e * tb).roundToInt())
             else Color.argb(a, (e * 255f).roundToInt(), (e * 255f).roundToInt(), (e * 255f).roundToInt())
@@ -608,10 +789,11 @@ internal object TryaEffects {
         return out
     }
 
-    private fun pixelSort(src: Bitmap, threshold: Float): Bitmap {
+    private fun pixelSort(src: Bitmap, fx: XmlNode, t: Float): Bitmap {
         val w = src.width; val h = src.height
         val pix = IntArray(w * h); src.getPixels(pix, 0, w, 0, 0, w, h)
-        val cut = (threshold.coerceIn(0f, 1f) * 255f).toInt()
+        val th = f(fx, "progressb", t, f(fx, "threshold", t, 0f)).let { if (it <= 0.02f) 0.25f else it }
+        val cut = (th.coerceIn(0.05f, 0.95f) * 255f).toInt()
         for (y in 0 until h) {
             var x = 0
             while (x < w) {
@@ -624,6 +806,35 @@ internal object TryaEffects {
             }
         }
         return Bitmap.createBitmap(pix, w, h, Bitmap.Config.ARGB_8888)
+    }
+
+    private fun pageCurl(src: Bitmap, fx: XmlNode, t: Float): Bitmap {
+        val offset = f(fx, "offset", t, 0.5f).coerceIn(0f, 1f)
+        val radius = f(fx, "radius", t, 1f).coerceIn(0.1f, 3f)
+        val w = src.width; val h = src.height
+        val pix = IntArray(w * h); src.getPixels(pix, 0, w, 0, 0, w, h)
+        val out = IntArray(w * h)
+        val foldX = w * (1f - offset * 0.45f)
+        val band = max(8f, w * 0.14f * radius)
+        for (y in 0 until h) for (x in 0 until w) {
+            val d = x - foldX
+            if (d > band) {
+                out[y * w + x] = 0
+            } else if (d > 0f) {
+                val k = d / band
+                val sx = (foldX - d).roundToInt().coerceIn(0, w - 1)
+                val p = pix[y * w + sx]
+                val shade = (0.75f + 0.25f * sin(k * PI.toFloat()))
+                val a = p and 0xFF000000.toInt()
+                val r = (((p ushr 16) and 0xFF) * shade).roundToInt().coerceIn(0, 255)
+                val g = (((p ushr 8) and 0xFF) * shade).roundToInt().coerceIn(0, 255)
+                val bl = ((p and 0xFF) * shade).roundToInt().coerceIn(0, 255)
+                out[y * w + x] = a or (r shl 16) or (g shl 8) or bl
+            } else {
+                out[y * w + x] = pix[y * w + x]
+            }
+        }
+        return Bitmap.createBitmap(out, w, h, Bitmap.Config.ARGB_8888)
     }
 
     private fun swirl(src: Bitmap, fx: XmlNode, t: Float): Bitmap {
@@ -660,14 +871,17 @@ internal object TryaEffects {
     }
 
     private fun waveRipple(src: Bitmap, fx: XmlNode, t: Float, time: Float): Bitmap {
-        val amp = f(fx, "strength", t, f(fx, "magnitude", t, 8f)).coerceIn(0f, 40f)
-        val freq = f(fx, "spacing", t, 24f).coerceAtLeast(4f)
+        val amp = f(fx, "STR", t, f(fx, "xdistort", t, 0f) * 200f).let {
+            if (it > 0f) it * 4f else f(fx, "GRV", t, f(fx, "strength", t, f(fx, "magnitude", t, 8f))) * 3f
+        }.coerceIn(4f, 42f)
+        val freq = (200f / f(fx, "FREQ", t, f(fx, "spacing", t, 8f)).coerceAtLeast(2f)).coerceIn(6f, 48f)
+        val prog = f(fx, "PROGRESS", t, f(fx, "EVO", t, 1f)) + time
         val w = src.width; val h = src.height
         val pix = IntArray(w * h); src.getPixels(pix, 0, w, 0, 0, w, h)
         val out = IntArray(w * h)
         for (y in 0 until h) for (x in 0 until w) {
-            val sx = (x + sin(y / freq + time * 3f) * amp).roundToInt().coerceIn(0, w - 1)
-            val sy = (y + cos(x / freq + time * 2.5f) * amp * 0.5f).roundToInt().coerceIn(0, h - 1)
+            val sx = (x + sin(y / freq + prog * 3f) * amp).roundToInt().coerceIn(0, w - 1)
+            val sy = (y + cos(x / freq + prog * 2.5f) * amp * 0.5f).roundToInt().coerceIn(0, h - 1)
             out[y * w + x] = pix[sy * w + sx]
         }
         return Bitmap.createBitmap(out, w, h, Bitmap.Config.ARGB_8888)
@@ -691,11 +905,27 @@ internal object TryaEffects {
         return out
     }
 
-    private fun warpNoise(src: Bitmap, fx: XmlNode, t: Float, time: Float): Bitmap =
-        waveRipple(src, fx, t, time * 0.7f)
+    private fun warpNoise(src: Bitmap, fx: XmlNode, t: Float, time: Float): Bitmap {
+        val (ox, oy) = v2(fx, "offs", t, 0f, 0f)
+        val radOff = f(fx, "offsRadius", t, 0f)
+        val amp = (f(fx, "mag", t, f(fx, "amp", t, 0.1f)) * 45f + hypot(ox, oy) * 0.2f + abs(radOff) * 0.2f).coerceIn(4f, 48f)
+        val freq = (24f / f(fx, "scale", t, f(fx, "scaleuv", t, 1f)).coerceAtLeast(0.2f)).coerceIn(6f, 60f)
+        val w = src.width; val h = src.height
+        val pix = IntArray(w * h); src.getPixels(pix, 0, w, 0, 0, w, h)
+        val out = IntArray(w * h)
+        for (y in 0 until h) for (x in 0 until w) {
+            val dx = (sin(y / freq + time * 2f) + 0.5f * cos(y / (freq * 0.5f) - time)) * amp
+            val dy = (cos(x / freq + time * 1.7f) + 0.5f * sin(x / (freq * 0.5f) + time)) * amp * 0.6f
+            val sx = (x + dx).roundToInt().coerceIn(0, w - 1)
+            val sy = (y + dy).roundToInt().coerceIn(0, h - 1)
+            out[y * w + x] = pix[sy * w + sx]
+        }
+        return Bitmap.createBitmap(out, w, h, Bitmap.Config.ARGB_8888)
+    }
 
     private fun tileTransform(src: Bitmap, fx: XmlNode, t: Float, rotate: Boolean): Bitmap {
-        val amount = f(fx, "amount", t, 6f).coerceIn(2f, 16f)
+        val amount = f(fx, "amount", t, 10f).coerceIn(2f, 16f)
+        val shiftStr = f(fx, "strength", t, 0.1f).let { if (abs(it) < 0.01f) 0.25f else it }
         val w = src.width; val h = src.height
         val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(out)
@@ -711,7 +941,7 @@ internal object TryaEffects {
                     m.setRotate(f(fx, "rotation", t, 45f) * ((row + colIdx) % 2 * 2 - 1), colIdx * cw + cw * 0.5f, row * ch + ch * 0.5f)
                     c.drawBitmap(src, m, null)
                 } else {
-                    val shift = if (row % 2 == 0) cw * 0.25f else -cw * 0.25f
+                    val shift = cw * shiftStr * if (row % 2 == 0) 2.5f else -2.5f
                     c.drawBitmap(src, shift, 0f, null)
                 }
                 c.restore()
@@ -726,13 +956,17 @@ internal object TryaEffects {
         val w = src.width; val h = src.height
         val pix = IntArray(w * h); src.getPixels(pix, 0, w, 0, 0, w, h)
         val out = IntArray(w * h)
-        val strength = f(fx, "strength", t, 0.3f).coerceIn(0.05f, 1f)
+        val strength = (
+            f(fx, "glitchAmplitude", t,
+                f(fx, "progressd", t,
+                    f(fx, "progressr", t, f(fx, "AMOUNT", t, 10f) * 0.04f)))
+            ).coerceIn(0.08f, 1.2f)
         val bandH = max(4, h / 18)
         for (y in 0 until h) {
             val band = y / bandH
             val n = sin(band * 17.3f + floor(time * 8f) * 3.1f)
-            val shift = if (abs(n) > 0.45f) (n * strength * w * 0.12f).roundToInt() else 0
-            val split = if (rgbSplit && shift != 0) 6 else 0
+            val shift = if (abs(n) > 0.35f) (n * strength * w * 0.14f).roundToInt() else 0
+            val split = if (rgbSplit || shift != 0) max(3, (strength * 10f).roundToInt()) else 0
             for (x in 0 until w) {
                 val rp = pix[y * w + (x + shift - split).coerceIn(0, w - 1)]
                 val gp = pix[y * w + (x + shift).coerceIn(0, w - 1)]
@@ -758,10 +992,39 @@ internal object TryaEffects {
         return out
     }
 
-    private fun cornerPinApprox(src: Bitmap, fx: XmlNode, t: Float): Bitmap {
-        val sc = f(fx, "scale", t, 0.85f).coerceIn(0.2f, 2f)
+    private fun cornerPinWarp(src: Bitmap, fx: XmlNode, t: Float, isPin4: Boolean): Bitmap {
+        val w = src.width.toFloat(); val h = src.height.toFloat()
+        val srcPts = floatArrayOf(0f, 0f, w, 0f, 0f, h, w, h)
+        val dstPts = if (isPin4) {
+            val (tlx, tly) = v2(fx, "tl", t, 0f, 1f)
+            val (trx, try_) = v2(fx, "tr", t, 1f, 1f)
+            val (blx, bly) = v2(fx, "bl", t, 0f, 0f)
+            val (brx, bry) = v2(fx, "br", t, 1f, 0f)
+            floatArrayOf(
+                tlx * w, (1f - tly) * h,
+                trx * w, (1f - try_) * h,
+                blx * w, (1f - bly) * h,
+                brx * w, (1f - bry) * h,
+            )
+        } else {
+            val sc = f(fx, "scale", t, 0.75f).coerceIn(0.2f, 2f)
+            val (sx, sy) = v2(fx, "stretch", t, 1f, 1f)
+            val (tlx, tly) = v2(fx, "TL", t, 0f, 0f)
+            val (trx, try_) = v2(fx, "TR", t, 0f, 0f)
+            val (blx, bly) = v2(fx, "BL", t, 0f, 0f)
+            val (brx, bry) = v2(fx, "BR", t, 0f, 0f)
+            val mx = w * (1f - sc * sx) * 0.5f
+            val my = h * (1f - sc * sy) * 0.5f
+            floatArrayOf(
+                mx + tlx * 0.2f, my - tly * 0.2f,
+                w - mx + trx * 0.2f, my - try_ * 0.2f,
+                mx + blx * 0.2f, h - my - bly * 0.2f,
+                w - mx + brx * 0.2f, h - my - bry * 0.2f,
+            )
+        }
         val out = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
-        val m = Matrix().apply { setScale(sc, sc, src.width * 0.5f, src.height * 0.5f) }
+        val m = Matrix()
+        m.setPolyToPoly(srcPts, 0, dstPts, 0, 4)
         Canvas(out).drawBitmap(src, m, Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
         return out
     }
@@ -803,14 +1066,14 @@ internal object TryaEffects {
         return out
     }
 
-    private fun repeatRadial(src: Bitmap, count: Int): Bitmap {
+    private fun repeatRadial(src: Bitmap, count: Int, sweepDeg: Float = 360f): Bitmap {
         val out = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
         val c = Canvas(out)
         val m = Matrix()
         val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { alpha = 180 }
         val cx = src.width * 0.5f; val cy = src.height * 0.5f
         for (k in 0 until count) {
-            m.setRotate(k * (360f / count), cx, cy)
+            m.setRotate(k * (sweepDeg / count.coerceAtLeast(1)), cx, cy)
             c.drawBitmap(src, m, p)
         }
         return out

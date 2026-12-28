@@ -3,7 +3,7 @@
  "name": "Lightning Sky",
  "category": "other",
  "native": true,
- "description": "Lightning Sky visual effect.",
+ "description": "Strikes jagged procedural lightning bolts across the layer with customizable color, frequency, and length.",
  "params": [
   {
    "id": "color1",

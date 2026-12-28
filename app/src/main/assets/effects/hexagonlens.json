@@ -3,7 +3,7 @@
  "name": "Hexagon Lens",
  "category": "procedural",
  "native": true,
- "description": "Hexagon Lens visual effect.",
+ "description": "Overlays subtle geometric hexagonal lens patterns and glowing flare accents.",
  "params": [
   {
    "id": "position",

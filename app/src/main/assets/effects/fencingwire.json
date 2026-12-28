@@ -3,7 +3,7 @@
  "name": "Fencing Wire+",
  "category": "procedural",
  "native": true,
- "description": "Fencing Wire+ effect.",
+ "description": "Overlays an angled criss-cross wire mesh pattern with adjustable stretch, scale, opacity, and offset.",
  "params": [
   {
    "id": "position",

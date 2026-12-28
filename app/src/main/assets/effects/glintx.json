@@ -3,7 +3,7 @@
  "name": "XXX Glint",
  "category": "other",
  "native": true,
- "description": "XXX Glint effect.",
+ "description": "Adds cross-shaped optical star glints oriented by angle and gradient tint over bright spots.",
  "params": [
   {
    "id": "gradColor",

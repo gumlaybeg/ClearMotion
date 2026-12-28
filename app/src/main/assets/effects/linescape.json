@@ -3,7 +3,7 @@
  "name": "Linescape",
  "category": "other",
  "native": true,
- "description": "Linescape visual effect.",
+ "description": "Generates flowing horizontal audio-wave landscape ridgelines with glow and vertical height controls.",
  "params": [
   {
    "id": "AMOUNT",

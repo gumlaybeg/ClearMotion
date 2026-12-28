@@ -2,7 +2,7 @@
  "id": "static",
  "name": "Static",
  "category": "noise",
- "description": "Flickering grey noise, like a television with no signal.",
+ "description": "Generates animated black-and-white television static noise with adjustable amount and grain size.",
  "params": [
   {
    "id": "amount",

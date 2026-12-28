@@ -3,7 +3,7 @@
  "name": "Cartoon",
  "category": "color",
  "native": true,
- "description": "Cartoon effect.",
+ "description": "Simplifies colors into flat cel-shaded tones and adds crisp dark outlines. Adjust quantization strength and outline color.",
  "params": [
   {
    "id": "strength",

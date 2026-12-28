@@ -3,7 +3,7 @@
  "name": "Synthwave",
  "category": "other",
  "native": true,
- "description": "Synthwave effect.",
+ "description": "Combines vibrant neon magenta/cyan wireframe aesthetics with glowing horizon lines.",
  "params": [
   {
    "id": "color1",

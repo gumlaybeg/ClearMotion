@@ -3,7 +3,7 @@
  "name": "TV Analogue",
  "category": "procedural",
  "native": true,
- "description": "TV Analogue effect.",
+ "description": "Simulates vintage analog broadcast reception with scanline modulation and subtle wave wobble.",
  "params": [
   {
    "id": "position",

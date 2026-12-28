@@ -3,7 +3,7 @@
  "name": "Transform",
  "category": "transform",
  "native": true,
- "description": "Transform effect.",
+ "description": "Applies secondary raster scale, rotation, and translation offsets directly inside the effect stack.",
  "params": [
   {
    "id": "scale",

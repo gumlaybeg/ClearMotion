@@ -3,7 +3,7 @@
  "name": "Sharpen V3",
  "category": "blur",
  "native": true,
- "description": "Sharpen V3 effect.",
+ "description": "High-clarity multi-sample edge sharpening filter for razor-sharp titles and footage.",
  "params": [
   {
    "id": "TYPE",

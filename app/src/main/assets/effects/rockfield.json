@@ -3,7 +3,7 @@
  "name": "Rocks Terrain",
  "category": "other",
  "native": true,
- "description": "Rocks Terrain visual effect.",
+ "description": "Generates rugged procedural canyon and rock textures with animated evolution and depth.",
  "params": [
   {
    "id": "typeX",

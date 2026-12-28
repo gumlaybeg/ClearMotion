@@ -3,7 +3,7 @@
  "name": "[X] RGB Split+",
  "category": "color",
  "native": true,
- "description": "[X] RGB Split+ effect.",
+ "description": "Enhanced RGB channel separation with smoother falloff and directional control.",
  "params": [
   {
    "id": "strengthh",

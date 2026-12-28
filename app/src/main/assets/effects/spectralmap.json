@@ -3,7 +3,7 @@
  "name": "Spectralmap",
  "category": "color",
  "native": true,
- "description": "Spectralmap effect.",
+ "description": "Maps image brightness across a full rainbow color spectrum with animated phase cycling.",
  "params": [
   {
    "id": "phase",

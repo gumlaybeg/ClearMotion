@@ -3,7 +3,7 @@
  "name": "Fractal Isoline",
  "category": "procedural",
  "native": true,
- "description": "Fractal Isoline visual effect.",
+ "description": "Generates animated fractal contour isolines that ripple smoothly with adjustable scale and rotation.",
  "params": [
   {
    "id": "autop",

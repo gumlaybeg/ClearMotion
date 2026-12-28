@@ -3,7 +3,7 @@
  "name": "Hexagon Blur",
  "category": "blur",
  "native": true,
- "description": "Hexagon Blur effect.",
+ "description": "Applies a structured soft blur inspired by hexagonal camera aperture blades.",
  "params": [
   {
    "id": "NUM_SAMPLES",

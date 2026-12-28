@@ -3,7 +3,7 @@
  "name": "BCC Lensblur",
  "category": "blur",
  "native": true,
- "description": "BCC Lensblur effect.",
+ "description": "Simulates shallow depth-of-field optical lens blur with bright specular highlight bloom.",
  "params": [
   {
    "id": "ITERATIONS",

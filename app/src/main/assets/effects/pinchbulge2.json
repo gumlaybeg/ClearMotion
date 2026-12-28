@@ -3,13 +3,16 @@
  "name": "Pinch / Bulge",
  "category": "distort",
  "native": true,
- "description": "Distorts the layer by pinching it toward the center or expanding it outward.",
+ "description": "Pinches pixels inward toward the center or inflates them outward like a magnifying bubble.",
  "params": [
   {
    "id": "centerPoint",
    "label": "Center",
    "type": "point",
-   "default": [0.0, 0.0],
+   "default": [
+    0.0,
+    0.0
+   ],
    "min": -1000.0,
    "max": 1000.0,
    "step": 1.0

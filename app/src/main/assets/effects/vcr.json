@@ -3,7 +3,7 @@
  "name": "VCR Distortion+",
  "category": "other",
  "native": true,
- "description": "VCR Distortion+ visual effect.",
+ "description": "Combines analog VHS color wobble, tracking noise, and horizontal tape glitches for authentic camcorder footage.",
  "params": [
   {
    "id": "color2",

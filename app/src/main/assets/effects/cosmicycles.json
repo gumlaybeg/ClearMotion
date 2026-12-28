@@ -3,7 +3,7 @@
  "name": "Cosmic Starfield",
  "category": "procedural",
  "native": true,
- "description": "Cosmic Starfield visual effect.",
+ "description": "Generates a deep-space cosmic starfield with twinkling star clusters. Adjust star color, density, scale, and rotation.",
  "params": [
   {
    "id": "COL",

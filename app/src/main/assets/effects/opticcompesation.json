@@ -3,7 +3,7 @@
  "name": "Optic Compensation",
  "category": "blur",
  "native": true,
- "description": "Optic Compensation effect.",
+ "description": "Corrects or exaggerates wide-angle lens curvature with optional subtle RGB edge separation.",
  "params": [
   {
    "id": "iterations",

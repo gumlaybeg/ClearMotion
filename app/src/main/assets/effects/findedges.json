@@ -3,7 +3,7 @@
  "name": "Find Edges",
  "category": "drawing",
  "native": true,
- "description": "Find Edges effect.",
+ "description": "Isolates crisp edge silhouettes from luminance contrast with threshold, smoothing, and invert options.",
  "params": [
   {
    "id": "smoothing",

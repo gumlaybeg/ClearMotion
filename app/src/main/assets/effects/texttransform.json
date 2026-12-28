@@ -3,7 +3,7 @@
  "name": "Text Transform",
  "category": "text",
  "native": true,
- "description": "Animates individual letters, words, or lines with offset, rotation, scale, opacity, and color.",
+ "description": "Animates individual letters, words, or lines independently with offset, angle, scale, opacity, and fill color.",
  "params": [
   {
    "id": "start",
@@ -41,10 +41,22 @@
    "type": "select",
    "default": 1,
    "choices": [
-    { "label": "Contour", "value": 0 },
-    { "label": "Letter", "value": 1 },
-    { "label": "Word", "value": 2 },
-    { "label": "Line", "value": 3 }
+    {
+     "label": "Contour",
+     "value": 0
+    },
+    {
+     "label": "Letter",
+     "value": 1
+    },
+    {
+     "label": "Word",
+     "value": 2
+    },
+    {
+     "label": "Line",
+     "value": 3
+    }
    ]
   },
   {
@@ -53,15 +65,24 @@
    "type": "select",
    "default": 0,
    "choices": [
-    { "label": "Layer", "value": 0 },
-    { "label": "Component", "value": 1 }
+    {
+     "label": "Layer",
+     "value": 0
+    },
+    {
+     "label": "Component",
+     "value": 1
+    }
    ]
   },
   {
    "id": "offset",
    "label": "Offset",
    "type": "point",
-   "default": [0.0, 0.0],
+   "default": [
+    0.0,
+    0.0
+   ],
    "min": -2000.0,
    "max": 2000.0,
    "step": 1.0
@@ -150,9 +171,18 @@
    "type": "select",
    "default": 0,
    "choices": [
-    { "label": "Square", "value": 0 },
-    { "label": "Smooth", "value": 1 },
-    { "label": "Triangle", "value": 2 }
+    {
+     "label": "Square",
+     "value": 0
+    },
+    {
+     "label": "Smooth",
+     "value": 1
+    },
+    {
+     "label": "Triangle",
+     "value": 2
+    }
    ]
   },
   {

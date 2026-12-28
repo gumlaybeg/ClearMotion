@@ -3,7 +3,7 @@
  "name": "Box Blur+",
  "category": "blur",
  "native": true,
- "description": "Box Blur+ effect.",
+ "description": "Enhanced box blur with compositing fill controls for smoother edges. Tune blur strength and edge composition behavior.",
  "params": [
   {
    "id": "mode",

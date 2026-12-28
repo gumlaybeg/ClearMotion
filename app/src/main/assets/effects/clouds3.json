@@ -3,7 +3,7 @@
  "name": "Clouds",
  "category": "procedural",
  "native": true,
- "description": "Clouds effect.",
+ "description": "Layered procedural cloud bank with parallax depth and stretch controls. Adjust cloud scale, intensity, and scroll offset.",
  "params": [
   {
    "id": "parr",

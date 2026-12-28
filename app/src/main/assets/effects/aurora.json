@@ -3,7 +3,7 @@
  "name": "Aurora",
  "category": "procedural",
  "native": true,
- "description": "Aurora effect.",
+ "description": "Overlays shimmering northern lights waves with glowing gradient bands. Control drift offset, particle sparkle, scale, and evolution.",
  "params": [
   {
    "id": "position",

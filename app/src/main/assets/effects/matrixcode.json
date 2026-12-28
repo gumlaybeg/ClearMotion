@@ -3,7 +3,7 @@
  "name": "Matrix Code",
  "category": "procedural",
  "native": true,
- "description": "Matrix Code effect.",
+ "description": "Cascades glowing digital green code rain streams down over your composition.",
  "params": [
   {
    "id": "typeC",

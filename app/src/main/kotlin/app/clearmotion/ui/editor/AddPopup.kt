@@ -1,7 +1,9 @@
 package app.clearmotion.ui.editor
 
 import app.clearmotion.platform.BackHandler
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -67,6 +69,9 @@ import app.clearmotion.editor.startFreehand
 import app.clearmotion.editor.startVectorDrawing
 import app.clearmotion.model.ShapeCatalog
 import app.clearmotion.ui.theme.Am
+import app.clearmotion.ui.theme.Motion
+import app.clearmotion.ui.theme.Swap
+import app.clearmotion.ui.theme.animatedColor
 import app.clearmotion.ui.theme.pressScale
 
 private val PopupBar get() = Am.Button
@@ -103,8 +108,14 @@ internal fun AddPopup(state: EditorState, modifier: Modifier = Modifier, library
                 Tabs.forEachIndexed { i, tab -> TabButton(tab, active = i == selectedTab, enabled = i <= 4) { selectedTab = i } }
             }
             val body = Modifier.weight(1f).fillMaxWidth().background(Am.Panel)
-            Box(body) {
-                when (selectedTab) { 0 -> ShapePages(state, Modifier.fillMaxSize()); 1 -> MediaTab(state, Modifier.fillMaxSize(), library); 3 -> ObjectPage(state, Modifier.fillMaxSize()); 4 -> TemplatePage(state, Modifier.fillMaxSize()); else -> AudioTab(state, Modifier.fillMaxSize(), library) }
+            Swap(selectedTab, body, rise = 6.dp) {
+                when (selectedTab) {
+                    0 -> ShapePages(state, Modifier.fillMaxSize())
+                    1 -> MediaTab(state, Modifier.fillMaxSize(), library)
+                    3 -> ObjectPage(state, Modifier.fillMaxSize())
+                    4 -> TemplatePage(state, Modifier.fillMaxSize())
+                    else -> AudioTab(state, Modifier.fillMaxSize(), library)
+                }
             }
         }
         QuickBar(state, Modifier.weight(1f).fillMaxHeight())
@@ -113,9 +124,12 @@ internal fun AddPopup(state: EditorState, modifier: Modifier = Modifier, library
 
 @Composable
 private fun TabButton(tab: Tab, active: Boolean, enabled: Boolean, onClick: () -> Unit) {
-    val tint = if (active) Am.Accent else Am.OnDark
+    val tint = animatedColor(if (active) Am.Accent else Am.OnDark)
+    val press = remember { MutableInteractionSource() }
     Column(
-        Modifier.width(64.dp).fillMaxHeight().alpha(if (enabled) 1f else DimAlpha).clickable(enabled = enabled, onClick = onClick),
+        Modifier.width(64.dp).fillMaxHeight().pressScale(press, pressed = 0.92f)
+            .alpha(if (enabled) 1f else DimAlpha)
+            .clickable(interactionSource = press, indication = LocalIndication.current, enabled = enabled, onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Spacer(Modifier.height(6.5.dp))
@@ -138,11 +152,13 @@ private fun ShapePages(state: EditorState, modifier: Modifier) {
                 for (row in pages[page].chunked(6)) {
                     Row {
                         for (def in row) {
+                            val press = remember { MutableInteractionSource() }
                             Box(
-                                Modifier.size(50.84.dp, 61.dp).clickable {
-                                    state.addShape(def)
-                                    state.addOpen = false
-                                },
+                                Modifier.size(50.84.dp, 61.dp).pressScale(press, pressed = 0.9f)
+                                    .clickable(interactionSource = press, indication = LocalIndication.current) {
+                                        state.addShape(def)
+                                        state.addOpen = false
+                                    },
                                 contentAlignment = Alignment.TopCenter,
                             ) {
                                 ShapeThumbnail(def, state.engine, Modifier.size(40.2.dp))
@@ -152,8 +168,13 @@ private fun ShapePages(state: EditorState, modifier: Modifier) {
                 }
             }
         }
-        Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 3.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            repeat(pages.size) { Box(Modifier.size(4.dp).background(if (it == pager.currentPage) Am.OnDark else DotIdle, CircleShape)) }
+        Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 3.dp), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+            repeat(pages.size) {
+                val active = it == pager.currentPage
+                val dotW by animateDpAsState(if (active) 12.dp else 4.dp, Motion.bouncySpring(), label = "dotW")
+                val dotColor = animatedColor(if (active) Am.OnDark else DotIdle)
+                Box(Modifier.size(dotW, 4.dp).background(dotColor, CircleShape))
+            }
         }
     }
 }
@@ -209,7 +230,12 @@ private fun QuickBar(state: EditorState, modifier: Modifier) {
 
 @Composable
 private fun QuickItem(label: String, icon: ImageVector, height: Dp, iconTop: Dp, labelTop: Dp, onClick: () -> Unit) {
-    Column(Modifier.fillMaxWidth().height(height).clickable(onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally) {
+    val press = remember { MutableInteractionSource() }
+    Column(
+        Modifier.fillMaxWidth().height(height).pressScale(press, pressed = 0.93f)
+            .clickable(interactionSource = press, indication = LocalIndication.current, onClick = onClick),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
         Spacer(Modifier.height(iconTop))
         Icon(icon, null, Modifier.size(24.dp), tint = Am.OnDark)
         Spacer(Modifier.height(labelTop - iconTop - 24.dp))

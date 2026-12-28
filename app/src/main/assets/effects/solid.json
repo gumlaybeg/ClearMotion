@@ -3,7 +3,7 @@
  "name": "Color Overlay",
  "category": "color",
  "native": true,
- "description": "Lays one colour over the layer, keeping its shape.",
+ "description": "Overlays a uniform solid color fill over the layer while preserving its exact alpha shape.",
  "params": [
   {
    "id": "color",

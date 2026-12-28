@@ -3,7 +3,7 @@
  "name": "Oscillate",
  "category": "transform",
  "native": true,
- "description": "Moves the layer back and forth repeatedly along an angle, depth, or orbit.",
+ "description": "Moves the layer smoothly back and forth along an angle, depth axis, or elliptical orbit.",
  "params": [
   {
    "id": "direction",
@@ -11,9 +11,18 @@
    "type": "select",
    "default": 0,
    "choices": [
-    { "label": "Angle", "value": 0 },
-    { "label": "Depth", "value": 1 },
-    { "label": "Orbit", "value": 2 }
+    {
+     "label": "Angle",
+     "value": 0
+    },
+    {
+     "label": "Depth",
+     "value": 1
+    },
+    {
+     "label": "Orbit",
+     "value": 2
+    }
    ]
   },
   {
@@ -49,8 +58,14 @@
    "type": "select",
    "default": 0,
    "choices": [
-    { "label": "Sine", "value": 0 },
-    { "label": "Triangle", "value": 1 }
+    {
+     "label": "Sine",
+     "value": 0
+    },
+    {
+     "label": "Triangle",
+     "value": 1
+    }
    ]
   },
   {

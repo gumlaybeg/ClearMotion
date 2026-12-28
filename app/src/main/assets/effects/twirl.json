@@ -2,7 +2,7 @@
  "id": "twirl",
  "name": "Twirl",
  "category": "distort",
- "description": "Rotates pixels around a center point by an angle that decreases with distance from the center.",
+ "description": "Spins pixels around a focal point into a localized spiral twist within a configurable radius.",
  "params": [
   {
    "id": "center",

@@ -3,7 +3,7 @@
  "name": "Tileshift",
  "category": "distort",
  "native": true,
- "description": "Tileshift effect.",
+ "description": "Tiles the image into sliding brick rows or columns with adjustable shift offset.",
  "params": [
   {
    "id": "strength",

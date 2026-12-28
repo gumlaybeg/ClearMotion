@@ -3,7 +3,7 @@
  "name": "Starburst",
  "category": "procedural",
  "native": true,
- "description": "Starburst effect.",
+ "description": "Radiates rotating starburst beams outward from the center with customizable color and speed.",
  "params": [
   {
    "id": "autop",

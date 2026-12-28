@@ -133,6 +133,7 @@
     </transform>
     <fillColor value="#ff496cf2" />
     <property name="size" type="vec2" value="100.000000,100.000000" />
+    <property name="cornerRadius" type="float" value="0.000000" />
   </shape>
   <shape id="1014" label="Star" startTime="0" endTime="2999" fillType="color" mediaFillMode="fill" s=".star">
     <transform>

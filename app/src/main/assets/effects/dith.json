@@ -3,7 +3,7 @@
  "name": "Dithering",
  "category": "other",
  "native": true,
- "description": "Dithering visual effect.",
+ "description": "Applies classic ordered Bayes dithering in full color or inverted monochrome with configurable matrix scale.",
  "params": [
   {
    "id": "type",

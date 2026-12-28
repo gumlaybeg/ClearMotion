@@ -2,7 +2,7 @@
  "id": "dissolve",
  "name": "Dissolve",
  "category": "noise",
- "description": "The layer breaks up into random specks.",
+ "description": "Gradually erodes the layer into randomized pixel grains as Progress increases from 0% to 100%.",
  "params": [
   {
    "id": "progress",

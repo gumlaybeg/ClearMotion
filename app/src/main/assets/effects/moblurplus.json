@@ -3,7 +3,7 @@
  "name": "Motion Blur+",
  "category": "blur",
  "native": true,
- "description": "Motion Blur+ effect.",
+ "description": "Enhanced directional motion blur tuned for smooth action streaks along any travel angle.",
  "params": [
   {
    "id": "tune",

@@ -3,7 +3,7 @@
  "name": "Grid Repeat",
  "category": "repeat",
  "native": true,
- "description": "Grid Repeat effect.",
+ "description": "Duplicates and tiles the layer across an aligned or staggered rectangular grid with offset and rotation.",
  "params": [
   {
    "id": "count",

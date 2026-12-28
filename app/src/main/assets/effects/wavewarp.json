@@ -2,7 +2,7 @@
  "id": "wavewarp",
  "name": "Wave Warp",
  "category": "distort",
- "description": "Applies a sine wave displacement to the image with adjustable amplitude, wavelength, direction, and phase speed.",
+ "description": "Bends the layer along smooth sinusoidal ripples with adjustable wavelength, direction, and wave speed.",
  "params": [
   {
    "id": "amplitude",

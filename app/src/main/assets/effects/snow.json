@@ -3,7 +3,7 @@
  "name": "Snowflake",
  "category": "procedural",
  "native": true,
- "description": "Snowflake visual effect.",
+ "description": "Fills the scene with gently swaying snowflakes drifting across adjustable size and density.",
  "params": [
   {
    "id": "color1",

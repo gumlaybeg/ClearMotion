@@ -3,7 +3,7 @@
  "name": "Smooth Chromatic",
  "category": "blur",
  "native": true,
- "description": "Smooth Chromatic effect.",
+ "description": "Applies silky radial chromatic dispersion that blooms softly toward the corners.",
  "params": [
   {
    "id": "OVD",

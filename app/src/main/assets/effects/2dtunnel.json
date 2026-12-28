@@ -3,7 +3,7 @@
  "name": "2 D Tunnel",
  "category": "other",
  "native": true,
- "description": "2 D Tunnel effect.",
+ "description": "Generates a perspective 2D tunnel illusion zooming through geometric rings. Customize ring color, background tint, scale, and animation evolution.",
  "params": [
   {
    "id": "color1",
