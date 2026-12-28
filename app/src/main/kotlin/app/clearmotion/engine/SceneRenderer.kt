@@ -128,10 +128,15 @@ internal class SceneRenderer {
         if (selectedId != 0L && handles != -1) {
             val quad = layerQuad(selectedId, timeMs)
             if (quad != null && quad.size >= 8) {
+                val halo = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    style = Paint.Style.STROKE
+                    color = 0x88000000.toInt()
+                    strokeWidth = (2.8f / fit).coerceAtLeast(1.1f)
+                }
                 val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                     style = Paint.Style.STROKE
-                    color = 0xFF41F2B6.toInt()
-                    strokeWidth = (2f / fit).coerceAtLeast(0.75f)
+                    color = Color.WHITE
+                    strokeWidth = (1.6f / fit).coerceAtLeast(0.75f)
                 }
                 val outline = Path().apply {
                     moveTo(quad[0], quad[1])
@@ -140,15 +145,23 @@ internal class SceneRenderer {
                     lineTo(quad[6], quad[7])
                     close()
                 }
+                canvas.drawPath(outline, halo)
                 canvas.drawPath(outline, p)
                 if (handles >= 0) {
-                    val hr = (5f / fit).coerceAtLeast(2f)
+                    val hr = (5.5f / fit).coerceAtLeast(2.2f)
                     val dotFill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
-                    for (i in 0..3) {
-                        val px = quad[i * 2]
-                        val py = quad[i * 2 + 1]
+                    val dotBorder = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                        style = Paint.Style.STROKE
+                        color = Color.BLACK
+                        strokeWidth = (1.4f / fit).coerceAtLeast(0.6f)
+                    }
+                    val pts = List(4) { i -> quad[i * 2] to quad[i * 2 + 1] } + List(4) { i ->
+                        val next = (i + 1) % 4
+                        (quad[i * 2] + quad[next * 2]) * 0.5f to (quad[i * 2 + 1] + quad[next * 2 + 1]) * 0.5f
+                    }
+                    for ((px, py) in pts) {
                         canvas.drawCircle(px, py, hr, dotFill)
-                        canvas.drawCircle(px, py, hr, p)
+                        canvas.drawCircle(px, py, hr, dotBorder)
                     }
                 }
             }

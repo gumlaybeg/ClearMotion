@@ -44,6 +44,7 @@ import app.clearmotion.editor.addVideo
 import app.clearmotion.media.mediaDeclaration
 import app.clearmotion.media.mediaThumbnail
 import app.clearmotion.media.cachedMediaThumbnail
+import app.clearmotion.media.persistPickedMediaUri
 import app.clearmotion.ui.theme.Am
 import kotlinx.coroutines.launch
 
@@ -59,21 +60,21 @@ internal fun MediaTab(state: EditorState, modifier: Modifier, library: AddLibrar
     LaunchedEffect(files) { if (album != null && files.none { it.albumId == album }) album = null }
     fun granted(name: String) = context.checkSelfPermission(name) == PackageManager.PERMISSION_GRANTED
     val fullAccess = remember(permTick, library.mediaRevision) {
-        if (Build.VERSION.SDK_INT < 33) true
+        if (Build.VERSION.SDK_INT < 33) granted(Manifest.permission.READ_EXTERNAL_STORAGE)
         else granted(Manifest.permission.READ_MEDIA_IMAGES) && granted(Manifest.permission.READ_MEDIA_VIDEO)
     }
     val partialAccess = remember(permTick, library.mediaRevision) {
         Build.VERSION.SDK_INT >= 34 && !fullAccess && granted(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED)
     }
     val anyAccess = remember(permTick, library.mediaRevision) {
-        if (Build.VERSION.SDK_INT < 33) true
+        if (Build.VERSION.SDK_INT < 33) granted(Manifest.permission.READ_EXTERNAL_STORAGE)
         else fullAccess || partialAccess || granted(Manifest.permission.READ_MEDIA_IMAGES) || granted(Manifest.permission.READ_MEDIA_VIDEO)
     }
     val requestedPerms = remember {
-        if (Build.VERSION.SDK_INT >= 34) {
-            arrayOf(Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO, Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED)
-        } else {
-            arrayOf(Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO)
+        when {
+            Build.VERSION.SDK_INT >= 34 -> arrayOf(Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO, Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED)
+            Build.VERSION.SDK_INT >= 33 -> arrayOf(Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO)
+            else -> arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
         }
     }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
@@ -83,15 +84,16 @@ internal fun MediaTab(state: EditorState, modifier: Modifier, library: AddLibrar
     }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) {
-            runCatching { context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
             scope.launch {
                 adding = true
-                try { mediaDeclaration(context, uri)?.let { if (it.type.startsWith("video/")) state.addVideo(it) else state.addImage(it) } } finally { adding = false }
+                try {
+                    val usableUri = persistPickedMediaUri(context, uri)
+                    mediaDeclaration(context, usableUri)?.let { if (it.type.startsWith("video/")) state.addVideo(it) else state.addImage(it) }
+                } finally { adding = false }
             }
         }
     }
     LaunchedEffect(Unit) {
-        if (Build.VERSION.SDK_INT < 33) return@LaunchedEffect
         val prefs = context.getSharedPreferences("media", android.content.Context.MODE_PRIVATE)
         if (!prefs.getBoolean("asked", false) && !fullAccess && !partialAccess) {
             prefs.edit().putBoolean("asked", true).apply()
@@ -101,7 +103,9 @@ internal fun MediaTab(state: EditorState, modifier: Modifier, library: AddLibrar
     fun requestOrOpenSettings() {
         val prefs = context.getSharedPreferences("media", android.content.Context.MODE_PRIVATE)
         val count = prefs.getInt("askCount", 0)
-        if (Build.VERSION.SDK_INT >= 33 && count < 2) {
+        val activity = context as? android.app.Activity
+        val canPrompt = count < 2 || (activity != null && requestedPerms.any { activity.shouldShowRequestPermissionRationale(it) })
+        if (canPrompt) {
             prefs.edit().putInt("askCount", count + 1).apply()
             permission.launch(requestedPerms)
         } else {

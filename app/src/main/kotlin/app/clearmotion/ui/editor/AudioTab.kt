@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.sp
 import app.clearmotion.audio.audioDeclaration
 import app.clearmotion.editor.EditorState
 import app.clearmotion.editor.addAudio
+import app.clearmotion.media.persistPickedMediaUri
 import app.clearmotion.ui.theme.Am
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -72,9 +73,9 @@ internal fun AudioTab(state: EditorState, modifier: Modifier, library: AddLibrar
     var speaking by remember { mutableStateOf(false) }
     var permTick by remember { mutableIntStateOf(0) }
     val files = library.audio
+    val audioPerm = if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_AUDIO else Manifest.permission.READ_EXTERNAL_STORAGE
     val hasPermission = remember(permTick, library.audioRevision) {
-        if (Build.VERSION.SDK_INT < 33) true
-        else context.checkSelfPermission(Manifest.permission.READ_MEDIA_AUDIO) == PackageManager.PERMISSION_GRANTED
+        context.checkSelfPermission(audioPerm) == PackageManager.PERMISSION_GRANTED
     }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         permTick++
@@ -82,24 +83,30 @@ internal fun AudioTab(state: EditorState, modifier: Modifier, library: AddLibrar
     }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
-            runCatching { context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
-            scope.launch { adding = true; try { audioDeclaration(context, uri)?.let { state.addAudio(it) } } finally { adding = false } }
+            scope.launch {
+                adding = true
+                try {
+                    val usableUri = persistPickedMediaUri(context, uri)
+                    audioDeclaration(context, usableUri)?.let { state.addAudio(it) }
+                } finally { adding = false }
+            }
         }
     }
     androidx.compose.runtime.LaunchedEffect(Unit) {
-        if (Build.VERSION.SDK_INT < 33) return@LaunchedEffect
         val prefs = context.getSharedPreferences("media", Context.MODE_PRIVATE)
         if (!hasPermission && !prefs.getBoolean("askedAudio", false)) {
             prefs.edit().putBoolean("askedAudio", true).apply()
-            permission.launch(Manifest.permission.READ_MEDIA_AUDIO)
+            permission.launch(audioPerm)
         }
     }
     fun requestOrOpenSettings() {
         val prefs = context.getSharedPreferences("media", Context.MODE_PRIVATE)
         val count = prefs.getInt("askAudioCount", 0)
-        if (Build.VERSION.SDK_INT >= 33 && count < 2) {
+        val activity = context as? android.app.Activity
+        val canPrompt = count < 2 || (activity != null && activity.shouldShowRequestPermissionRationale(audioPerm))
+        if (canPrompt) {
             prefs.edit().putInt("askAudioCount", count + 1).apply()
-            permission.launch(Manifest.permission.READ_MEDIA_AUDIO)
+            permission.launch(audioPerm)
         } else {
             runCatching {
                 context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -146,11 +153,11 @@ internal fun AudioTab(state: EditorState, modifier: Modifier, library: AddLibrar
                 }
             }
             item(key = "access_audio") {
-                val label = if (!hasPermission && Build.VERSION.SDK_INT >= 33) "Allow Audio" else "Refresh"
+                val label = if (!hasPermission) "Allow Audio" else "Refresh"
                 Box(Modifier.width(80.dp).fillMaxHeight(), Alignment.Center) {
                     Column(
                         Modifier.size(75.dp).clip(RoundedCornerShape(6.dp)).background(Am.Well).clickable {
-                            if (!hasPermission && Build.VERSION.SDK_INT >= 33) requestOrOpenSettings() else library.audioRevision++
+                            if (!hasPermission) requestOrOpenSettings() else library.audioRevision++
                         }.padding(horizontal = 4.dp),
                         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
                     ) {

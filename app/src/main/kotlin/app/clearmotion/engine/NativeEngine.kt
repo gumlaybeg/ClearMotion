@@ -67,12 +67,8 @@ class NativeEngine(backend: Backend) : AutoCloseable {
         if (bitmap == null) {
             renderer.pictures.remove(uri)
         } else {
-            val usable = if (bitmap.config == Bitmap.Config.HARDWARE) {
-                bitmap.copy(Bitmap.Config.ARGB_8888, false)
-            } else {
-                bitmap
-            }
-            if (usable != null) renderer.pictures[uri] = usable
+            val usable = runCatching { bitmap.copy(Bitmap.Config.ARGB_8888, false) }.getOrNull() ?: return false
+            renderer.pictures[uri] = usable
         }
         return true
     }

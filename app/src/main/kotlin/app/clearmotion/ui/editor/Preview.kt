@@ -88,14 +88,22 @@ fun Preview(state: EditorState, modifier: Modifier = Modifier) {
     val selection = if (MultiSelect.ids.isNotEmpty()) MultiSelect.ids.toList() else listOfNotNull(state.selectedId)
     val refPx = if (LocalWide.current) LocalDensity.current.density * PhoneWidth.value / 1080f else 0f
 
+    val adjust = state.pointAdjust.takeIf { state.panel == EditorPanel.Effects }
     var gesture by remember { mutableIntStateOf(IDLE) }
+    val showSelectionOverlay = state.selectedId != null &&
+        state.drawing == null &&
+        !editingText &&
+        !MultiSelect.active &&
+        gesture != HIDDEN &&
+        (state.panel == EditorPanel.Tools ||
+            (state.panel == EditorPanel.Effects && adjust == null) ||
+            state.panel == EditorPanel.EditShape)
     val handles = when {
         state.drawing != null -> state.drawing!!.handlesCode
-        gesture != IDLE -> gesture
+        gesture == HIDDEN -> HIDDEN
+        showSelectionOverlay -> -1
         state.panel == EditorPanel.MoveTransform && state.keyTarget?.ref == PropRef.Location -> -2
-        state.panel == EditorPanel.Effects -> 8
-        state.panel != EditorPanel.Tools -> -1
-        else -> 8
+        else -> -1
     }
     LaunchedEffect(
         scale, dx, dy, state.frame, scene, state.selectedId, handles, editingText, quality, selection,
@@ -118,7 +126,6 @@ fun Preview(state: EditorState, modifier: Modifier = Modifier) {
         quad = state.selectedId?.let { state.engine.layerQuad(it, state.timeMs) }
     }
 
-    val adjust = state.pointAdjust.takeIf { state.panel == EditorPanel.Effects }
     var hint by remember { mutableStateOf(false) }
     var hintLabel by remember { mutableStateOf("") }
     adjust?.let { hintLabel = it.label }
@@ -150,9 +157,9 @@ fun Preview(state: EditorState, modifier: Modifier = Modifier) {
                         if ((centre - down.position).getDistance() < 24.dp.toPx()) 9 else -1
                     } else if (startLayer != null && startQuad != null && state.panel == EditorPanel.ColorFill && startLayer.fillType == "gradient") {
                         gradientHandleAt(startLayer, startQuad, down.position, 24.dp.toPx())
-                    } else if (startLayer != null && startQuad != null && (state.panel == EditorPanel.EditShape || (state.panel == EditorPanel.Tools && state.drawing == null)) && cornerHandleHit(startLayer, startQuad, down.position, 28.dp.toPx())) {
+                    } else if (startLayer != null && startQuad != null && (state.panel == EditorPanel.EditShape || (state.panel == EditorPanel.Tools && state.drawing == null)) && cornerHandleHit(startLayer, startQuad, down.position, 24.dp.toPx())) {
                         CORNER_RADIUS_HANDLE
-                    } else if (startLayer != null && startQuad != null && (state.panel == EditorPanel.Tools || (state.panel == EditorPanel.Effects && adjusting == null))) {
+                    } else if (startLayer != null && startQuad != null && (state.panel == EditorPanel.Tools || state.panel == EditorPanel.EditShape || (state.panel == EditorPanel.Effects && adjusting == null))) {
                         handlesOf(startQuad).indexOfFirst { (it - down.position).getDistance() < 20.dp.toPx() }
                     } else {
                         -1
@@ -266,7 +273,7 @@ fun Preview(state: EditorState, modifier: Modifier = Modifier) {
         CanvasZoomHud(state, Modifier.align(Alignment.TopStart))
         EyedropperLoupe(state, Modifier.fillMaxSize())
         GradientHandles(state, quad, scale, Offset(dx, dy))
-        CornerRadiusHandle(state, quad, scale, Offset(dx, dy))
+        CornerRadiusHandle(state, quad, scale, Offset(dx, dy), visible = showSelectionOverlay)
         if (editingText) Canvas(Modifier.fillMaxSize()) {
             val q = quad ?: return@Canvas
             val points = List(4) { Offset(q[2 * it] * scale + dx, q[2 * it + 1] * scale + dy) }

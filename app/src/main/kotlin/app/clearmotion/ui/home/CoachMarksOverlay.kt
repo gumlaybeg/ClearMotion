@@ -1,9 +1,11 @@
 package app.clearmotion.ui.home
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateRectAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -12,6 +14,9 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
@@ -70,7 +75,6 @@ import androidx.compose.ui.unit.sp
 import app.clearmotion.platform.BackHandler
 import app.clearmotion.ui.theme.Am
 import app.clearmotion.ui.theme.Motion
-import app.clearmotion.ui.theme.Swap
 import app.clearmotion.ui.theme.animatedColor
 import app.clearmotion.ui.theme.pressScale
 import kotlin.math.roundToInt
@@ -195,11 +199,26 @@ internal fun CoachMarksOverlay(
                 rawY.coerceIn(topInsetPx, (containerH - cardH - bottomInsetPx).coerceAtLeast(topInsetPx))
             }
 
+            val animatedCardX by animateFloatAsState(
+                targetValue = cardX,
+                animationSpec = Motion.spring(dampingRatio = 0.86f, stiffness = 380f),
+                label = "coachCardX",
+            )
+            val animatedCardY by animateFloatAsState(
+                targetValue = cardY,
+                animationSpec = Motion.spring(dampingRatio = 0.86f, stiffness = 380f),
+                label = "coachCardY",
+            )
             val cardShape = RoundedCornerShape(22.dp)
             val maxCardWidth = (maxWidth - 32.dp).coerceAtLeast(220.dp).coerceAtMost(360.dp)
             Box(
                 Modifier
-                    .offset { IntOffset(cardX.roundToInt(), cardY.roundToInt()) }
+                    .offset {
+                        IntOffset(
+                            (if (cardSize == androidx.compose.ui.unit.IntSize.Zero) cardX else animatedCardX).roundToInt(),
+                            (if (cardSize == androidx.compose.ui.unit.IntSize.Zero) cardY else animatedCardY).roundToInt(),
+                        )
+                    }
                     .widthIn(max = maxCardWidth)
                     .fillMaxWidth()
                     .onSizeChanged { cardSize = it }
@@ -251,10 +270,24 @@ internal fun CoachMarksOverlay(
 
                     Spacer(Modifier.height(6.dp))
 
-                    Swap(safeIndex, Modifier.fillMaxWidth(), rise = 6.dp, animateFirst = true) {
+                    AnimatedContent(
+                        targetState = safeIndex,
+                        modifier = Modifier.fillMaxWidth(),
+                        transitionSpec = {
+                            val dir = if (targetState >= initialState) 1 else -1
+                            (fadeIn(Motion.spring(dampingRatio = 0.88f, stiffness = 420f)) +
+                                slideInVertically(Motion.spring(dampingRatio = 0.86f, stiffness = 420f)) { (it * 0.14f * dir).roundToInt() })
+                                .togetherWith(
+                                    fadeOut(Motion.fast()) +
+                                        slideOutVertically(Motion.exit()) { (-it * 0.1f * dir).roundToInt() },
+                                )
+                        },
+                        label = "coachStepContent",
+                    ) { idx ->
+                        val step = steps[idx.coerceIn(0, steps.lastIndex)]
                         Column(Modifier.fillMaxWidth()) {
                             Text(
-                                current.title,
+                                step.title,
                                 color = Am.HomeTitle,
                                 fontSize = 19.sp,
                                 lineHeight = 24.sp,
@@ -262,7 +295,7 @@ internal fun CoachMarksOverlay(
                             )
                             Spacer(Modifier.height(6.dp))
                             Text(
-                                current.body,
+                                step.body,
                                 color = Am.HomeDim,
                                 fontSize = 14.sp,
                                 lineHeight = 20.sp,

@@ -123,10 +123,39 @@ fun cachedMediaThumbnail(uri: Uri): Bitmap? = thumbnailCache.get(uri.toString())
 suspend fun mediaThumbnail(context: Context, uri: Uri): Bitmap? = withContext(Dispatchers.IO) {
     val key = uri.toString()
     thumbnailLocks[key.hashCode().mod(thumbnailLocks.size)].withLock {
-        cachedMediaThumbnail(uri) ?: try {
-            context.contentResolver.loadThumbnail(uri, Size(272, 272), null).also { thumbnailCache.put(key, it) }
-        } catch (_: Exception) { null } catch (_: OutOfMemoryError) { null }
+        cachedMediaThumbnail(uri) ?: runCatching {
+            context.contentResolver.loadThumbnail(uri, Size(272, 272), null)
+        }.getOrNull()?.also { thumbnailCache.put(key, it) }
     }
+}
+
+suspend fun persistPickedMediaUri(context: Context, uri: Uri): Uri = withContext(Dispatchers.IO) {
+    val grantedPersistable = runCatching {
+        context.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        true
+    }.getOrDefault(false)
+    if (grantedPersistable) return@withContext uri
+    runCatching {
+        val resolver = context.contentResolver
+        var ext = android.webkit.MimeTypeMap.getSingleton()
+            .getExtensionFromMimeType(resolver.getType(uri))
+            ?.takeIf { it.isNotBlank() }
+        var name = uri.lastPathSegment?.substringAfterLast('/')?.replace(Regex("[^A-Za-z0-9._-]"), "_") ?: "media"
+        resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+            if (c.moveToFirst()) c.getString(0)?.takeIf { it.isNotBlank() }?.let { raw ->
+                name = raw.replace(Regex("[^A-Za-z0-9._-]"), "_")
+                if (ext == null && '.' in raw) ext = raw.substringAfterLast('.', "").takeIf { it.isNotBlank() }
+            }
+        }
+        val dir = java.io.File(context.filesDir, "picked_media").apply { mkdirs() }
+        val baseName = if ('.' in name) name.substringBeforeLast('.') else name
+        val suffix = ext?.let { ".$it" } ?: ""
+        val dst = java.io.File(dir, "${System.currentTimeMillis()}_${baseName.take(40)}$suffix")
+        resolver.openInputStream(uri)?.use { input ->
+            dst.outputStream().use { output -> input.copyTo(output) }
+        } ?: return@withContext uri
+        Uri.fromFile(dst)
+    }.getOrDefault(uri)
 }
 
 suspend fun imageDeclaration(context: Context, uri: Uri): MediaDeclaration? = withContext(Dispatchers.IO) {
@@ -137,8 +166,16 @@ suspend fun imageDeclaration(context: Context, uri: Uri): MediaDeclaration? = wi
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return@withContext null
         var name = uri.lastPathSegment ?: ""
         var size = -1L
-        resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use { c ->
-            if (c.moveToFirst()) { name = c.getString(0) ?: name; if (!c.isNull(1)) size = c.getLong(1) }
+        if (uri.scheme == "file") {
+            val file = uri.path?.let { java.io.File(it) }
+            if (file != null && file.isFile) {
+                name = file.name
+                size = file.length()
+            }
+        } else {
+            resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use { c ->
+                if (c.moveToFirst()) { name = c.getString(0) ?: name; if (!c.isNull(1)) size = c.getLong(1) }
+            }
         }
         val orientation = runCatching {
             resolver.openInputStream(uri)?.use { stream ->
