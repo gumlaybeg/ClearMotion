@@ -68,6 +68,7 @@ import app.clearmotion.editor.addText
 import app.clearmotion.editor.startFreehand
 import app.clearmotion.editor.startVectorDrawing
 import app.clearmotion.model.ShapeCatalog
+import app.clearmotion.ui.i18n.LocalStrings
 import app.clearmotion.ui.theme.Am
 import app.clearmotion.ui.theme.Motion
 import app.clearmotion.ui.theme.Swap
@@ -80,32 +81,38 @@ private val Disc get() = Am.Panel
 
 @Composable
 fun AddButton(state: EditorState, modifier: Modifier = Modifier) {
+    val str = LocalStrings.current
     val press = remember { MutableInteractionSource() }
     Box(modifier.size(73.dp).clickable(interactionSource = press, indication = null) { state.addOpen = true }, contentAlignment = Alignment.Center) {
         Box(
             Modifier.size(47.dp).pressScale(press).shadow(4.dp, CircleShape).background(Disc, CircleShape).border(1.8.dp, Am.Accent, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(ChromeIcons.Plus, "Add layer", Modifier.size(24.dp), tint = Am.Accent)
+            Icon(ChromeIcons.Plus, str.addLayer, Modifier.size(24.dp), tint = Am.Accent)
         }
     }
 }
 
 private class Tab(val label: String, val icon: ImageVector)
 
-private val Tabs = listOf(
-    Tab("Shape", ChromeIcons.ShapeTab), Tab("Media", ChromeIcons.MediaTab), Tab("Audio", ChromeIcons.AudioTab),
-    Tab("Object / Asset", ChromeIcons.ObjectTab), Tab("Template", ChromeIcons.TemplateTab),
-)
-
 @Composable
 internal fun AddPopup(state: EditorState, modifier: Modifier = Modifier, library: AddLibrary) {
+    val str = LocalStrings.current
+    val tabs = remember(str) {
+        listOf(
+            Tab(str.tabShape, ChromeIcons.ShapeTab),
+            Tab(str.tabMedia, ChromeIcons.MediaTab),
+            Tab(str.tabAudio, ChromeIcons.AudioTab),
+            Tab(str.tabObjectAsset, ChromeIcons.ObjectTab),
+            Tab(str.tabTemplate, ChromeIcons.TemplateTab),
+        )
+    }
     var selectedTab by remember { mutableIntStateOf(0) }
     BackHandler { state.addOpen = false }
     Row(modifier.clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)).background(PopupBar)) {
         Column(Modifier.width(326.dp).fillMaxHeight()) {
             Row(Modifier.padding(start = 6.dp).height(58.dp)) {
-                Tabs.forEachIndexed { i, tab -> TabButton(tab, active = i == selectedTab, enabled = i <= 4) { selectedTab = i } }
+                tabs.forEachIndexed { i, tab -> TabButton(tab, active = i == selectedTab, enabled = i <= 4) { selectedTab = i } }
             }
             val body = Modifier.weight(1f).fillMaxWidth().background(Am.Panel)
             Swap(selectedTab, body, rise = 6.dp) {
@@ -181,6 +188,7 @@ private fun ShapePages(state: EditorState, modifier: Modifier) {
 
 @Composable
 private fun TemplatePage(state: EditorState, modifier: Modifier) {
+    val str = LocalStrings.current
     val context = LocalContext.current
     val saved by produceState(emptyList<SavedTemplate>()) { value = withContext(Dispatchers.IO) { TemplateStore(context).list() } }
     var all by remember { mutableStateOf(false) }
@@ -189,7 +197,7 @@ private fun TemplatePage(state: EditorState, modifier: Modifier) {
         item(key = "all") {
             Column(Modifier.size(80.dp, 96.dp).clickable { all = true }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                 MediaGridIcon(Modifier.size(24.dp))
-                Text("View All", color = Am.OnDark, fontSize = 16.sp, maxLines = 1)
+                Text(str.viewAll, color = Am.OnDark, fontSize = 16.sp, maxLines = 1)
             }
         }
         items(saved, key = { it.id }) { t -> TemplateCell(t, Modifier.size(80.dp, 96.dp)) { open(t) } }
@@ -199,7 +207,7 @@ private fun TemplatePage(state: EditorState, modifier: Modifier) {
             LazyVerticalGrid(GridCells.Fixed(3), Modifier.weight(1f)) {
                 items(saved, key = { it.id }) { t -> TemplateCell(t, Modifier.fillMaxWidth().height(140.dp)) { open(t) } }
             }
-            Box(Modifier.fillMaxWidth().height(48.dp).clickable { all = false }, Alignment.Center) { Text("Close", color = Am.Accent, fontSize = 18.sp) }
+            Box(Modifier.fillMaxWidth().height(48.dp).clickable { all = false }, Alignment.Center) { Text(str.close, color = Am.Accent, fontSize = 18.sp) }
         }
     }
 }
@@ -217,13 +225,14 @@ private fun TemplateCell(template: SavedTemplate, modifier: Modifier, onClick: (
 
 @Composable
 private fun QuickBar(state: EditorState, modifier: Modifier) {
+    val str = LocalStrings.current
     var captions by remember { mutableStateOf(false) }
     Column(modifier) {
-        QuickItem("Freehand Brush", ChromeIcons.Freehand, height = 61.dp, iconTop = 7.dp, labelTop = 35.dp, onClick = { state.startFreehand() })
-        QuickItem("Pen Tool", ChromeIcons.VectorDrawing, height = 61.dp, iconTop = 6.5.dp, labelTop = 35.dp, onClick = { state.startVectorDrawing() })
-        QuickItem("Text", ChromeIcons.TextTool, height = 48.dp, iconTop = 4.dp, labelTop = 31.dp, onClick = { state.addText() })
-        QuickItem("Captions", ChromeIcons.Captions, height = 48.dp, iconTop = 4.dp, labelTop = 31.dp, onClick = { captions = true })
-        BarButton(ChromeIcons.CloseThick, "Close", Modifier.fillMaxWidth().weight(1f)) { state.addOpen = false }
+        QuickItem(str.freehandBrush, ChromeIcons.Freehand, height = 61.dp, iconTop = 7.dp, labelTop = 35.dp, onClick = { state.startFreehand() })
+        QuickItem(str.penTool, ChromeIcons.VectorDrawing, height = 61.dp, iconTop = 6.5.dp, labelTop = 35.dp, onClick = { state.startVectorDrawing() })
+        QuickItem(str.textTool, ChromeIcons.TextTool, height = 48.dp, iconTop = 4.dp, labelTop = 31.dp, onClick = { state.addText() })
+        QuickItem(str.captions, ChromeIcons.Captions, height = 48.dp, iconTop = 4.dp, labelTop = 31.dp, onClick = { captions = true })
+        BarButton(ChromeIcons.CloseThick, str.close, Modifier.fillMaxWidth().weight(1f)) { state.addOpen = false }
     }
     if (captions) CaptionsSheet(state) { captions = false }
 }

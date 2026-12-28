@@ -19,6 +19,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.clearmotion.editor.EditorState
@@ -36,25 +38,27 @@ fun SpeedPanel(state: EditorState, layer: Layer, modifier: Modifier = Modifier) 
     val speed = VideoTiming(layer).speed((state.sampleMs - layer.startTime).toDouble())
     val enabled = listOf(state.sampleMs < layer.startTime, state.sampleMs in (layer.startTime + 1) until layer.endTime,
         state.sampleMs in (layer.startTime + 1) until layer.endTime, state.sampleMs > layer.endTime)
-    Box(modifier) {
-        Row(Modifier.padding(horizontal = 15.dp).offset(y = 16.dp).fillMaxWidth().height(37.dp), Arrangement.spacedBy(1.5.dp)) {
-            for (i in 0..3) {
-                val shape = when (i) {
-                    0 -> RoundedCornerShape(topStart = 4.dp, bottomStart = 4.dp)
-                    3 -> RoundedCornerShape(topEnd = 4.dp, bottomEnd = 4.dp)
-                    else -> RoundedCornerShape(0.dp)
-                }
-                Box(Modifier.weight(1f).fillMaxHeight().alpha(if (enabled[i]) 1f else 0.35f)
-                    .background(Am.Button, shape).clickable(enabled = enabled[i]) { state.retimeVideo(i < 2) }, Alignment.Center) {
-                    RetimeGlyph(i, Modifier.size(23.dp))
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Box(modifier) {
+            Row(Modifier.padding(horizontal = 15.dp).offset(y = 16.dp).fillMaxWidth().height(37.dp), Arrangement.spacedBy(1.5.dp)) {
+                for (i in 0..3) {
+                    val shape = when (i) {
+                        0 -> RoundedCornerShape(topStart = 4.dp, bottomStart = 4.dp)
+                        3 -> RoundedCornerShape(topEnd = 4.dp, bottomEnd = 4.dp)
+                        else -> RoundedCornerShape(0.dp)
+                    }
+                    Box(Modifier.weight(1f).fillMaxHeight().alpha(if (enabled[i]) 1f else 0.35f)
+                        .background(Am.Button, shape).clickable(enabled = enabled[i]) { state.retimeVideo(i < 2) }, Alignment.Center) {
+                        RetimeGlyph(i, Modifier.size(23.dp))
+                    }
                 }
             }
-        }
-        Text(formatFixed(speed, 2) + "x", Modifier.align(Alignment.TopCenter).offset(y = 85.dp), color = Am.OnDark, fontSize = 12.sp)
-        Row(Modifier.offset(y = 105.dp).fillMaxWidth().height(40.dp), verticalAlignment = Alignment.CenterVertically) {
-            PaceIcon(PanelIcons.Turtle, Modifier.width(44.dp).height(40.dp))
-            SpeedSlider(speed, state, Modifier.weight(1f).fillMaxHeight())
-            PaceIcon(PanelIcons.Rabbit, Modifier.width(44.dp).height(40.dp))
+            Text(formatFixed(speed, 2) + "x", Modifier.align(Alignment.TopCenter).offset(y = 85.dp), color = Am.OnDark, fontSize = 12.sp)
+            Row(Modifier.offset(y = 105.dp).fillMaxWidth().height(40.dp), verticalAlignment = Alignment.CenterVertically) {
+                PaceIcon(PanelIcons.Turtle, Modifier.width(44.dp).height(40.dp))
+                SpeedSlider(speed, state, Modifier.weight(1f).fillMaxHeight())
+                PaceIcon(PanelIcons.Rabbit, Modifier.width(44.dp).height(40.dp))
+            }
         }
     }
 }

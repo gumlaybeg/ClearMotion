@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableIntStateOf
@@ -47,6 +48,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.sp
@@ -63,6 +66,7 @@ import app.clearmotion.model.formatFloats
 import app.clearmotion.model.withResizedTextWrap
 import app.clearmotion.model.wrapWidth
 import app.clearmotion.ui.editor.panels.EyedropperLoupe
+import app.clearmotion.ui.i18n.LocalStrings
 import app.clearmotion.ui.theme.Am
 import app.clearmotion.ui.theme.presence
 import app.clearmotion.ui.theme.Presence
@@ -138,7 +142,8 @@ fun Preview(state: EditorState, modifier: Modifier = Modifier) {
     val currentScale by rememberUpdatedState(scale)
     val currentOffset by rememberUpdatedState(Offset(dx, dy))
 
-    Box(modifier.background(Am.PreviewBg).onSizeChanged { size = it }) {
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Box(modifier.background(Am.PreviewBg).onSizeChanged { size = it }) {
         app.clearmotion.platform.SceneSurface(state.engine, lowQuality, size, Modifier.fillMaxSize()) { state.previewSurface = it }
         Box(
             Modifier.fillMaxSize().pointerInput(state) {
@@ -283,6 +288,7 @@ fun Preview(state: EditorState, modifier: Modifier = Modifier) {
             drawCircle(Am.Accent, 9.dp.toPx(), handle)
         }
     }
+    }
 }
 
 @Composable
@@ -329,7 +335,8 @@ private fun SwipeHint(label: String, modifier: Modifier) {
             }
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("Drag to Adjust", color = Color.White, fontSize = 11.sp, lineHeight = 14.sp, maxLines = 1)
+            val str = LocalStrings.current
+            Text(str.dragToAdjust, color = Color.White, fontSize = 11.sp, lineHeight = 14.sp, maxLines = 1)
             Text(label, color = Am.Accent, fontSize = 15.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         }
     }

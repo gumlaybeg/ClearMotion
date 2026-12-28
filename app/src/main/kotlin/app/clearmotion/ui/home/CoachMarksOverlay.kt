@@ -47,6 +47,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -79,7 +80,7 @@ import app.clearmotion.ui.theme.animatedColor
 import app.clearmotion.ui.theme.pressScale
 import kotlin.math.roundToInt
 
-internal data class CoachMarkStep(
+data class CoachMarkStep(
     val id: String,
     val title: String,
     val body: String,
@@ -88,9 +89,14 @@ internal data class CoachMarkStep(
 )
 
 @Composable
-internal fun CoachMarksOverlay(
+fun CoachMarksOverlay(
     visible: Boolean,
     steps: List<CoachMarkStep>,
+    stepLabel: (Int, Int) -> String = { current, total -> "STEP $current OF $total" },
+    skipLabel: String = "Skip",
+    backLabel: String = "Back",
+    nextLabel: String = "Next",
+    doneLabel: String = "Get Started",
     onFinish: () -> Unit,
 ) {
     AnimatedVisibility(
@@ -100,6 +106,7 @@ internal fun CoachMarksOverlay(
     ) {
         if (steps.isEmpty()) return@AnimatedVisibility
         var stepIndex by remember { mutableIntStateOf(0) }
+        LaunchedEffect(visible) { if (visible) stepIndex = 0 }
         val safeIndex = stepIndex.coerceIn(0, steps.lastIndex)
         val current = steps[safeIndex]
         val isLast = safeIndex == steps.lastIndex
@@ -242,7 +249,7 @@ internal fun CoachMarksOverlay(
                                 .padding(horizontal = 10.dp, vertical = 4.dp),
                         ) {
                             Text(
-                                "STEP ${safeIndex + 1} OF ${steps.size}",
+                                stepLabel(safeIndex + 1, steps.size),
                                 color = Am.HomeAccent,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
@@ -264,7 +271,7 @@ internal fun CoachMarksOverlay(
                                 .padding(horizontal = 12.dp),
                             contentAlignment = Alignment.Center,
                         ) {
-                            Text("Skip", color = Am.HomeMid, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                            Text(skipLabel, color = Am.HomeMid, fontSize = 14.sp, fontWeight = FontWeight.Medium)
                         }
                     }
 
@@ -350,7 +357,7 @@ internal fun CoachMarksOverlay(
                                         .padding(horizontal = 14.dp),
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    Text("Back", color = Am.HomeTitle, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                                    Text(backLabel, color = Am.HomeTitle, fontSize = 14.sp, fontWeight = FontWeight.Medium)
                                 }
                             }
 
@@ -373,7 +380,7 @@ internal fun CoachMarksOverlay(
                             ) {
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                     Text(
-                                        if (isLast) "Get Started" else "Next",
+                                        if (isLast) doneLabel else nextLabel,
                                         color = Am.OnNavy,
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.SemiBold,

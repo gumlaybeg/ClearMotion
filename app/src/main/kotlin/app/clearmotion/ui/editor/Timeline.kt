@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -55,6 +56,8 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import app.clearmotion.platform.SystemClock
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
@@ -189,19 +192,21 @@ fun Timeline(state: EditorState, modifier: Modifier = Modifier) {
     LaunchedEffect(appear) { appear.animateTo(1f, Motion.enter()) }
     LaunchedEffect(view, state.playing) { if (state.playing) view.followPlayback() }
 
-    Box(
-        modifier
-            .then(app.clearmotion.platform.wheel { delta, at, zoom ->
-                if (zoom) return@wheel view.zoomBy(1.1f.pow(-delta.y))
-                view.stopMotion(); state.playing = false
-                val horizontal = kotlin.math.abs(delta.x) > kotlin.math.abs(delta.y) || at.y < view.rulerH
-                view.dragBy(if (horizontal) Drag.Scrub else Drag.Scroll, if (horizontal) Offset(-(if (delta.x != 0f) delta.x else delta.y) * 18f, 0f) else Offset(0f, -delta.y * 18f), at)
-            })
-            .onSizeChanged { view.size = it }
-            .pointerInput(view) { timelineGestures(view) { haptic.performHapticFeedback(HapticFeedbackType.LongPress) } }
-            .drawBehind { drawTimeline(view, measurer, eye, eyeOff, outline, mediaPictures, appear.value) },
-    ) {
-        HeaderPictures(view)
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Box(
+            modifier
+                .then(app.clearmotion.platform.wheel { delta, at, zoom ->
+                    if (zoom) return@wheel view.zoomBy(1.1f.pow(-delta.y))
+                    view.stopMotion(); state.playing = false
+                    val horizontal = kotlin.math.abs(delta.x) > kotlin.math.abs(delta.y) || at.y < view.rulerH
+                    view.dragBy(if (horizontal) Drag.Scrub else Drag.Scroll, if (horizontal) Offset(-(if (delta.x != 0f) delta.x else delta.y) * 18f, 0f) else Offset(0f, -delta.y * 18f), at)
+                })
+                .onSizeChanged { view.size = it }
+                .pointerInput(view) { timelineGestures(view) { haptic.performHapticFeedback(HapticFeedbackType.LongPress) } }
+                .drawBehind { drawTimeline(view, measurer, eye, eyeOff, outline, mediaPictures, appear.value) },
+        ) {
+            HeaderPictures(view)
+        }
     }
 }
 

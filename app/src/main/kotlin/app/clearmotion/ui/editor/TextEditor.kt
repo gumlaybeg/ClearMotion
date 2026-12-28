@@ -20,7 +20,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import app.clearmotion.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.TextRange
@@ -34,6 +36,7 @@ import app.clearmotion.model.*
 import app.clearmotion.ui.editor.panels.ColorPicker
 import app.clearmotion.ui.editor.panels.ColourSwatch
 import app.clearmotion.ui.editor.panels.ThinSlider
+import app.clearmotion.ui.i18n.LocalStrings
 import app.clearmotion.ui.theme.Am
 import kotlin.math.roundToInt
 
@@ -44,6 +47,7 @@ private val TextSizes = listOf(5, 6, 7, 8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28
 internal fun TextEditor(state: EditorState) {
     val layer = state.selected ?: return
     val context = LocalContext.current
+    val str = LocalStrings.current
     val library = remember { state.engine.fonts ?: FontLibrary(context) }
     val keyboard = LocalSoftwareKeyboardController.current
     var popup by remember { mutableStateOf("") }
@@ -67,7 +71,7 @@ internal fun TextEditor(state: EditorState) {
                     Box(Modifier.padding(1.5.dp).width(38.dp).fillMaxHeight().background(TextControl, RoundedCornerShape(2.dp)).clickable {
                         val alignments = listOf("left", "center", "right")
                         state.editSelected { it.withTextAlign(alignments[(alignments.indexOf(it.textAlign) + 1) % alignments.size]) }
-                    }, contentAlignment = Alignment.Center) { Icon(alignIcon, "Alignment", Modifier.size(24.dp), tint = Am.OnDark) }
+                    }, contentAlignment = Alignment.Center) { Icon(alignIcon, str.alignment, Modifier.size(24.dp), tint = Am.OnDark) }
                     Row(Modifier.padding(1.5.dp).weight(1f).fillMaxHeight().background(TextControl).clickable { popup = if (popup == "font") "" else "font" },
                         verticalAlignment = Alignment.CenterVertically) {
                         Text(FontName.parse(layer.font).label, Modifier.weight(1f).padding(start = 6.dp), fontSize = 16.sp, fontFamily = rememberFontFamily(library, layer.font),
@@ -85,7 +89,7 @@ internal fun TextEditor(state: EditorState) {
                     Box(Modifier.padding(1.5.dp).width(38.dp).fillMaxHeight().background(TextControl).clickable { keyboard?.hide(); popup = if (popup == "color") "" else "color" }, contentAlignment = Alignment.Center) {
                         ColourSwatch(layer.fillColor, 24.dp)
                     }
-                    FontIconButton(TextIcons.Tick, "Done", finish)
+                    FontIconButton(TextIcons.Tick, str.done, finish)
                 }
                 Preview(state, Modifier.fillMaxWidth().height(previewHeight))
                 TextContent(state, layer, Modifier.fillMaxWidth().height(60.dp))
@@ -94,10 +98,12 @@ internal fun TextEditor(state: EditorState) {
             when (popup) {
                 "size" -> {
                     val index = TextSizes.indexOfFirst { it >= layer.textSize.roundToInt() }.let { if (it < 0) TextSizes.lastIndex else it }
-                    ThinSlider(index.toFloat(), { value -> state.editSelected("text-size") { it.withTextSize(TextSizes[value.roundToInt()].toFloat()) } },
-                        Modifier.padding(top = 42.dp).fillMaxWidth().height(40.dp).background(TextControl).padding(horizontal = 9.dp),
-                        valueRange = 0f..TextSizes.lastIndex.toFloat(),
-                        onValueChangeFinished = { state.endGesture() })
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                        ThinSlider(index.toFloat(), { value -> state.editSelected("text-size") { it.withTextSize(TextSizes[value.roundToInt()].toFloat()) } },
+                            Modifier.padding(top = 42.dp).fillMaxWidth().height(40.dp).background(TextControl).padding(horizontal = 9.dp),
+                            valueRange = 0f..TextSizes.lastIndex.toFloat(),
+                            onValueChangeFinished = { state.endGesture() })
+                    }
                 }
                 "font" -> FontStrip(library, layer.font, Modifier.padding(top = 42.dp),
                     onPick = { name -> library.remember(name); state.editSelected { it.withFont(name) } },
@@ -115,11 +121,12 @@ private fun TextContent(state: EditorState, layer: Layer, modifier: Modifier) {
     var value by remember(layer.id) { mutableStateOf(TextFieldValue(layer.content, TextRange(layer.content.length))) }
     LaunchedEffect(layer.content) { if (value.text != layer.content) value = value.copy(text = layer.content, selection = TextRange(layer.content.length)) }
     LaunchedEffect(layer.id) { focus.requestFocus(); keyboard?.show() }
+    val str = LocalStrings.current
     Box(modifier.background(Am.TimelineBg).padding(4.dp).border(1.dp, Am.Accent.copy(alpha = .5f), RoundedCornerShape(2.dp)), contentAlignment = Alignment.CenterStart) {
         BasicTextField(value, { next -> value = next; state.editSelected("text-content") { it.withContent(next.text) } },
             Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 2.dp).focusRequester(focus),
             textStyle = TextStyle(color = Am.OnDark, fontSize = 18.sp), cursorBrush = SolidColor(Am.Accent),
-            decorationBox = { inner -> if (value.text.isEmpty()) Text("Enter your text here.", color = Am.OnDark.copy(alpha = .19f), fontSize = 18.sp); inner() })
+            decorationBox = { inner -> if (value.text.isEmpty()) Text(str.enterYourTextHere, color = Am.OnDark.copy(alpha = .19f), fontSize = 18.sp); inner() })
     }
 }
 
@@ -155,7 +162,7 @@ private fun FontStrip(library: FontLibrary, current: String, modifier: Modifier,
         Row(Modifier.height(33.dp).background(TextControl).clickable(onClick = onViewAll).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(TextIcons.ViewAll, null, Modifier.size(20.dp), tint = Am.OnDark)
             Spacer(Modifier.width(5.dp))
-            Text("Show All Fonts", color = Am.OnDark, fontSize = 16.sp)
+            Text(LocalStrings.current.showAllFonts, color = Am.OnDark, fontSize = 16.sp)
         }
     }
 }

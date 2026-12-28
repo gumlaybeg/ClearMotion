@@ -21,6 +21,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -33,6 +34,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.clearmotion.editor.EditorState
@@ -41,6 +44,9 @@ import app.clearmotion.model.PropRef
 import app.clearmotion.model.blend
 import app.clearmotion.model.withBlend
 import app.clearmotion.ui.editor.PanelIcons
+import app.clearmotion.ui.i18n.LocalStrings
+import app.clearmotion.ui.i18n.blendCategoryName
+import app.clearmotion.ui.i18n.blendModeName
 import app.clearmotion.ui.theme.Am
 
 private class Mode(val id: String, val name: String)
@@ -64,47 +70,50 @@ internal val OpacityRef = PropRef.Opacity
 
 @Composable
 internal fun BlendingPanel(state: EditorState, layer: Layer, modifier: Modifier = Modifier) {
+    val str = LocalStrings.current
     val opacity = layer.opacity
     val blend = layer.blend
     val expanded = remember { mutableStateOf(setOf(Categories.firstOrNull { c -> c.second.any { it.id == blend } }?.first ?: "Normal")) }
-    Box(modifier) {
-        PanelIcon(PanelIcons.Opacity, IconGrey, Modifier.offset(19.px, 43.px), size = 56.px)
-        OpacitySlider(state, opacity, Modifier.offset(122.px, 14.px).size(560.px, 113.px))
-        Box(
-            Modifier.offset(734.px, 14.px).size(158.px, 113.px).clip(PanelShape).background(ValueFill)
-                .clickable { state.askNumber("", opacity * 100) { v -> state.setNumber(OpacityRef, (v / 100f).coerceIn(0f, 1f)) } },
-            contentAlignment = Alignment.Center,
-        ) { Text("${Math.round(opacity * 100)}%", color = Am.OnDark, fontSize = 15.5.sp, maxLines = 1, softWrap = false) }
-        Column(
-            Modifier.offset(0.dp, 145.px).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.px),
-            verticalArrangement = Arrangement.spacedBy(18.px),
-        ) {
-            Categories.forEach { (name, modes) ->
-                val open = name in expanded.value
-                val current = modes.firstOrNull { it.id == blend }
-                Row(
-                    Modifier.fillMaxWidth().height(104.px).clip(PanelShape).background(RowFill)
-                        .clickable { if (modes.size == 1) state.editSelected { it.withBlend(modes[0].id) } else expanded.value = if (open) expanded.value - name else expanded.value + name },
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(Modifier.width(if (modes.size > 1) 101.px else 26.px), contentAlignment = Alignment.Center) {
-                        if (modes.size > 1) Chevron(open)
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Box(modifier) {
+            PanelIcon(PanelIcons.Opacity, IconGrey, Modifier.offset(19.px, 43.px), size = 56.px)
+            OpacitySlider(state, opacity, Modifier.offset(122.px, 14.px).size(560.px, 113.px))
+            Box(
+                Modifier.offset(734.px, 14.px).size(158.px, 113.px).clip(PanelShape).background(ValueFill)
+                    .clickable { state.askNumber("", opacity * 100) { v -> state.setNumber(OpacityRef, (v / 100f).coerceIn(0f, 1f)) } },
+                contentAlignment = Alignment.Center,
+            ) { Text("${Math.round(opacity * 100)}%", color = Am.OnDark, fontSize = 15.5.sp, maxLines = 1, softWrap = false) }
+            Column(
+                Modifier.offset(0.dp, 145.px).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.px),
+                verticalArrangement = Arrangement.spacedBy(18.px),
+            ) {
+                Categories.forEach { (name, modes) ->
+                    val open = name in expanded.value
+                    val current = modes.firstOrNull { it.id == blend }
+                    Row(
+                        Modifier.fillMaxWidth().height(104.px).clip(PanelShape).background(RowFill)
+                            .clickable { if (modes.size == 1) state.editSelected { it.withBlend(modes[0].id) } else expanded.value = if (open) expanded.value - name else expanded.value + name },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(Modifier.width(if (modes.size > 1) 101.px else 26.px), contentAlignment = Alignment.Center) {
+                            if (modes.size > 1) Chevron(open)
+                        }
+                        Text(str.blendCategoryName(name), Modifier.weight(1f), color = Am.OnDark, fontSize = 15.sp, maxLines = 1, softWrap = false)
+                        if (current != null && (!open || modes.size == 1)) {
+                            Text(str.blendModeName(current.id, current.name), color = Am.Accent, fontSize = 15.sp, maxLines = 1, softWrap = false)
+                            Tick()
+                        }
                     }
-                    Text(name, Modifier.weight(1f), color = Am.OnDark, fontSize = 15.sp, maxLines = 1, softWrap = false)
-                    if (current != null && (!open || modes.size == 1)) {
-                        Text(current.name, color = Am.Accent, fontSize = 15.sp, maxLines = 1, softWrap = false)
-                        Tick()
-                    }
-                }
-                if (open && modes.size > 1) {
-                    modes.forEach { mode ->
-                        val selected = mode.id == blend
-                        Row(
-                            Modifier.fillMaxWidth().height(104.px).clip(PanelShape).background(Am.Field).clickable { state.editSelected { it.withBlend(mode.id) } },
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(mode.name, Modifier.padding(start = 101.px).weight(1f), color = if (selected) Am.Accent else Am.OnDark, fontSize = 15.sp, maxLines = 1, softWrap = false)
-                            if (selected) Tick()
+                    if (open && modes.size > 1) {
+                        modes.forEach { mode ->
+                            val selected = mode.id == blend
+                            Row(
+                                Modifier.fillMaxWidth().height(104.px).clip(PanelShape).background(Am.Field).clickable { state.editSelected { it.withBlend(mode.id) } },
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(str.blendModeName(mode.id, mode.name), Modifier.padding(start = 101.px).weight(1f), color = if (selected) Am.Accent else Am.OnDark, fontSize = 15.sp, maxLines = 1, softWrap = false)
+                                if (selected) Tick()
+                            }
                         }
                     }
                 }

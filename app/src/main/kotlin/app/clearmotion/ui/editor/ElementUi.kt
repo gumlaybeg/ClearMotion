@@ -49,6 +49,7 @@ import app.clearmotion.editor.saveToMyElements
 import app.clearmotion.editor.unlinkElement
 import app.clearmotion.library.ProjectInfo
 import app.clearmotion.library.ProjectStore
+import app.clearmotion.ui.i18n.LocalStrings
 import app.clearmotion.ui.theme.Am
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -67,13 +68,14 @@ private fun rememberStore(): ProjectStore {
 
 @Composable
 internal fun rememberSaveToMyElements(state: EditorState): (done: () -> Unit) -> Unit {
+    val str = LocalStrings.current
     val context = LocalContext.current
     val store = rememberStore()
     val scope = rememberCoroutineScope()
     return { done ->
         scope.launch {
             if (state.saveToMyElements(store)) {
-                Toast.makeText(context, "Saved to My Assets", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, str.savedToMyAssetsToast, Toast.LENGTH_SHORT).show()
             }
             done()
         }
@@ -82,6 +84,7 @@ internal fun rememberSaveToMyElements(state: EditorState): (done: () -> Unit) ->
 
 @Composable
 internal fun ElementPicker(state: EditorState, modifier: Modifier) {
+    val str = LocalStrings.current
     val store = rememberStore()
     var items by remember { mutableStateOf<List<ProjectInfo>?>(null) }
     LaunchedEffect(Unit) {
@@ -92,7 +95,7 @@ internal fun ElementPicker(state: EditorState, modifier: Modifier) {
     val list = items
     when {
         list == null -> Box(modifier)
-        list.isEmpty() -> Box(modifier, Alignment.Center) { Text("Your asset collection is empty", color = Am.OnDarkDim, fontSize = 13.sp, textAlign = TextAlign.Center) }
+        list.isEmpty() -> Box(modifier, Alignment.Center) { Text(str.emptyAssetCollection, color = Am.OnDarkDim, fontSize = 13.sp, textAlign = TextAlign.Center) }
         else -> LazyRow(modifier.padding(start = 8.5.dp), verticalAlignment = Alignment.CenterVertically) {
             items(list, key = { it.id }) { info -> ElementCard(info) { state.addElement(store, info.id, link = info.isElement) } }
         }
@@ -115,6 +118,7 @@ private fun ElementCard(info: ProjectInfo, onClick: () -> Unit) {
 
 @Composable
 internal fun ElementProperties(state: EditorState, onBack: () -> Unit, modifier: Modifier) {
+    val str = LocalStrings.current
     val layer = state.selected ?: return
     val context = LocalContext.current
     val store = rememberStore()
@@ -122,34 +126,34 @@ internal fun ElementProperties(state: EditorState, onBack: () -> Unit, modifier:
     var missing by remember { mutableStateOf(false) }
     Column(modifier.background(Am.Panel)) {
         Row(Modifier.fillMaxWidth().height(40.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(40.dp).clickable(onClick = onBack), Alignment.Center) { Icon(ChromeIcons.Back, "Back", Modifier.size(24.dp), tint = Am.OnDark) }
-            Text("Asset Properties", color = Am.OnDark, fontSize = 15.sp, maxLines = 1)
+            Box(Modifier.size(40.dp).clickable(onClick = onBack), Alignment.Center) { Icon(ChromeIcons.Back, str.back, Modifier.size(24.dp), tint = Am.OnDark) }
+            Text(str.assetProperties, color = Am.OnDark, fontSize = 15.sp, maxLines = 1)
         }
         Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            PropertyButton("Open original Asset", Modifier.weight(1f), enabled = ElementNav.open != null) {
+            PropertyButton(str.openOriginalAsset, Modifier.weight(1f), enabled = ElementNav.open != null) {
                 if (original == null) missing = true else ElementNav.open?.invoke(original)
             }
-            PropertyButton("Convert to Group", Modifier.weight(1f)) { state.unlinkElement() }
+            PropertyButton(str.convertToGroup, Modifier.weight(1f)) { state.unlinkElement() }
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            PropertyButton("Unlink from Asset", Modifier.weight(1f)) { state.unlinkElement() }
+            PropertyButton(str.unlinkFromAsset, Modifier.weight(1f)) { state.unlinkElement() }
             Box(Modifier.weight(1f))
         }
     }
     if (missing) AlertDialog(
         onDismissRequest = { missing = false },
-        text = { Text("This asset pointed to a project that has been deleted.\n\nRebuild a project from this asset, or detach it and edit it directly?") },
+        text = { Text(str.missingAssetBody) },
         confirmButton = {
             TextButton({
                 missing = false
                 layer.nested?.let { store.save(store.linkOf(layer.link.orEmpty()), it) }
-                Toast.makeText(context, "Saved to My Assets", Toast.LENGTH_SHORT).show()
-            }) { Text("Rebuild Source Project", color = Am.Accent) }
+                Toast.makeText(context, str.savedToMyAssetsToast, Toast.LENGTH_SHORT).show()
+            }) { Text(str.rebuildSourceProject, color = Am.Accent) }
         },
         dismissButton = {
             Row {
-                TextButton({ missing = false }) { Text("Cancel", color = Am.Accent) }
-                TextButton({ missing = false; state.unlinkElement() }) { Text("Convert to Group", color = Am.Accent) }
+                TextButton({ missing = false }) { Text(str.cancel, color = Am.Accent) }
+                TextButton({ missing = false; state.unlinkElement() }) { Text(str.convertToGroup, color = Am.Accent) }
             }
         },
         containerColor = Am.Field, textContentColor = Am.OnDark,

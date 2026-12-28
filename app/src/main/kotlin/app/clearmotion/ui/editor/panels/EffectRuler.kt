@@ -59,6 +59,10 @@ private class EffectRulerView(context: Context, private val scope: CoroutineScop
     private var downY = 0f
     private val interceptSlop = ViewConfiguration.get(context).scaledTouchSlop * 3 / 4
 
+    init {
+        layoutDirection = LAYOUT_DIRECTION_LTR
+    }
+
     private val detector = GestureDetector(context, object : GestureDetector.SimpleOnGestureListener() {
         override fun onDown(e: MotionEvent): Boolean {
             Glide.stop()

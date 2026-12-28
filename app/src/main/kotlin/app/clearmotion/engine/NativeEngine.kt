@@ -64,11 +64,13 @@ class NativeEngine(backend: Backend) : AutoCloseable {
         if (nativeAvailable) {
             return nativeSetPicture(handle, uri.toByteArray(), layerId, bitmap, null, bitmap?.hasAlpha() == false)
         }
+        val key = if (layerId != 0L) "$layerId:$uri" else uri
         if (bitmap == null) {
-            renderer.pictures.remove(uri)
+            renderer.pictures.remove(key)
         } else {
+            if (bitmap.isRecycled) return false
             val usable = runCatching { bitmap.copy(Bitmap.Config.ARGB_8888, false) }.getOrNull() ?: return false
-            renderer.pictures[uri] = usable
+            renderer.pictures[key] = usable
         }
         return true
     }
@@ -77,11 +79,12 @@ class NativeEngine(backend: Backend) : AutoCloseable {
         if (nativeAvailable) {
             return nativeSetPicture(handle, uri.toByteArray(), layerId, null, buffer, opaque)
         }
+        val key = if (layerId != 0L) "$layerId:$uri" else uri
         val wrapped = runCatching { Bitmap.wrapHardwareBuffer(buffer, null) }.getOrNull() ?: return false
         val copy = runCatching { wrapped.copy(Bitmap.Config.ARGB_8888, false) }.getOrNull()
         wrapped.recycle()
         if (copy != null) {
-            renderer.pictures[uri] = copy
+            renderer.pictures[key] = copy
             return true
         }
         return false

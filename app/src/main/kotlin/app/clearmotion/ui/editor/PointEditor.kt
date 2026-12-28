@@ -24,8 +24,10 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.clearmotion.editor.EditorState
@@ -51,6 +53,7 @@ import app.clearmotion.model.Handle
 import app.clearmotion.model.Knot
 import app.clearmotion.model.Pt
 import app.clearmotion.model.hit
+import app.clearmotion.ui.i18n.LocalStrings
 import app.clearmotion.ui.theme.Am
 import app.clearmotion.ui.theme.animatedColor
 import kotlin.math.min
@@ -150,29 +153,31 @@ internal fun PointPanel(state: EditorState, mode: PointMode) {
     val contours = state.pointContours(mode)
     val contour = contours.getOrNull(mode.contour)
     val knot = contour?.knots?.getOrNull(mode.point)
-    Row(Modifier.fillMaxSize()) {
-        Column(Modifier.width(60.dp).fillMaxHeight()) {
-            PanelButton(ChromeIcons.Back, Modifier.weight(1f)) { state.leaveDrawing() }
-            val closable = contour?.canToggleClosed == true
-            Box(Modifier.weight(1f).fillMaxWidth().alpha(if (closable) 1f else DimAlpha).clickable(enabled = closable) { state.toggleClosed(mode) }, Alignment.Center) {
-                Icon(if (contour?.closed == true) DrawingIcons.PathOpen else DrawingIcons.PathClosed, null, Modifier.size(24.dp), tint = Am.OnDark)
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Row(Modifier.fillMaxSize()) {
+            Column(Modifier.width(60.dp).fillMaxHeight()) {
+                PanelButton(ChromeIcons.Back, Modifier.weight(1f)) { state.leaveDrawing() }
+                val closable = contour?.canToggleClosed == true
+                Box(Modifier.weight(1f).fillMaxWidth().alpha(if (closable) 1f else DimAlpha).clickable(enabled = closable) { state.toggleClosed(mode) }, Alignment.Center) {
+                    Icon(if (contour?.closed == true) DrawingIcons.PathOpen else DrawingIcons.PathClosed, null, Modifier.size(24.dp), tint = Am.OnDark)
+                }
+                val curvable = knot != null && mode.handle != Handle.Add
+                Box(Modifier.weight(1f).fillMaxWidth().alpha(if (curvable) 1f else DimAlpha).clickable(enabled = curvable) { state.toggleCurve(mode) }, Alignment.Center) {
+                    Icon(if (knot?.sharp != false) DrawingIcons.VertexCurved else DrawingIcons.VertexSharp, null, Modifier.size(28.dp), tint = Am.OnDark)
+                }
+                val adding = mode.handle == Handle.Add
+                val usable = if (adding) contour != null && (contour.endsAt(mode.point) || contour.knots.size > 1) else knot != null
+                Box(Modifier.weight(1f).fillMaxWidth().alpha(if (usable) 1f else DimAlpha).clickable(enabled = usable) {
+                    if (adding) state.placePoint(mode) else state.deletePoint(mode)
+                }, Alignment.Center) {
+                    Icon(if (adding) DrawingIcons.AddPoint else DrawingIcons.DeletePoint, null, Modifier.size(24.dp), tint = Am.OnDark)
+                }
             }
-            val curvable = knot != null && mode.handle != Handle.Add
-            Box(Modifier.weight(1f).fillMaxWidth().alpha(if (curvable) 1f else DimAlpha).clickable(enabled = curvable) { state.toggleCurve(mode) }, Alignment.Center) {
-                Icon(if (knot?.sharp != false) DrawingIcons.VertexCurved else DrawingIcons.VertexSharp, null, Modifier.size(28.dp), tint = Am.OnDark)
-            }
-            val adding = mode.handle == Handle.Add
-            val usable = if (adding) contour != null && (contour.endsAt(mode.point) || contour.knots.size > 1) else knot != null
-            Box(Modifier.weight(1f).fillMaxWidth().alpha(if (usable) 1f else DimAlpha).clickable(enabled = usable) {
-                if (adding) state.placePoint(mode) else state.deletePoint(mode)
-            }, Alignment.Center) {
-                Icon(if (adding) DrawingIcons.AddPoint else DrawingIcons.DeletePoint, null, Modifier.size(24.dp), tint = Am.OnDark)
-            }
+            Box(Modifier.width(1.dp).fillMaxHeight().background(Divider))
+            Trackpad(state, mode, contour, Modifier.weight(1f).fillMaxHeight())
+            Box(Modifier.width(1.dp).fillMaxHeight().background(Divider))
+            PointList(state, mode, contour, Modifier.width(59.dp).fillMaxHeight())
         }
-        Box(Modifier.width(1.dp).fillMaxHeight().background(Divider))
-        Trackpad(state, mode, contour, Modifier.weight(1f).fillMaxHeight())
-        Box(Modifier.width(1.dp).fillMaxHeight().background(Divider))
-        PointList(state, mode, contour, Modifier.width(59.dp).fillMaxHeight())
     }
 }
 
@@ -219,17 +224,18 @@ private fun Trackpad(state: EditorState, mode: PointMode, contour: Contour?, mod
                 drawLine(colour, Offset(cx, cy), Offset(cx, cy + sy * arm), line, StrokeCap.Round)
             }
         }
+        val str = LocalStrings.current
         Text(
-            when { !adding -> "Drag to move the point"; atEnd -> "Drag here to aim the next point; tap here to drop it."; else -> "Drag to add a point" },
+            when { !adding -> str.dragToMovePoint; atEnd -> str.dragToAimPoint; else -> str.dragToAddPoint },
             Modifier.align(Alignment.Center).padding(horizontal = 20.dp), color = Guide, fontSize = 13.sp, textAlign = TextAlign.Center,
         )
         Row(Modifier.align(Alignment.TopCenter).padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            LockButton("Angle", mode.angleLock, bothHandles, true) { mode.angleLock = !mode.angleLock }
-            LockButton("Distance", mode.distanceLock && mode.angleLock, bothHandles && mode.angleLock, true) { mode.distanceLock = !mode.distanceLock }
+            LockButton(str.angle, mode.angleLock, bothHandles, true) { mode.angleLock = !mode.angleLock }
+            LockButton(str.distance, mode.distanceLock && mode.angleLock, bothHandles && mode.angleLock, true) { mode.distanceLock = !mode.distanceLock }
         }
         Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 4.dp).fillMaxWidth().padding(horizontal = 30.dp), verticalAlignment = Alignment.CenterVertically) {
             ContourArrow(DrawingIcons.Prev) { state.gotoContour(mode, -1) }
-            Text("Contour ${mode.contour + 1}", Modifier.weight(1f), color = Guide, fontSize = 13.sp, textAlign = TextAlign.Center)
+            Text(str.contourFormat(mode.contour + 1), Modifier.weight(1f), color = Guide, fontSize = 13.sp, textAlign = TextAlign.Center)
             ContourArrow(DrawingIcons.Next) { state.gotoContour(mode, 1) }
         }
     }

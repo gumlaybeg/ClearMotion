@@ -24,6 +24,7 @@ import androidx.compose.material3.Icon
 import app.clearmotion.ui.editor.panels.ThinSlider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -35,9 +36,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import app.clearmotion.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -52,6 +55,8 @@ import app.clearmotion.editor.EditorState
 import app.clearmotion.fonts.FontLibrary
 import app.clearmotion.fonts.FontName
 import app.clearmotion.ui.editor.panels.ThinSwitch
+import app.clearmotion.ui.i18n.LocalStrings
+import app.clearmotion.ui.i18n.captionPositionLabel
 import app.clearmotion.ui.theme.Am
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -70,6 +75,7 @@ private enum class Phase { Choose, Confirm, Download, Work }
 
 @Composable
 internal fun CaptionsSheet(state: EditorState, onClose: () -> Unit) {
+    val str = LocalStrings.current
     val context = LocalContext.current
     val fonts = remember { state.engine.fonts ?: FontLibrary(context) }
     val scope = rememberCoroutineScope()
@@ -89,17 +95,17 @@ internal fun CaptionsSheet(state: EditorState, onClose: () -> Unit) {
         message = ""
         job = scope.launch {
             try { work() }
-            catch (_: CancellationException) { message = "Cancelled" }
-            catch (e: Exception) { message = e.message ?: "Unable to make captions" }
-            catch (_: OutOfMemoryError) { message = "Not enough memory for this much sound" }
-            catch (_: LinkageError) { message = "Auto Captions is unavailable in this build" }
+            catch (_: CancellationException) { message = str.cancelled }
+            catch (e: Exception) { message = e.message ?: str.unableToMakeCaptions }
+            catch (_: OutOfMemoryError) { message = str.notEnoughMemorySound }
+            catch (_: LinkageError) { message = str.autoCaptionsUnavailable }
             finally { job = null; phase = Phase.Choose }
         }
     }
     suspend fun captions() {
         phase = Phase.Work
         progress = 0f
-        status = "Reading the audio…"
+        status = str.readingTheAudio
         val chunks = recogniseCaptions(context, state.scene, source, style) { fraction, text -> progress = fraction; status = text }
         state.addCaptions(chunks, style, fonts)
         onClose()
@@ -111,7 +117,7 @@ internal fun CaptionsSheet(state: EditorState, onClose: () -> Unit) {
         phase = Phase.Download
         progress = 0f
         try { CaptionModel.download(context) { progress = it } }
-        catch (_: IOException) { error("The download failed. Check your internet connection and try again.") }
+        catch (_: IOException) { error(str.downloadFailed) }
         captions()
     }
     fun dismiss() {
@@ -130,30 +136,30 @@ internal fun CaptionsSheet(state: EditorState, onClose: () -> Unit) {
             } else Box(Modifier.fillMaxSize().clickable(interactionSource = null, indication = null) { dismiss() }.systemBarsPadding(), Alignment.BottomCenter) {
                 Column(Modifier.fillMaxWidth().clip(SheetShape).background(Am.Panel).clickable(interactionSource = null, indication = null) {}.padding(horizontal = 16.dp)) {
                     Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("Auto Captions", Modifier.weight(1f), color = Am.OnDark, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                        BarButton(ChromeIcons.Close, "Close", Modifier.size(40.dp), onClick = ::dismiss)
+                        Text(str.autoCaptions, Modifier.weight(1f), color = Am.OnDark, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                        BarButton(ChromeIcons.Close, str.close, Modifier.size(40.dp), onClick = ::dismiss)
                     }
-                    val names = listOf("Whole project") + sources.map { layer ->
+                    val names = listOf(str.wholeProject) + sources.map { layer ->
                         layer.label.ifEmpty { layer.soundUri?.let(state.scene::media)?.title.orEmpty() }.ifEmpty { layer.kind }
                     }
                     Box {
-                        Line("Source", Modifier.clickable { sourceMenu = true }) {
+                        Line(str.source, Modifier.clickable { sourceMenu = true }) {
                             Text(names[sources.indexOfFirst { it.id == source } + 1], Modifier.widthIn(max = 220.dp), color = Am.OnDark, fontSize = 14.sp,
                                 maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Icon(ChromeIcons.ChevronDown, null, Modifier.size(24.dp), tint = Am.OnDark)
                         }
                         if (sourceMenu) ChoiceList(names, { sourceMenu = false }) { source = sources.getOrNull(it - 1)?.id }
                     }
-                    Line("Language") { Choices(listOf("Auto", "English"), if (style.english) 1 else 0) { update(style.copy(english = it == 1)) } }
-                    Line("Font", Modifier.clickable { browsing = true }) {
+                    Line(str.language) { Choices(listOf(str.auto, str.english), if (style.english) 1 else 0) { update(style.copy(english = it == 1)) } }
+                    Line(str.font, Modifier.clickable { browsing = true }) {
                         Text(FontName.parse(style.font).label, Modifier.widthIn(max = 220.dp), color = Am.OnDark, fontSize = 14.sp, maxLines = 1,
                             overflow = TextOverflow.Ellipsis)
                         Icon(ChromeIcons.ChevronRight, null, Modifier.size(24.dp), tint = Am.OnDark)
                     }
-                    Line("Size") {
+                    Line(str.size) {
                         Steps(style.sizePercent, 50..200, 10, "${style.sizePercent}%") { update(style.copy(sizePercent = it)) }
                     }
-                    Line("Colour") {
+                    Line(str.colour) {
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             for (argb in Swatches) {
                                 val chosen = argb == style.color
@@ -163,18 +169,18 @@ internal fun CaptionsSheet(state: EditorState, onClose: () -> Unit) {
                             }
                         }
                     }
-                    Line("Outline") { ThinSwitch(style.outline) { update(style.copy(outline = it)) } }
-                    Line("Position") {
-                        Choices(CaptionPosition.entries.map { it.name }, style.position.ordinal) { update(style.copy(position = CaptionPosition.entries[it])) }
+                    Line(str.outline) { ThinSwitch(style.outline) { update(style.copy(outline = it)) } }
+                    Line(str.position) {
+                        Choices(CaptionPosition.entries.map { str.captionPositionLabel(it) }, style.position.ordinal) { update(style.copy(position = CaptionPosition.entries[it])) }
                     }
-                    Line("Words per caption") {
+                    Line(str.wordsPerCaption) {
                         Steps(style.maxWords, 1..10, 1, "${style.maxWords}") { update(style.copy(maxWords = it)) }
                     }
                     Box(Modifier.fillMaxWidth().height(112.dp).padding(vertical = 12.dp)) {
                         when (phase) {
                             Phase.Choose -> Column {
                                 Text(message, Modifier.fillMaxWidth().height(36.dp), color = Warning, fontSize = 13.sp, lineHeight = 17.sp, maxLines = 2)
-                                Action("Generate", Modifier.fillMaxWidth(), primary = true, onClick = ::generate)
+                                Action(str.generate, Modifier.fillMaxWidth(), primary = true, onClick = ::generate)
                             }
                             Phase.Confirm -> Column {
                                 Text(
@@ -182,18 +188,20 @@ internal fun CaptionsSheet(state: EditorState, onClose: () -> Unit) {
                                     Modifier.fillMaxWidth().height(36.dp), color = Am.OnDark, fontSize = 13.sp, lineHeight = 17.sp, maxLines = 2,
                                 )
                                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                    Action("Not now", Modifier.weight(1f)) { phase = Phase.Choose }
-                                    Action("Download", Modifier.weight(1f), primary = true) { download() }
+                                    Action(str.notNow, Modifier.weight(1f)) { phase = Phase.Choose }
+                                    Action(str.download, Modifier.weight(1f), primary = true) { download() }
                                 }
                             }
                             Phase.Download, Phase.Work -> Column {
-                                val text = if (phase == Phase.Download) "Downloading the speech model…" else status
+                                val text = if (phase == Phase.Download) str.downloadingSpeechModel else status
                                 Text("$text ${(progress * 100).roundToInt()}%", Modifier.fillMaxWidth().height(22.dp), color = Am.OnDark, fontSize = 13.sp, maxLines = 1)
-                                Box(Modifier.fillMaxWidth().height(4.dp).background(Am.Field, CircleShape)) {
-                                    Box(Modifier.fillMaxWidth(progress.coerceIn(0f, 1f)).fillMaxHeight().background(Am.Accent, CircleShape))
+                                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                                    Box(Modifier.fillMaxWidth().height(4.dp).background(Am.Field, CircleShape)) {
+                                        Box(Modifier.fillMaxWidth(progress.coerceIn(0f, 1f)).fillMaxHeight().background(Am.Accent, CircleShape))
+                                    }
                                 }
                                 Spacer(Modifier.height(10.dp))
-                                Action("Cancel", Modifier.fillMaxWidth()) { job?.cancel() }
+                                Action(str.cancel, Modifier.fillMaxWidth()) { job?.cancel() }
                             }
                         }
                     }
@@ -228,10 +236,12 @@ internal fun Choices(options: List<String>, chosen: Int, onChoose: (Int) -> Unit
 
 @Composable
 internal fun Steps(value: Int, range: IntRange, step: Int, text: String, onChange: (Int) -> Unit) {
-    ThinSlider(
-        value.toFloat(), { onChange((it / step).roundToInt() * step) }, Modifier.width(180.dp),
-        valueRange = range.first.toFloat()..range.last.toFloat(), inactive = Am.Field,
-    )
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        ThinSlider(
+            value.toFloat(), { onChange((it / step).roundToInt() * step) }, Modifier.width(180.dp),
+            valueRange = range.first.toFloat()..range.last.toFloat(), inactive = Am.Field,
+        )
+    }
     Text(text, Modifier.width(44.dp), color = Am.OnDark, fontSize = 14.sp, maxLines = 1, textAlign = TextAlign.End)
 }
 

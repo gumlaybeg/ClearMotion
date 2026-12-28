@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -40,6 +41,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
 import app.clearmotion.editor.EditorState
 import app.clearmotion.editor.KeypadField
@@ -47,6 +50,7 @@ import app.clearmotion.editor.KeypadRequest
 import app.clearmotion.engine.SnapGuide
 import app.clearmotion.model.Layer
 import app.clearmotion.ui.editor.PanelIcons
+import app.clearmotion.ui.i18n.LocalStrings
 import app.clearmotion.ui.theme.Am
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -55,12 +59,14 @@ import kotlin.math.sin
 
 @Composable
 internal fun MoveTransformPanel(state: EditorState, layer: Layer, tab: Int, modifier: Modifier = Modifier) {
-    Box(modifier) {
-        when (tab) {
-            0 -> PositionTab(state, layer)
-            1 -> RotationTab(state, layer)
-            2 -> SizeTab(state, layer)
-            else -> SkewTab(state, layer)
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Box(modifier) {
+            when (tab) {
+                0 -> PositionTab(state, layer)
+                1 -> RotationTab(state, layer)
+                2 -> SizeTab(state, layer)
+                else -> SkewTab(state, layer)
+            }
         }
     }
 }
@@ -105,7 +111,7 @@ private fun PositionTab(state: EditorState, layer: Layer) {
         },
     ) {
         TrackpadCorners()
-        Text("Drag here to move the layer", Modifier.align(Alignment.Center), color = PanelCaption, fontSize = 15.sp, maxLines = 1, softWrap = false)
+        Text(LocalStrings.current.dragToMoveLayer, Modifier.align(Alignment.Center), color = PanelCaption, fontSize = 15.sp, maxLines = 1, softWrap = false)
         Column(Modifier.align(Alignment.TopCenter).padding(top = 17.px)) {
             Row {
                 Row(Modifier.width(354.px).height(70.px).clip(PanelShape).background(Am.Field)) {
@@ -289,11 +295,12 @@ private fun SizeTab(state: EditorState, layer: Layer) {
         val first = isWidth != quarter
         l.withTransform("scale", if (first || linked) s[0] * factor else s[0], if (!first || linked) s[1] * factor else s[1])
     }
+    val str = LocalStrings.current
     fun openKeypad(isWidth: Boolean) {
         active = if (isWidth) 0 else 1
         if (box == null) return
         val old = if (isWidth) boxW else boxH
-        val field = KeypadField(if (isWidth) "Width" else "Height", old)
+        val field = KeypadField(if (isWidth) str.width else str.height, old)
         state.keypad = KeypadRequest(listOf(field), 0) { v -> if (old > 0f && v[0] > 0f) stretch(v[0] / old, isWidth) }
     }
     fun colour(which: Int) = if (linked || active == which) Am.Accent else Am.OnDark
@@ -313,9 +320,9 @@ private fun SizeTab(state: EditorState, layer: Layer) {
                 NumberBox(formatFixed(boxH, 1), colour(1), Modifier.width(177.px).height(70.px)) { openKeypad(false) }
             }
             Row(Modifier.height(23.px)) {
-                Caption("Width", Modifier.width(177.px).fillMaxHeight())
+                Caption(str.width, Modifier.width(177.px).fillMaxHeight())
                 Spacer(Modifier.width(98.px))
-                Caption("Height", Modifier.width(177.px).fillMaxHeight())
+                Caption(str.height, Modifier.width(177.px).fillMaxHeight())
             }
         }
         for (which in if (linked) 0..0 else 0..1) {
@@ -342,9 +349,10 @@ private const val SIZE_PER_DP = 0.005f
 private fun SkewTab(state: EditorState, layer: Layer) {
     var active by remember { mutableIntStateOf(0) }
     val skew = layer.skew
+    val str = LocalStrings.current
     fun openKeypad(which: Int) {
         active = which
-        val fields = listOf(KeypadField("X SKEW", skew[0]), KeypadField("Y SKEW", skew[1]))
+        val fields = listOf(KeypadField(str.xSkew, skew[0]), KeypadField(str.ySkew, skew[1]))
         state.keypad = KeypadRequest(fields, which) { v -> state.editSelected { it.withSkew(v[0], v[1]) } }
     }
     fun colour(which: Int) = if (active == which) Am.Accent else Am.OnDark
@@ -357,9 +365,9 @@ private fun SkewTab(state: EditorState, layer: Layer) {
                 NumberBox(formatFixed(skew[1], 1) + "º", colour(1), Modifier.width(177.px).height(70.px)) { openKeypad(1) }
             }
             Row(Modifier.height(23.px)) {
-                Caption("X SKEW", Modifier.width(177.px).fillMaxHeight())
+                Caption(str.xSkew, Modifier.width(177.px).fillMaxHeight())
                 Spacer(Modifier.width(14.px))
-                Caption("Y SKEW", Modifier.width(177.px).fillMaxHeight())
+                Caption(str.ySkew, Modifier.width(177.px).fillMaxHeight())
             }
         }
         for (which in 0..1) {

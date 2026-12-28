@@ -33,6 +33,7 @@ import app.clearmotion.ui.editor.MenuRow
 import app.clearmotion.ui.editor.PanelHeight
 import app.clearmotion.ui.editor.PanelIcons
 import app.clearmotion.ui.editor.effects.EffectIcons
+import app.clearmotion.ui.i18n.LocalStrings
 import app.clearmotion.ui.theme.Am
 import app.clearmotion.ui.theme.Presence
 import app.clearmotion.ui.theme.Swap
@@ -43,6 +44,7 @@ private var copiedEffects by mutableStateOf<List<XmlNode>>(emptyList())
 @Composable
 internal fun EffectsPanel(state: EditorState, modifier: Modifier) {
     val layer = state.selected ?: return
+    val str = LocalStrings.current
     val catalog by state.engine.effects.collectAsState()
     val index = state.effectIndex
     val instance = layer.effects.getOrNull(index)
@@ -79,8 +81,8 @@ internal fun EffectsPanel(state: EditorState, modifier: Modifier) {
                 EffectFrameButton(PanelIcons.More, Modifier.fillMaxSize(), instance == null) { menu = true }
                 Presence(menu) {
                     MenuPopup(AboveLeft, { menu = false }, TransformOrigin(0f, 1f)) {
-                        MenuRow("Copy Effects", enabled = layer.effects.isNotEmpty()) { copiedEffects = layer.effects; menu = false }
-                        MenuRow(if (copiedEffects.size == 1) "Paste Effect" else "Paste Effects", enabled = copiedEffects.isNotEmpty(), divider = true) {
+                        MenuRow(str.copyEffects, enabled = layer.effects.isNotEmpty()) { copiedEffects = layer.effects; menu = false }
+                        MenuRow(if (copiedEffects.size == 1) str.pasteEffect else str.pasteEffects, enabled = copiedEffects.isNotEmpty(), divider = true) {
                             state.editSelected { copiedEffects.fold(it) { next, effect -> next.addEffect(effect) } }
                             menu = false
                         }
@@ -98,7 +100,7 @@ internal fun EffectsPanel(state: EditorState, modifier: Modifier) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(EffectIcons.Add, null, Modifier.size(18.dp), tint = Am.OnDark)
                             Spacer(Modifier.width(6.dp))
-                            Text("Add Effect", color = Am.OnDark, fontSize = 14.sp)
+                            Text(str.addEffect, color = Am.OnDark, fontSize = 14.sp)
                         }
                     }
                 }
@@ -119,26 +121,27 @@ private val RowShape = RoundedCornerShape(5.dp)
 
 @Composable
 private fun EffectHeader(state: EditorState, index: Int, effect: XmlNode, definition: EffectDefinition?) {
+    val str = LocalStrings.current
     var menu by remember { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth().height(37.dp).clickable { state.effectIndex = -1 }.padding(start = 3.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(EffectIcons.Expanded, null, Modifier.padding(start = 8.dp).size(18.dp).alpha(0.9f), tint = Am.OnDark)
         Text(definition?.name ?: effect["id"]?.substringAfterLast('.') ?: "", Modifier.weight(1f).padding(start = 6.dp, end = 4.dp), color = Am.OnDark, fontSize = 14.sp, maxLines = 1)
         Box(Modifier.size(36.dp).clickable { menu = true }, contentAlignment = Alignment.Center) {
-            Icon(EffectIcons.MoreVert, "More", Modifier.size(24.dp), tint = Am.OnDark)
+            Icon(EffectIcons.MoreVert, str.more, Modifier.size(24.dp), tint = Am.OnDark)
             Presence(menu) {
                 MenuPopup(DropOrRise, { menu = false }) {
-                    MenuRow("Effect Info", enabled = definition != null) {
+                    MenuRow(str.effectInfo, enabled = definition != null) {
                         definition?.let { state.effectDetail = it.id; state.playing = false; state.effectBrowserOpen = true }
                         menu = false
                     }
-                    MenuRow("Reset to Defaults", enabled = definition != null) {
+                    MenuRow(str.resetToDefaults, enabled = definition != null) {
                         definition?.let { def -> state.editSelected { it.withEffect(index) { old -> old.copy(children = def.instance().children) } } }
                         menu = false
                     }
-                    MenuRow("Duplicate") { state.editSelected { it.duplicateEffect(index) }; menu = false }
-                    MenuRow("Copy Effect") { copiedEffects = listOf(effect); menu = false }
+                    MenuRow(str.duplicate) { state.editSelected { it.duplicateEffect(index) }; menu = false }
+                    MenuRow(str.copyEffect) { copiedEffects = listOf(effect); menu = false }
                     val settings = copiedEffects.singleOrNull()?.takeIf { it["id"] == effect["id"] }
-                    MenuRow("Paste Effect Values", enabled = settings != null) {
+                    MenuRow(str.pasteEffectValues, enabled = settings != null) {
                         settings?.let { from -> state.editSelected { it.withEffect(index) { old -> old.copy(children = from.children) } } }
                         menu = false
                     }
@@ -146,13 +149,14 @@ private fun EffectHeader(state: EditorState, index: Int, effect: XmlNode, defini
             }
         }
         Box(Modifier.size(36.dp).clickable { state.editSelected { it.removeEffect(index) }; state.effectIndex = -1 }, contentAlignment = Alignment.Center) {
-            Icon(ChromeIcons.Trash, "Delete", Modifier.size(22.dp), tint = Am.OnDark)
+            Icon(ChromeIcons.Trash, str.delete, Modifier.size(22.dp), tint = Am.OnDark)
         }
     }
 }
 
 @Composable
 private fun EffectListRow(state: EditorState, index: Int, effect: XmlNode, definition: EffectDefinition?) {
+    val str = LocalStrings.current
     val visible = effect["hidden"] != "true"
     var drag by remember { mutableFloatStateOf(0f) }
     val latestIndex by rememberUpdatedState(index)
@@ -165,10 +169,10 @@ private fun EffectListRow(state: EditorState, index: Int, effect: XmlNode, defin
             Icon(EffectIcons.Expand, null, Modifier.size(18.dp).alpha(0.3f), tint = Am.OnDark)
             Text(definition?.name ?: effect["id"]?.substringAfterLast('.') ?: "", Modifier.padding(start = 6.dp), color = Am.OnDark, fontSize = 14.sp, maxLines = 1)
         }
-        Icon(if (visible) EffectIcons.Eye else EffectIcons.EyeOff, "Visibility", Modifier.width(36.dp).clickable {
+        Icon(if (visible) EffectIcons.Eye else EffectIcons.EyeOff, str.visibility, Modifier.width(36.dp).clickable {
             state.editSelected { it.withEffect(index) { node -> node.with("hidden", if (visible) "true" else null) } }
         }, tint = Am.OnDark)
-        Icon(EffectIcons.Grip, "Reorder", Modifier.width(32.dp).fillMaxHeight().pointerInput(state) {
+        Icon(EffectIcons.Grip, str.reorder, Modifier.width(32.dp).fillMaxHeight().pointerInput(state) {
             detectDragGesturesAfterLongPress(onDragStart = { drag = 0f; held = latestIndex }, onDragEnd = { state.endGesture() }, onDragCancel = { state.endGesture() }) { change, amount ->
                 change.consume(); drag += amount.y
                 val step = 43.5.dp.toPx()

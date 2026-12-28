@@ -84,7 +84,7 @@ internal class SceneRenderer {
         // Clip scene bounds when rendering normally
         val clipSave = canvas.save()
         canvas.clipRect(0f, 0f, w, h)
-        renderSceneLayers(canvas, s, timeMs, view?.solo ?: 0, view?.soloIds ?: emptyList())
+        renderSceneLayers(canvas, s, timeMs, view?.solo ?: 0, view?.soloIds ?: emptyList(), view?.lowQuality == true)
         canvas.restoreToCount(clipSave)
 
         // Grid overlay
@@ -195,6 +195,7 @@ internal class SceneRenderer {
         timeMs: Double,
         solo: Int,
         soloIds: List<Long>,
+        lowQuality: Boolean = false,
     ) {
         val timeInt = timeMs.roundToInt()
         val soloSet = soloIds.toSet()
@@ -214,11 +215,11 @@ internal class SceneRenderer {
             }
             val effTimeInt = effectiveTimeMs.roundToInt()
             val layer = rawLayer.at(effTimeInt, s.fps)
-            renderLayer(canvas, s, layer, effectiveTimeMs, depth = 0)
+            renderLayer(canvas, s, layer, effectiveTimeMs, depth = 0, lowQuality = lowQuality)
         }
     }
 
-    private fun renderLayer(canvas: Canvas, s: Scene, layer: Layer, timeMs: Double, depth: Int) {
+    private fun renderLayer(canvas: Canvas, s: Scene, layer: Layer, timeMs: Double, depth: Int, lowQuality: Boolean = false) {
         if (depth > 8) return
         val opacity = layer.opacity.coerceIn(0f, 1f)
         if (opacity <= 0.001f) return
@@ -242,9 +243,11 @@ internal class SceneRenderer {
             val pad = 80f
             val rawW = (bounds.width() + pad * 2f).coerceAtLeast(16f)
             val rawH = (bounds.height() + pad * 2f).coerceAtLeast(16f)
-            val renderScale = min(1f, 1024f / max(rawW, rawH))
-            val bw = (rawW * renderScale).roundToInt().coerceIn(16, 1024)
-            val bh = (rawH * renderScale).roundToInt().coerceIn(16, 1024)
+            val maxLayerScale = max(abs(layer.scale[0]), abs(layer.scale[1])).coerceIn(1f, 4f)
+            val maxSide = if (lowQuality) 1024 else 2048
+            val renderScale = min(maxLayerScale, maxSide.toFloat() / max(rawW, rawH)).coerceAtLeast(0.1f)
+            val bw = (rawW * renderScale).roundToInt().coerceIn(16, maxSide)
+            val bh = (rawH * renderScale).roundToInt().coerceIn(16, maxSide)
             val off = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888)
             val offCanvas = Canvas(off)
             offCanvas.scale(renderScale, renderScale)
@@ -360,7 +363,7 @@ internal class SceneRenderer {
             }
             "media" -> {
                 val fill = layer.mediaFill
-                val bmp = fill?.let { pictures[it.uri] }
+                val bmp = fill?.let { pictures["${layer.id}:${it.uri}"] ?: pictures[it.uri] }
                 if (bmp != null && !bmp.isRecycled) {
                     canvas.save()
                     canvas.clipPath(path)
@@ -420,7 +423,7 @@ internal class SceneRenderer {
         }
     }
 
-    private fun computeMediaDstRect(srcW: Float, srcH: Float, bounds: RectF, mode: MediaFillMode): RectF {
+    internal fun computeMediaDstRect(srcW: Float, srcH: Float, bounds: RectF, mode: MediaFillMode): RectF {
         if (mode == MediaFillMode.Stretch || srcW <= 0f || srcH <= 0f) return RectF(bounds)
         val scale = when (mode) {
             MediaFillMode.Fit -> min(bounds.width() / srcW, bounds.height() / srcH)
@@ -675,7 +678,8 @@ internal class SceneRenderer {
     fun layerBounds(layerId: Long, timeMs: Double): FloatArray? {
         val s = scene ?: return null
         val layer = s.layerAt(layerId, timeMs.roundToInt()) ?: return null
-        val b = localBounds(layer)
+        val b = RectF(localBounds(layer))
+        computeLayerMatrix(s, layer, timeMs).mapRect(b)
         return floatArrayOf(b.left, b.top, b.right, b.bottom)
     }
 

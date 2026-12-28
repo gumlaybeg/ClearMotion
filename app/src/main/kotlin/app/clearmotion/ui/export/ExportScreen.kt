@@ -39,6 +39,7 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -62,8 +63,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import app.clearmotion.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.clearmotion.engine.EngineThread
@@ -91,6 +94,9 @@ import app.clearmotion.export.resolutionLabel
 import app.clearmotion.export.safeName
 import app.clearmotion.export.videoBitrate
 import app.clearmotion.model.Scene
+import app.clearmotion.ui.i18n.LocalStrings
+import app.clearmotion.ui.i18n.Strings
+import app.clearmotion.ui.i18n.exportKindTitle
 import app.clearmotion.ui.theme.Am
 import app.clearmotion.ui.theme.Motion
 import app.clearmotion.ui.theme.Presence
@@ -123,6 +129,7 @@ private class Failure(val title: String, val text: String)
 
 @Composable
 fun ExportScreen(scene: Scene, frame: Int, engine: EngineThread, fromProjectList: Boolean, onClose: () -> Unit) {
+    val str = LocalStrings.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val exporter = remember { Exporter(context, engine, MediaStoreExport(context)) }
@@ -156,7 +163,7 @@ fun ExportScreen(scene: Scene, frame: Int, engine: EngineThread, fromProjectList
     fun start() {
         val s = settings.getValue(kind)
         if (scene.layers.isEmpty() && kind != ExportKind.Xml && kind != ExportKind.Package) {
-            failure = Failure("Export Failed", "There is nothing to export yet. Add a layer or some media, then try again.")
+            failure = Failure(str.exportFailed, str.nothingToExport)
             return
         }
         if (kind != ExportKind.Xml) {
@@ -164,13 +171,12 @@ fun ExportScreen(scene: Scene, frame: Int, engine: EngineThread, fromProjectList
                 try { context.contentResolver.openAssetFileDescriptor(app.clearmotion.platform.Uri.parse(uri), "r")?.close() == null } catch (e: Exception) { true }
             }.map { scene.media(it)?.filename?.ifEmpty { null } ?: it }
             if (missing.isNotEmpty()) {
-                failure = Failure("Media Missing", "This project uses files that are not on this device:\n" + missing.joinToString("\n") +
-                    "\n\nExport or share the project as a package (with media) instead of XML.")
+                failure = Failure(str.mediaMissing, str.mediaMissingBodyFormat(missing.joinToString("\n")))
                 return
             }
         }
         if (estimate > free) {
-            failure = Failure("Not Enough Storage", "Free up some storage on this device and export again.")
+            failure = Failure(str.notEnoughStorage, str.notEnoughStorageBody)
             return
         }
         val chosen = kind
@@ -194,7 +200,7 @@ fun ExportScreen(scene: Scene, frame: Int, engine: EngineThread, fromProjectList
             } catch (e: Throwable) {
                 Log.e("AMExport", "export failed", e)
                 phase = Phase.Idle
-                failure = Failure("Export Failed", e.message ?: e.toString())
+                failure = Failure(str.exportFailed, e.message ?: e.toString())
             }
         }
         phase = Phase.Running(chosen, System.nanoTime(), job)
@@ -202,13 +208,13 @@ fun ExportScreen(scene: Scene, frame: Int, engine: EngineThread, fromProjectList
 
     Box(Modifier.fillMaxSize().background(Am.SheetBg).pointerInput(Unit) {}.enterFade(12.dp)) {
         Column(Modifier.fillMaxSize()) {
-            TitleBar("Export Project", ExportIcons.Close, "Cancel", onClose)
+            TitleBar(str.exportProject, ExportIcons.Close, str.cancel, onClose)
             EstimateBlock(free, estimate)
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 15.dp, vertical = 15.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 kinds.forEachIndexed { i, k ->
                     val s = settings.getValue(k)
                     OptionCard(
-                        selected = kind == k, icon = k.icon(), title = k.title(), note = optionNote(k, scene, s),
+                        selected = kind == k, icon = k.icon(), title = str.exportKindTitle(k), note = localizedOptionNote(k, scene, s, str),
                         right = when (k) { ExportKind.Package -> ExportIcons.Info; ExportKind.Video, ExportKind.Sequence, ExportKind.Gif -> ExportIcons.ChevronRight; else -> null },
                         onSelect = { kind = k },
                         onRight = { if (k == ExportKind.Package) packageInfo = true else { kind = k; page = k } },
@@ -237,7 +243,7 @@ fun ExportScreen(scene: Scene, frame: Int, engine: EngineThread, fromProjectList
                         .navigationBarsPadding().padding(horizontal = 15.dp, vertical = 18.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
-                    Text(shown.title(), color = Navy, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    Text(str.exportKindTitle(shown), color = Navy, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                     OptionsPage(shown, scene, settings.getValue(shown)) { settings[shown] = it }
                 }
             }
@@ -256,18 +262,18 @@ fun ExportScreen(scene: Scene, frame: Int, engine: EngineThread, fromProjectList
     if (packageInfo) {
         AlertDialog(
             onDismissRequest = { packageInfo = false },
-            title = { Text("Project Bundle", color = Navy) },
-            text = { Text("One .absproj package with the project and the original media it uses, saved to Documents / Clear Motion. Keep it as a backup or move the project to another phone.", color = Navy) },
-            confirmButton = { TextButton({ packageInfo = false }) { Text("OK", color = Navy) } },
+            title = { Text(str.projectBundle, color = Navy) },
+            text = { Text(str.projectBundleInfo, color = Navy) },
+            confirmButton = { TextButton({ packageInfo = false }) { Text(str.ok, color = Navy) } },
             containerColor = Am.Card,
         )
     }
     if (templateInfo) {
         AlertDialog(
             onDismissRequest = { templateInfo = false },
-            title = { Text("Template", color = Navy) },
-            text = { Text("Also keeps the project, with its media, in Templates on this phone. Open it there to replace its media and continue to a new project.", color = Navy) },
-            confirmButton = { TextButton({ templateInfo = false }) { Text("OK", color = Navy) } },
+            title = { Text(str.tabTemplate, color = Navy) },
+            text = { Text(str.templateInfo, color = Navy) },
+            confirmButton = { TextButton({ templateInfo = false }) { Text(str.ok, color = Navy) } },
             containerColor = Am.Card,
         )
     }
@@ -276,19 +282,16 @@ fun ExportScreen(scene: Scene, frame: Int, engine: EngineThread, fromProjectList
             onDismissRequest = { failure = null },
             title = { Text(f.title, color = Navy) },
             text = { Text(f.text, color = Navy) },
-            confirmButton = { TextButton({ failure = null }) { Text("OK", color = Navy) } },
+            confirmButton = { TextButton({ failure = null }) { Text(str.ok, color = Navy) } },
             containerColor = Am.Card,
         )
     }
 }
 
-private fun ExportKind.title() = when (this) {
-    ExportKind.Video -> "Video"
-    ExportKind.Package -> "Project Bundle"
-    ExportKind.Frame -> "Current Frame as PNG"
-    ExportKind.Sequence -> "Image Sequence"
-    ExportKind.Gif -> "GIF"
-    ExportKind.Xml -> "XML"
+private fun localizedOptionNote(kind: ExportKind, scene: Scene, s: ExportSettings, str: Strings): String? = when (kind) {
+    ExportKind.Package -> str.keepingOriginalMedia
+    ExportKind.Xml -> str.forWorkflowIntegrations
+    else -> optionNote(kind, scene, s)
 }
 
 private fun ExportKind.icon(): ImageVector? = when (this) {
@@ -311,7 +314,7 @@ private fun InfoRow(label: String, value: String, modifier: Modifier) {
 @Composable
 private fun TitleBar(title: String, icon: ImageVector, description: String, onClick: () -> Unit) {
     Box(Modifier.fillMaxWidth().background(Am.Card).statusBarsPadding().height(49.dp)) {
-        Box(Modifier.size(44.dp).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(48.dp).align(Alignment.CenterStart).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
             Icon(icon, description, Modifier.size(24.dp), tint = Navy)
         }
         Text(title, Modifier.align(Alignment.Center), color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
@@ -321,17 +324,19 @@ private fun TitleBar(title: String, icon: ImageVector, description: String, onCl
 
 @Composable
 private fun EstimateBlock(free: Long, estimate: Long) {
+    val str = LocalStrings.current
     Column(Modifier.fillMaxWidth().background(Am.Card).padding(horizontal = 15.dp).height(130.dp)) {
-        InfoRow("Available Space", formatBytes(free), Modifier.height(67.dp))
-        InfoRow("Estimated file size", formatBytes(estimate), Modifier.height(63.dp))
+        InfoRow(str.availableSpace, formatBytes(free), Modifier.height(67.dp))
+        InfoRow(str.estimatedFileSize, formatBytes(estimate), Modifier.height(63.dp))
     }
 }
 
 @Composable
 private fun TemplateToggle(checked: Boolean, onChange: (Boolean) -> Unit, onInfo: () -> Unit) {
-    Row(Modifier.fillMaxWidth().background(Am.Card).height(40.dp).padding(start = 15.dp, end = 15.dp, top = 13.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text("Also keep a copy as a Template", color = Navy, fontSize = 16.sp, maxLines = 1)
-        Box(Modifier.size(36.dp).clickable(onClick = onInfo), contentAlignment = Alignment.Center) { Icon(ExportIcons.Info, "Info", Modifier.size(20.dp), tint = Am.HomeDim) }
+    val str = LocalStrings.current
+    Row(Modifier.fillMaxWidth().background(Am.Card).height(48.dp).padding(start = 15.dp, end = 15.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(str.keepCopyAsTemplate, color = Navy, fontSize = 16.sp, maxLines = 1)
+        Box(Modifier.size(48.dp).clickable(onClick = onInfo), contentAlignment = Alignment.Center) { Icon(ExportIcons.Info, str.info, Modifier.size(20.dp), tint = Am.HomeDim) }
         Spacer(Modifier.weight(1f))
         Switch(
             checked, onChange, Modifier.scale(0.85f),
@@ -345,12 +350,13 @@ private fun TemplateToggle(checked: Boolean, onChange: (Boolean) -> Unit, onInfo
 
 @Composable
 private fun ExportBar(enabled: Boolean, onClick: () -> Unit) {
+    val str = LocalStrings.current
     Box(Modifier.fillMaxWidth().background(Am.Card).navigationBarsPadding().padding(start = 15.dp, end = 15.dp, top = 12.dp, bottom = 15.dp)) {
         Box(
             Modifier.fillMaxWidth().height(50.dp).shadow(4.dp, RoundedCornerShape(6.dp)).clip(RoundedCornerShape(6.dp)).background(Navy)
                 .clickable(enabled = enabled, onClick = onClick),
             contentAlignment = Alignment.Center,
-        ) { Text("Export", color = Am.OnNavyAccent, fontSize = 21.sp) }
+        ) { Text(str.export, color = Am.OnNavyAccent, fontSize = 21.sp) }
     }
 }
 
@@ -406,7 +412,7 @@ private fun GifBadge() {
 @Composable
 private fun ResolutionDropdown(shortSide: Int, onPick: (Int) -> Unit) {
     var open by remember { mutableStateOf(false) }
-    Box(Modifier.fillMaxWidth().height(44.dp).clickable { open = true }) {
+    Box(Modifier.fillMaxWidth().height(48.dp).clickable { open = true }) {
         Row(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(resolutionLabel(shortSide), Modifier.weight(1f), color = Navy, fontSize = 16.sp)
             Icon(ExportIcons.ChevronDown, null, Modifier.size(20.dp), tint = Navy)
@@ -424,33 +430,34 @@ private fun VideoPage(
     scene: Scene, s: ExportSettings, free: Long, estimate: Long, canExport: Boolean,
     onChange: (ExportSettings) -> Unit, onBack: () -> Unit, onExport: () -> Unit,
 ) {
+    val str = LocalStrings.current
     val rates = (VideoFrameRates + scene.fps).distinct().sorted()
     val (w, h) = exportSize(scene, s.shortSide, even = true)
     Column(Modifier.fillMaxSize().presence(slide = 1f, fade = false).background(Am.SheetBg).pointerInput(Unit) {}) {
-        TitleBar("Video", ExportIcons.Back, "Back", onBack)
+        TitleBar(str.exportKindTitle(ExportKind.Video), ExportIcons.Back, str.back, onBack)
         EstimateBlock(free, estimate)
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 15.dp)) {
             Spacer(Modifier.height(26.dp))
-            Heading("Export Resolution")
+            Heading(str.exportResolution)
             Spacer(Modifier.height(8.dp))
             Box(Modifier.clip(RoundedCornerShape(4.dp)).background(Am.Card)) { ResolutionDropdown(s.shortSide) { onChange(s.copy(shortSide = it)) } }
             Spacer(Modifier.height(27.dp))
-            Heading("Codec")
+            Heading(str.codec)
             Spacer(Modifier.height(8.dp))
             CodecControl(s.codec) { onChange(s.copy(codec = it)) }
             Spacer(Modifier.height(55.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Heading("Frame Rate", Modifier.weight(1f))
+                Heading(str.frameRate, Modifier.weight(1f))
                 Caption("${s.fps}fps", Modifier.width(70.dp), TextAlign.End)
             }
             Spacer(Modifier.height(34.5.dp))
             ExportSlider(rates.indexOf(s.fps).coerceAtLeast(0).toFloat() / (rates.size - 1)) { onChange(s.copy(fps = rates[(it * (rates.size - 1)).roundToInt()])) }
             Spacer(Modifier.height(35.5.dp))
             Row(Modifier.fillMaxWidth()) {
-                Column(Modifier.weight(1f)) { Heading("Quality"); Caption("Low") }
+                Column(Modifier.weight(1f)) { Heading(str.quality); Caption(str.qualityLow) }
                 Column(Modifier.width(90.dp), horizontalAlignment = Alignment.End) {
                     Caption("%.1fmbps".format(Locale.ROOT, videoBitrate(w, h, s) / 1e6))
-                    Caption("High")
+                    Caption(str.qualityHigh)
                 }
             }
             ExportSlider(s.quality) { onChange(s.copy(quality = it)) }
@@ -485,25 +492,27 @@ private fun CodecControl(selected: Codec, onPick: (Codec) -> Unit) {
 @Composable
 private fun ExportSlider(value: Float, onChange: (Float) -> Unit) {
     val change by rememberUpdatedState(onChange)
-    Box(
-        Modifier.fillMaxWidth().height(36.dp).pointerInput(Unit) {
-            awaitEachGesture {
-                val down = awaitFirstDown()
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Box(
+            Modifier.fillMaxWidth().height(36.dp).pointerInput(Unit) {
+                awaitEachGesture {
+                    val down = awaitFirstDown()
+                    val inset = 8.dp.toPx()
+                    fun apply(x: Float) = change(((x - inset) / (size.width - 2 * inset).coerceAtLeast(1f)).coerceIn(0f, 1f))
+                    down.consume()
+                    apply(down.position.x)
+                    drag(down.id) { it.consume(); apply(it.position.x) }
+                }
+            },
+        ) {
+            Canvas(Modifier.fillMaxSize()) {
                 val inset = 8.dp.toPx()
-                fun apply(x: Float) = change(((x - inset) / (size.width - 2 * inset).coerceAtLeast(1f)).coerceIn(0f, 1f))
-                down.consume()
-                apply(down.position.x)
-                drag(down.id) { it.consume(); apply(it.position.x) }
+                val y = size.height / 2
+                val x = inset + (size.width - 2 * inset) * value
+                drawLine(Navy, Offset(x, y), Offset(size.width - inset, y), 2.dp.toPx())
+                drawLine(Am.HomeAccent, Offset(inset, y), Offset(x, y), 2.dp.toPx())
+                drawCircle(Am.Thumb, 9.dp.toPx(), Offset(x, y))
             }
-        },
-    ) {
-        Canvas(Modifier.fillMaxSize()) {
-            val inset = 8.dp.toPx()
-            val y = size.height / 2
-            val x = inset + (size.width - 2 * inset) * value
-            drawLine(Navy, Offset(x, y), Offset(size.width - inset, y), 2.dp.toPx())
-            drawLine(Am.HomeAccent, Offset(inset, y), Offset(x, y), 2.dp.toPx())
-            drawCircle(Am.Thumb, 9.dp.toPx(), Offset(x, y))
         }
     }
 }
@@ -511,14 +520,15 @@ private fun ExportSlider(value: Float, onChange: (Float) -> Unit) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun OptionsPage(kind: ExportKind, scene: Scene, s: ExportSettings, onChange: (ExportSettings) -> Unit) {
+    val str = LocalStrings.current
     val rates = (if (kind == ExportKind.Gif) GifFrameRates else (VideoFrameRates + scene.fps)).distinct().sorted()
     if (kind == ExportKind.Sequence) {
-        Group("Format") { ImageKind.entries.forEach { Chip(it.label, s.image == it) { onChange(s.copy(image = it)) } } }
+        Group(str.format) { ImageKind.entries.forEach { Chip(it.label, s.image == it) { onChange(s.copy(image = it)) } } }
     }
-    Group(if (kind == ExportKind.Gif) "Size" else "Resolution") {
+    Group(if (kind == ExportKind.Gif) str.size else str.resolution) {
         (if (kind == ExportKind.Gif) GifResolutions else VideoResolutions).forEach { Chip(it.label, s.shortSide == it.shortSide) { onChange(s.copy(shortSide = it.shortSide)) } }
     }
-    Group("Frame Rate") { rates.forEach { Chip("${it}fps", s.fps == it) { onChange(s.copy(fps = it)) } } }
+    Group(str.frameRate) { rates.forEach { Chip("${it}fps", s.fps == it) { onChange(s.copy(fps = it)) } } }
     val (w, h) = exportSize(scene, s.shortSide, even = false)
     Text("${w}x$h", color = NoteGrey, fontSize = 14.sp)
 }
@@ -543,11 +553,12 @@ private fun Chip(label: String, selected: Boolean, onClick: () -> Unit) {
 
 @Composable
 private fun BoxScope.RunningPanel(p: Phase.Running, progress: Float, onCancel: () -> Unit) {
+    val str = LocalStrings.current
     val percent = (progress * 100).toInt().coerceIn(0, 100)
     val left = if (progress > 0.02f) ((System.nanoTime() - p.startNs) / 1e9 * (1 - progress) / progress).toInt() else null
     Column(Modifier.align(Alignment.Center).presence(), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
-            when (p.kind) { ExportKind.Video -> "Exporting Video"; ExportKind.Gif -> "Exporting GIF"; ExportKind.Sequence -> "Exporting Image Sequence"; else -> "Exporting" },
+            when (p.kind) { ExportKind.Video -> str.exportingVideo; ExportKind.Gif -> str.exportingGif; ExportKind.Sequence -> str.exportingSequence; else -> str.exporting },
             color = Am.OnScrim, fontSize = 18.sp, textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(15.dp))
@@ -560,10 +571,10 @@ private fun BoxScope.RunningPanel(p: Phase.Running, progress: Float, onCancel: (
             Text(left?.let { "%d:%02d".format(it / 60, it % 60) } ?: "", color = Am.OnScrim, fontSize = 13.sp)
         }
         Spacer(Modifier.height(30.dp))
-        TextButton(onCancel) { Text("Cancel", color = Am.OnNavyAccent, fontSize = 17.sp) }
+        TextButton(onCancel) { Text(str.cancel, color = Am.OnNavyAccent, fontSize = 17.sp) }
     }
     Text(
-        "Keep Clear Motion open and your screen on until the export has finished.",
+        str.keepScreenOn,
         Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(horizontal = 30.dp, vertical = 30.dp),
         color = Am.OnScrim, fontSize = 12.sp, textAlign = TextAlign.Center,
     )

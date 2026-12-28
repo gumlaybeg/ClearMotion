@@ -22,6 +22,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -41,23 +43,41 @@ val PanelHeight = 200.dp
 private val SideWidth = 420.dp
 
 @Composable
-internal fun WideEditorBody(state: EditorState, onExit: () -> Unit, addLibrary: AddLibrary) {
+internal fun WideEditorBody(
+    state: EditorState,
+    onExit: () -> Unit,
+    addLibrary: AddLibrary,
+    onTarget: (String, androidx.compose.ui.geometry.Rect) -> Unit = { _, _ -> },
+) {
     BoxWithConstraints(Modifier.fillMaxSize().background(Am.TopBar)) {
         val timeline = (maxHeight - 88.dp - 260.dp).coerceIn(140.dp, 320.dp)
         Column(Modifier.fillMaxSize()) {
-            EditorTopBar(state, onExit, Modifier.fillMaxWidth().height(42.dp).enterFade())
+            EditorTopBar(
+                state,
+                onExit,
+                Modifier.fillMaxWidth().height(42.dp).enterFade()
+                    .onGloballyPositioned { onTarget("topbar", it.boundsInRoot()) },
+            )
             Row(Modifier.fillMaxWidth().weight(1f)) {
-                Box(Modifier.weight(1f).fillMaxHeight()) {
+                Box(Modifier.weight(1f).fillMaxHeight().onGloballyPositioned { onTarget("preview", it.boundsInRoot()) }) {
                     Preview(state, Modifier.fillMaxSize())
                     if (state.previewPanelOpen) PreviewModePanel(state, Modifier.align(Alignment.CenterEnd).enterFade())
                 }
-                Box(Modifier.width(SideWidth).fillMaxHeight().background(Am.TimelineBg)) { LowerPanels(state, addLibrary, top = true) }
+                Box(Modifier.width(SideWidth).fillMaxHeight().background(Am.TimelineBg)) { LowerPanels(state, addLibrary, top = true, onTarget = onTarget) }
             }
             Box(Modifier.fillMaxWidth().height(46.dp).background(Am.TimelineBg)) {
-                PlayBar(state, Modifier.align(Alignment.Center).width(560.dp).fillMaxHeight())
+                PlayBar(
+                    state,
+                    Modifier.align(Alignment.Center).width(560.dp).fillMaxHeight()
+                        .onGloballyPositioned { onTarget("playbar", it.boundsInRoot()) },
+                )
                 LevelMeter(state, Modifier.align(Alignment.BottomStart).fillMaxWidth().height(2.1.dp))
             }
-            Timeline(state, Modifier.fillMaxWidth().height(timeline).background(Am.TimelineBg))
+            Timeline(
+                state,
+                Modifier.fillMaxWidth().height(timeline).background(Am.TimelineBg)
+                    .onGloballyPositioned { onTarget("timeline", it.boundsInRoot()) },
+            )
         }
     }
 }

@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -49,10 +50,12 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.clearmotion.editor.EditorState
@@ -103,7 +106,8 @@ internal fun FullColorPicker(state: EditorState, request: FullColor, modifier: M
     }
     val end = { state.endGesture() }
 
-    Box(modifier.fillMaxSize().background(ScreenBg).pointerInput(Unit) {}) {
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Box(modifier.fillMaxSize().background(ScreenBg).pointerInput(Unit) {}) {
         Column(Modifier.fillMaxSize().systemBarsPadding()) {
             Row(Modifier.fillMaxWidth().height(127.px)) {
                 TopTab(PanelIcons.ColorWheel, tab == 0, Modifier.weight(469f)) { tab = 0 }
@@ -160,6 +164,7 @@ internal fun FullColorPicker(state: EditorState, request: FullColor, modifier: M
             }
         }
         keypad?.let { ValueKeypad(it, { keypad = null }, Modifier.fillMaxSize()) }
+        }
     }
 }
 

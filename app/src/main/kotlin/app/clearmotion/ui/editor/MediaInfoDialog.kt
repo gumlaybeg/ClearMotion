@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.clearmotion.media.mediaDeclaration
 import app.clearmotion.model.MediaDeclaration
+import app.clearmotion.ui.i18n.LocalStrings
 import app.clearmotion.ui.theme.Am
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -27,6 +28,7 @@ import java.util.Locale
 
 @Composable
 internal fun MediaInfoDialog(record: MediaDeclaration, onReplace: ((MediaDeclaration) -> Unit)? = null, onDismiss: () -> Unit) {
+    val str = LocalStrings.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
@@ -35,7 +37,7 @@ internal fun MediaInfoDialog(record: MediaDeclaration, onReplace: ((MediaDeclara
             scope.launch { mediaDeclaration(context, uri)?.let { onReplace?.invoke(it) } }
         }
     }
-    val rows by produceState(listOf("Name" to record.title, "Dimensions" to "${record.width} x ${record.height}"), record) {
+    val rows by produceState(listOf(str.miName to record.title, str.miDimensions to "${record.width} x ${record.height}"), record, str) {
         value = withContext(Dispatchers.IO) {
             val extractor = MediaExtractor()
             try {
@@ -46,20 +48,20 @@ internal fun MediaInfoDialog(record: MediaDeclaration, onReplace: ((MediaDeclara
                 val seconds = (record.duration / 1_000_000).coerceAtLeast(0)
                 val format = listOfNotNull(video?.getString(MediaFormat.KEY_MIME), audio?.getString(MediaFormat.KEY_MIME)).joinToString("\n")
                 buildList {
-                    add("Name" to record.title)
-                    add("Dimensions" to "${record.width} x ${record.height}")
-                    if (video != null) record.fps?.let { add("Frame Rate" to String.format(Locale.US, "%.02f", it)) }
-                    add("Duration" to String.format(Locale.US, "%03d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60))
-                    add("Format" to format.ifEmpty { record.type })
-                    add("Size" to sizeText(record.size.coerceAtLeast(0)))
-                    audio?.getNumber(MediaFormat.KEY_SAMPLE_RATE)?.let { add("Sample Rate" to kilohertz(it.toFloat() / 1000)) }
+                    add(str.miName to record.title)
+                    add(str.miDimensions to "${record.width} x ${record.height}")
+                    if (video != null) record.fps?.let { add(str.miFrameRate to String.format(Locale.US, "%.02f", it)) }
+                    add(str.miDuration to String.format(Locale.US, "%03d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60))
+                    add(str.miFormat to format.ifEmpty { record.type })
+                    add(str.miSize to sizeText(record.size.coerceAtLeast(0)))
+                    audio?.getNumber(MediaFormat.KEY_SAMPLE_RATE)?.let { add(str.miSampleRate to kilohertz(it.toFloat() / 1000)) }
                 }
             } catch (_: Exception) {
-                listOf("Name" to record.title, "Dimensions" to "${record.width} x ${record.height}", "Format" to record.type)
+                listOf(str.miName to record.title, str.miDimensions to "${record.width} x ${record.height}", str.miFormat to record.type)
             } finally { extractor.release() }
         }
     }
-    AlertDialog(onDismissRequest = onDismiss, title = { Text("Media Info") },
+    AlertDialog(onDismissRequest = onDismiss, title = { Text(str.mediaInfo) },
         text = {
             Column {
                 for ((name, value) in rows) Row(Modifier.fillMaxWidth()) {
@@ -67,14 +69,14 @@ internal fun MediaInfoDialog(record: MediaDeclaration, onReplace: ((MediaDeclara
                     Text(value, Modifier.weight(1f), fontSize = 14.sp)
                 }
                 Text(
-                    "Swap media file", Modifier.fillMaxWidth().padding(top = 12.dp).alpha(if (onReplace == null) 0.35f else 1f)
+                    str.swapMediaFile, Modifier.fillMaxWidth().padding(top = 12.dp).alpha(if (onReplace == null) 0.35f else 1f)
                         .clickable(enabled = onReplace != null) {
                             picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.SingleMimeType(record.type.substringBefore('/', "image") + "/*")))
                         },
                     color = Am.Accent, fontSize = 14.sp,
                 )
             }
-        }, confirmButton = { TextButton(onClick = onDismiss) { Text("OK", color = Am.Accent) } }, containerColor = Am.Field, titleContentColor = Am.OnDark, textContentColor = Am.OnDark)
+        }, confirmButton = { TextButton(onClick = onDismiss) { Text(str.ok, color = Am.Accent) } }, containerColor = Am.Field, titleContentColor = Am.OnDark, textContentColor = Am.OnDark)
 }
 
 private fun sizeText(bytes: Long): String {

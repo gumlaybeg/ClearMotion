@@ -26,7 +26,9 @@ import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.clearmotion.editor.DrawingMode
@@ -39,6 +41,7 @@ import app.clearmotion.model.DrawTool
 import app.clearmotion.model.Stroke
 import app.clearmotion.model.StrokePoint
 import app.clearmotion.model.withStroke
+import app.clearmotion.ui.i18n.LocalStrings
 import app.clearmotion.ui.theme.Am
 import app.clearmotion.ui.theme.enterFade
 import kotlinx.coroutines.delay
@@ -77,15 +80,16 @@ internal fun DrawingEditor(state: EditorState) {
 
 @Composable
 private fun DrawingBar(state: EditorState, mode: DrawingMode, modifier: Modifier) {
+    val str = LocalStrings.current
     val cell = Modifier.width(40.dp).fillMaxHeight()
     Row(modifier.background(Bar), verticalAlignment = Alignment.CenterVertically) {
-        BarButton(ChromeIcons.Back, "Back", cell) { state.leaveDrawing() }
+        BarButton(ChromeIcons.Back, str.back, cell) { state.leaveDrawing() }
         Text(
-            when { mode is PointMode && mode.vector -> "Pen Tool"; mode is PointMode -> "Edit Points"; else -> "Freehand Brush" },
+            when { mode is PointMode && mode.vector -> str.penTool; mode is PointMode -> str.editPoints; else -> str.freehandBrush },
             Modifier.weight(1f), color = Am.OnDark, fontSize = 15.sp, maxLines = 1,
         )
-        BarButton(ChromeIcons.Undo, "Undo", cell, enabled = state.canUndo) { state.undo() }
-        BarButton(ChromeIcons.Redo, "Redo", cell, enabled = state.canRedo) { state.redo() }
+        BarButton(ChromeIcons.Undo, str.undo, cell, enabled = state.canUndo) { state.undo() }
+        BarButton(ChromeIcons.Redo, str.redo, cell, enabled = state.canRedo) { state.redo() }
     }
 }
 
@@ -223,16 +227,20 @@ private fun FreehandPanel(mode: FreehandMode) {
             Row(Modifier.fillMaxWidth().height(40.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(DrawingIcons.SizeDot, null, Modifier.padding(start = 8.dp).size(22.dp), tint = Am.OnDark)
                 val index = Widths.indexOfLast { it <= mode.width }.coerceAtLeast(0)
-                ThinSlider(
-                    index.toFloat(), { mode.resize(Widths[it.roundToInt().coerceIn(0, Widths.lastIndex)].toFloat()) },
-                    Modifier.weight(1f).padding(horizontal = 6.dp), valueRange = 0f..Widths.lastIndex.toFloat(),
-                    active = Am.Accent, inactive = Am.FieldHi, thumb = Am.OnDark,
-                )
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                    ThinSlider(
+                        index.toFloat(), { mode.resize(Widths[it.roundToInt().coerceIn(0, Widths.lastIndex)].toFloat()) },
+                        Modifier.weight(1f).padding(horizontal = 6.dp), valueRange = 0f..Widths.lastIndex.toFloat(),
+                        active = Am.Accent, inactive = Am.FieldHi, thumb = Am.OnDark,
+                    )
+                }
                 Box(Modifier.padding(end = 8.dp).size(35.dp, 22.dp).clip(RoundedCornerShape(4.dp)).background(Am.Field), Alignment.Center) {
                     Text("${mode.width.roundToInt()}", color = Am.Accent, fontSize = 12.sp, maxLines = 1)
                 }
             }
-            DrawColorPicker(mode.color, mode::recolour, Modifier.fillMaxWidth().weight(1f).padding(horizontal = 8.dp).padding(bottom = 8.dp))
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                DrawColorPicker(mode.color, mode::recolour, Modifier.fillMaxWidth().weight(1f).padding(horizontal = 8.dp).padding(bottom = 8.dp))
+            }
         }
         Box(Modifier.width(1.dp).fillMaxHeight().background(Am.PreviewBg))
         Column(Modifier.width(59.dp).fillMaxHeight()) {

@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,6 +44,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
@@ -70,6 +72,8 @@ import app.clearmotion.model.EasingHandle
 import app.clearmotion.model.handles
 import app.clearmotion.model.reversed
 import app.clearmotion.ui.editor.PanelIcons
+import app.clearmotion.ui.i18n.LocalStrings
+import app.clearmotion.ui.i18n.easingLabel
 import app.clearmotion.ui.theme.Am
 import kotlin.math.ceil
 import kotlin.math.hypot
@@ -99,15 +103,17 @@ internal fun EasingPanel(state: EditorState, modifier: Modifier = Modifier) {
     val requiresOvershoot = easing.type == "cubicBezier" && easing.p.any { it < 0f || it > 1f }
     val overshoot = state.panel != EditorPanel.Speed && basic && !disableOvershoot && (state.overshoot || requiresOvershoot || lockOvershoot)
     LaunchedEffect(overshoot) { lockOvershoot = overshoot }
-    Row(modifier.background(Am.Field)) {
-        LeftColumn(state, easing, basic, overshoot, {
-            state.overshoot = !overshoot
-            disableOvershoot = overshoot
-            lockOvershoot = !overshoot
-        }, Modifier.weight(168f).fillMaxHeight())
-        Graph(state, easing, overshoot, Modifier.weight(575f).fillMaxHeight())
-        Presets(state, easing, family, Modifier.weight(169f).fillMaxHeight())
-        Families(state, family, Modifier.weight(168f).fillMaxHeight())
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Row(modifier.background(Am.Field)) {
+            LeftColumn(state, easing, basic, overshoot, {
+                state.overshoot = !overshoot
+                disableOvershoot = overshoot
+                lockOvershoot = !overshoot
+            }, Modifier.weight(168f).fillMaxHeight())
+            Graph(state, easing, overshoot, Modifier.weight(575f).fillMaxHeight())
+            Presets(state, easing, family, Modifier.weight(169f).fillMaxHeight())
+            Families(state, family, Modifier.weight(168f).fillMaxHeight())
+        }
     }
 }
 
@@ -222,7 +228,7 @@ private fun Graph(state: EditorState, easing: Easing, overshoot: Boolean, modifi
         Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(98.px), verticalAlignment = Alignment.CenterVertically) {
             StretchButton(state, -1)
             Box(Modifier.weight(1f), Alignment.Center) {
-                Text(EasingCatalog.presetOf(easing).label, color = CaptionColour, fontSize = 9.sp, maxLines = 1, softWrap = false)
+                Text(LocalStrings.current.easingLabel(EasingCatalog.presetOf(easing).label), color = CaptionColour, fontSize = 9.sp, maxLines = 1, softWrap = false)
             }
             StretchButton(state, 1)
         }
@@ -346,12 +352,13 @@ private object AboveAnchor : PopupPositionProvider {
 
 @Composable
 private fun OverflowMenu(state: EditorState, bezier: Boolean, overshoot: Boolean, toggleOvershoot: () -> Unit, onDismiss: () -> Unit) {
+    val str = LocalStrings.current
     Popup(AboveAnchor, onDismiss, PopupProperties(focusable = true)) {
         Column(Modifier.width(250.dp).clip(RoundedCornerShape(8.dp)).background(MenuBg)) {
-            MenuRow("Copy Curve", true, false) { state.copyCurve(); onDismiss() }
-            MenuRow("Paste Curve", state.canPasteCurve, true) { state.pasteCurve(); onDismiss() }
-            MenuRow("Apply Curve to All Keyframes", state.canPasteCurve, true) { state.pasteCurveToAll(); onDismiss() }
-            if (bezier && state.panel != EditorPanel.Speed) MenuRow(if (overshoot) "Disable Overshoot" else "Enable Overshoot", true, true) {
+            MenuRow(str.copyCurve, true, false) { state.copyCurve(); onDismiss() }
+            MenuRow(str.pasteCurve, state.canPasteCurve, true) { state.pasteCurve(); onDismiss() }
+            MenuRow(str.applyCurveToAll, state.canPasteCurve, true) { state.pasteCurveToAll(); onDismiss() }
+            if (bezier && state.panel != EditorPanel.Speed) MenuRow(if (overshoot) str.disableOvershoot else str.enableOvershoot, true, true) {
                 toggleOvershoot()
                 onDismiss()
             }

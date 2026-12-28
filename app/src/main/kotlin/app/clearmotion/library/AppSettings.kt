@@ -5,6 +5,7 @@ import app.clearmotion.ui.theme.Am
 import app.clearmotion.ui.theme.Palette
 import app.clearmotion.ui.theme.Themes
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -20,6 +21,12 @@ class AppSettings(private val context: Context) {
     private var loopingPlayState by mutableStateOf(prefs.getBoolean("loopingPlay", false))
     private var xmlUploadState by mutableStateOf(prefs.getBoolean("xmlUpload", false))
     private var coachMarksSeenState by mutableStateOf(prefs.getBoolean("coachMarksSeen", false))
+    private var editorCoachMarksSeenState by mutableStateOf(prefs.getBoolean("editorCoachMarksSeen", false))
+    private var languageState by mutableStateOf(prefs.getString("language", "system")!!)
+
+    private var beatSensitivityState by mutableFloatStateOf(prefs.getFloat("beatSensitivity", 0.5f))
+    private var beatMinGapMsState by mutableIntStateOf(prefs.getInt("beatMinGapMs", 70))
+    private var beatSnapToGridState by mutableStateOf(prefs.getBoolean("beatSnapToGrid", true))
 
     private var themeState by mutableStateOf(prefs.getString("theme", Themes.DEFAULT)!!)
     private var darkModeState by mutableStateOf(prefs.getBoolean("darkMode", false))
@@ -58,6 +65,34 @@ class AppSettings(private val context: Context) {
     var coachMarksSeen: Boolean
         get() = coachMarksSeenState
         set(value) { coachMarksSeenState = value; prefs.edit().putBoolean("coachMarksSeen", value).apply() }
+
+    var editorCoachMarksSeen: Boolean
+        get() = editorCoachMarksSeenState
+        set(value) { editorCoachMarksSeenState = value; prefs.edit().putBoolean("editorCoachMarksSeen", value).apply() }
+
+    var language: String
+        get() = languageState
+        set(value) { languageState = value; prefs.edit().putString("language", value).apply() }
+
+    var beatSensitivity: Float
+        get() = beatSensitivityState
+        set(value) {
+            val v = value.coerceIn(0f, 1f)
+            beatSensitivityState = v
+            prefs.edit().putFloat("beatSensitivity", v).apply()
+        }
+
+    var beatMinGapMs: Int
+        get() = beatMinGapMsState
+        set(value) {
+            val v = value.coerceIn(40, 1000)
+            beatMinGapMsState = v
+            prefs.edit().putInt("beatMinGapMs", v).apply()
+        }
+
+    var beatSnapToGrid: Boolean
+        get() = beatSnapToGridState
+        set(value) { beatSnapToGridState = value; prefs.edit().putBoolean("beatSnapToGrid", value).apply() }
 
     var darkMode: Boolean
         get() = darkModeState

@@ -17,16 +17,19 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.clearmotion.export.ExportKind
 import app.clearmotion.export.ExportResult
+import app.clearmotion.ui.i18n.LocalStrings
+import app.clearmotion.ui.i18n.Strings
 import app.clearmotion.ui.theme.Am
 import app.clearmotion.ui.theme.enterFade
 import app.clearmotion.ui.theme.presence
 
 @Composable
 fun DoneScreen(kind: ExportKind, result: ExportResult, onClose: () -> Unit, onShare: () -> Unit) {
+    val str = LocalStrings.current
     app.clearmotion.platform.ExportBars(dark = true, running = false)
     Column(Modifier.fillMaxSize().presence().enterFade(10.dp).statusBarsPadding().navigationBarsPadding()) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("Saved to storage", color = Am.OnNavy, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+            Text(str.savedToStorage, color = Am.OnNavy, fontSize = 17.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(4.dp))
             Text(result.where, color = Am.OnNavy.copy(alpha = 0.7f), fontSize = 13.sp, textAlign = TextAlign.Center)
         }
@@ -34,19 +37,19 @@ fun DoneScreen(kind: ExportKind, result: ExportResult, onClose: () -> Unit, onSh
             app.clearmotion.platform.ExportMediaPreview(kind, result.uris)
         }
         Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(15.dp)) {
-            BottomButton(shareLabel(kind), ExportIcons.Share, onShare)
-            BottomButton("OK", null, onClose)
+            BottomButton(shareLabel(kind, str), ExportIcons.Share, onShare)
+            BottomButton(str.ok, null, onClose)
         }
     }
 }
 
-private fun shareLabel(kind: ExportKind) = when (kind) {
-    ExportKind.Video -> "Share video"
-    ExportKind.Gif -> "Share Gif"
-    ExportKind.Sequence -> "Share Frame Sequence"
-    ExportKind.Frame -> "Share Image"
-    ExportKind.Xml -> "Share Project XML"
-    ExportKind.Package -> "Share"
+private fun shareLabel(kind: ExportKind, str: Strings) = when (kind) {
+    ExportKind.Video -> str.shareVideo
+    ExportKind.Gif -> str.shareGif
+    ExportKind.Sequence -> str.shareFrameSequence
+    ExportKind.Frame -> str.shareImage
+    ExportKind.Xml -> str.shareProjectXml
+    ExportKind.Package -> str.share
 }
 
 @Composable

@@ -20,7 +20,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -50,6 +52,8 @@ import app.clearmotion.export.defaultSettings
 import app.clearmotion.ui.editor.EditorScreen
 import app.clearmotion.ui.export.ExportScreen
 import app.clearmotion.ui.home.HomeScreen
+import app.clearmotion.ui.i18n.AppTranslations
+import app.clearmotion.ui.i18n.LocalStrings
 import app.clearmotion.ui.theme.PressIndication
 import app.clearmotion.ui.theme.enterFade
 import kotlinx.coroutines.Dispatchers
@@ -98,11 +102,18 @@ class MainActivity : ComponentActivity() {
                 enableEdgeToEdge(if (light) SystemBarStyle.light(transparent, transparent) else SystemBarStyle.dark(transparent))
             }
             val density = LocalDensity.current.density
+            val strings = remember(settings.language) { AppTranslations.resolve(settings.language) }
+            val layoutDirection = remember(settings.language) { if (AppTranslations.isRtl(settings.language)) LayoutDirection.Rtl else LayoutDirection.Ltr }
             val editorPress = remember(Am.PressEditor) { PressIndication(Am.PressEditor) }
             val homePress = remember(Am.PressHome) { PressIndication(Am.PressHome) }
             MaterialTheme(typography = AppTypography) {
             ProvideTextStyle(TextStyle(fontFamily = InterFontFamily)) {
-            CompositionLocalProvider(LocalIndication provides if (open == null) homePress else editorPress, LocalDensity provides remember(density) { Density(density, 1f) }) {
+            CompositionLocalProvider(
+                LocalStrings provides strings,
+                LocalLayoutDirection provides layoutDirection,
+                LocalIndication provides if (open == null) homePress else editorPress,
+                LocalDensity provides remember(density) { Density(density, 1f) },
+            ) {
                 if (open == null) {
                     val returning = remember { cameFromEditor }
                     Box(Modifier.fillMaxSize().then(if (returning) Modifier.enterFade() else Modifier)) {
@@ -150,6 +161,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun importUris(uris: List<Uri>) {
+        val strings = AppTranslations.resolve(settings.language)
         lifecycleScope.launch {
             val reports = ArrayList<ImportReport>()
             var failure: String? = null
@@ -161,10 +173,10 @@ class MainActivity : ComponentActivity() {
                     }
                 } catch (e: Exception) {
                     Log.w("AMImport", "cannot import $uri", e)
-                    failure = failure ?: e.message ?: "Unsupported file type"
+                    failure = failure ?: e.message ?: strings.unsupportedFileType
                 }
             }
-            failure?.let { Toast.makeText(this@MainActivity, "Import Failed\n$it", Toast.LENGTH_LONG).show() }
+            failure?.let { Toast.makeText(this@MainActivity, "${strings.importFailed}\n$it", Toast.LENGTH_LONG).show() }
             if (reports.isNotEmpty()) imported = reports
         }
     }

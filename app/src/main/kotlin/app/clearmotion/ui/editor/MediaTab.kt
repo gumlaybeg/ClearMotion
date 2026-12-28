@@ -45,12 +45,14 @@ import app.clearmotion.media.mediaDeclaration
 import app.clearmotion.media.mediaThumbnail
 import app.clearmotion.media.cachedMediaThumbnail
 import app.clearmotion.media.persistPickedMediaUri
+import app.clearmotion.ui.i18n.LocalStrings
 import app.clearmotion.ui.theme.Am
 import kotlinx.coroutines.launch
 
 @Composable
 internal fun MediaTab(state: EditorState, modifier: Modifier, library: AddLibrary) {
     val context = LocalContext.current
+    val str = LocalStrings.current
     val scope = rememberCoroutineScope()
     var album by remember { mutableStateOf<String?>(null) }
     var albumsOpen by remember { mutableStateOf(false) }
@@ -118,15 +120,15 @@ internal fun MediaTab(state: EditorState, modifier: Modifier, library: AddLibrar
     LazyHorizontalGrid(GridCells.Fixed(2), modifier.clipToBounds(), horizontalArrangement = Arrangement.spacedBy(0.dp)) {
         item(key = "albums") {
             Column(Modifier.width(97.dp).padding(6.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Box(Modifier.fillMaxWidth().weight(1f).background(Am.Well).semantics { contentDescription = "View All" }.clickable {
+                Box(Modifier.fillMaxWidth().weight(1f).background(Am.Well).semantics { contentDescription = str.viewAll }.clickable {
                     picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo))
                 }, Alignment.Center) { MediaGridIcon(Modifier.size(24.dp)) }
                 Box(Modifier.fillMaxWidth().weight(1f).background(Am.Well).clickable { albumsOpen = true }, Alignment.Center) {
-                    Text(files.firstOrNull { it.albumId == album }?.album ?: "All", color = Am.OnDark, fontSize = 16.sp, maxLines = 1)
+                    Text(files.firstOrNull { it.albumId == album }?.album ?: str.all, color = Am.OnDark, fontSize = 16.sp, maxLines = 1)
                     MediaAlbumArrow(Modifier.align(Alignment.TopEnd).padding(3.dp).size(6.dp))
                     if (albumsOpen) Popup(onDismissRequest = { albumsOpen = false }, properties = PopupProperties(focusable = true)) {
                         Column(Modifier.width(220.dp).heightIn(max = 300.dp).background(Am.Field).verticalScroll(rememberScrollState())) {
-                            val albums = listOf(null to "All") + files.distinctBy { it.albumId }.map { it.albumId to it.album }
+                            val albums = listOf(null to str.all) + files.distinctBy { it.albumId }.map { it.albumId to it.album }
                             albums.forEach { (id, name) ->
                                 Box(Modifier.fillMaxWidth().height(44.dp).clickable { album = id; albumsOpen = false }.padding(horizontal = 16.dp), Alignment.CenterStart) {
                                     Text(name, color = Am.OnDark, fontSize = 15.sp, maxLines = 1)
@@ -142,18 +144,18 @@ internal fun MediaTab(state: EditorState, modifier: Modifier, library: AddLibrar
                 Box(Modifier.size(97.dp).padding(4.dp).clip(RoundedCornerShape(8.dp)).background(Am.Well)
                     .clickable { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)) }, Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center, modifier = Modifier.padding(6.dp)) {
-                        Icon(ChromeIcons.MediaTab, contentDescription = "Browse Files", modifier = Modifier.size(22.dp), tint = Am.Accent)
+                        Icon(ChromeIcons.MediaTab, contentDescription = str.browseFiles, modifier = Modifier.size(22.dp), tint = Am.Accent)
                         Spacer(Modifier.height(4.dp))
-                        Text("Pick Photo / Video", color = Am.OnDark, fontSize = 11.sp, lineHeight = 13.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center, maxLines = 2)
+                        Text(str.pickPhotoVideo, color = Am.OnDark, fontSize = 11.sp, lineHeight = 13.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center, maxLines = 2)
                     }
                 }
             }
             item(key = "access_media") {
                 val label = when {
-                    !anyAccess -> "Allow Media"
-                    partialAccess -> "Allow More"
-                    album != null -> "Show All"
-                    else -> "Refresh"
+                    !anyAccess -> str.allowMedia
+                    partialAccess -> str.allowMore
+                    album != null -> str.showAll
+                    else -> str.refresh
                 }
                 Box(Modifier.size(97.dp).padding(4.dp).clip(RoundedCornerShape(8.dp)).background(Am.Well).clickable {
                     when {

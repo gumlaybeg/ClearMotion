@@ -21,6 +21,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -34,7 +35,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.clearmotion.editor.EditorState
@@ -58,6 +61,7 @@ import app.clearmotion.model.withStrokeAttr
 import app.clearmotion.model.withStrokeEnabled
 import app.clearmotion.ui.editor.ChromeIcons
 import app.clearmotion.ui.editor.PanelIcons
+import app.clearmotion.ui.i18n.LocalStrings
 import app.clearmotion.ui.theme.Am
 
 private var tab by mutableIntStateOf(0)
@@ -113,14 +117,16 @@ private val TabIcons = listOf(PanelIcons.TabStroke, PanelIcons.TabBorder, PanelI
 @Composable
 internal fun BorderShadowPanel(state: EditorState, layer: Layer, modifier: Modifier = Modifier) {
     DisposableEffect(Unit) { onDispose { colourEditing = null; endPicker = -1 } }
-    Box(modifier) {
-        val editing = colourEditing
-        if (editing != null) ColourEditor(state, layer, editing)
-        else Box(Modifier.width(744.px).fillMaxHeight()) {
-            when {
-                tab == 0 -> if (endPicker >= 0) EndPicker(state, layer) else StrokeTab(state, layer)
-                tab == 1 -> BorderTab(state, layer)
-                else -> ShadowTab(state, layer)
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Box(modifier) {
+            val editing = colourEditing
+            if (editing != null) ColourEditor(state, layer, editing)
+            else Box(Modifier.width(744.px).fillMaxHeight()) {
+                when {
+                    tab == 0 -> if (endPicker >= 0) EndPicker(state, layer) else StrokeTab(state, layer)
+                    tab == 1 -> BorderTab(state, layer)
+                    else -> ShadowTab(state, layer)
+                }
             }
         }
     }
@@ -144,7 +150,7 @@ private fun ColourEditor(state: EditorState, layer: Layer, ref: PropRef) {
             Box(Modifier.size(83.px).clickable { colourEditing = null }, contentAlignment = Alignment.Center) {
                 PanelIcon(PanelIcons.Check, Am.Accent)
             }
-            Text("Colour", color = Am.OnDark, fontSize = 15.sp, maxLines = 1, softWrap = false)
+            Text(LocalStrings.current.colour, color = Am.OnDark, fontSize = 15.sp, maxLines = 1, softWrap = false)
         }
         ColorPicker(state, layer, Modifier.offset(28.px, 162.px).size(856.px, 359.px), argb) { c, key -> state.setColour(ref, c, key) }
     }
@@ -162,7 +168,7 @@ private fun TitleRow(title: String, on: Boolean, swatch: Int?, onSwatch: () -> U
 @Composable
 private fun ColourRow(argb: Int, active: Boolean, select: () -> Unit, open: () -> Unit) {
     Row(Modifier.fillMaxWidth().height(38.dp).padding(3.dp), verticalAlignment = Alignment.CenterVertically) {
-        PropertyLabel("Color", active, true, Modifier.width(75.dp).fillMaxHeight(), select)
+        PropertyLabel(LocalStrings.current.color, active, true, Modifier.width(75.dp).fillMaxHeight(), select)
         Spacer(Modifier.weight(1f))
         Text("${(argb shr 16) and 255} ${(argb shr 8) and 255} ${argb and 255}", Modifier.clickable { select(); open() },
             color = Am.Caption, fontSize = 9.sp, maxLines = 1, softWrap = false)
@@ -172,10 +178,11 @@ private fun ColourRow(argb: Int, active: Boolean, select: () -> Unit, open: () -
 
 @Composable
 private fun StrokeTab(state: EditorState, layer: Layer) {
+    val str = LocalStrings.current
     val s = layer.stroke
     val on = s.present && s.enabled
     Box(Modifier.fillMaxSize()) {
-        TitleRow("Stroke", on, s.color, { strokeField = 1; if (s.present) editColour(StrokeColour, StyleColors.Black) }) {
+        TitleRow(str.stroke, on, s.color, { strokeField = 1; if (s.present) editColour(StrokeColour, StyleColors.Black) }) {
             state.editSelected { l -> l.withStrokeEnabled(it) }
         }
         Box(Modifier.at(0, 119, 721, 160)) {
@@ -202,7 +209,7 @@ private fun StrokeTab(state: EditorState, layer: Layer) {
                     drawPath(Path().apply { moveTo(x, 8 * u); lineTo(x + dx, 8 * u); lineTo(x, 18 * u); close() }, Am.Caption)
                 }
                 val style = if (end == 0) s.start else s.end
-                if (style == "none") Text(if (end == 0) "Start" else "End", color = Am.OnDark, fontSize = 16.sp, maxLines = 1, softWrap = false)
+                if (style == "none") Text(if (end == 0) str.start else str.end, color = Am.OnDark, fontSize = 16.sp, maxLines = 1, softWrap = false)
                 else EndGlyph(style, Am.OnDark, 40.dp)
             }
         }
@@ -271,15 +278,16 @@ private fun DrawScope.joinGlyph(join: Int, lit: Boolean) {
 
 @Composable
 private fun EndPicker(state: EditorState, layer: Layer) {
+    val str = LocalStrings.current
     val s = layer.stroke
     val which = endPicker
     val current = if (which == 0) s.start else s.end
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().height(40.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(32.dp).clickable { endPicker = -1 }, contentAlignment = Alignment.Center) { PanelIcon(PanelIcons.Back, Am.OnDark) }
-            Text(if (which == 0) "Start" else "End", Modifier.padding(start = 8.dp).weight(1f), color = Am.OnDark, fontSize = 15.sp)
+            Text(if (which == 0) str.start else str.end, Modifier.padding(start = 8.dp).weight(1f), color = Am.OnDark, fontSize = 15.sp)
         }
-        EffectNumbers(state, spinner("Size", "0.1"), "${s.endSize}", true, true, {}) { text, gesture ->
+        EffectNumbers(state, spinner(str.size, "0.1"), "${s.endSize}", true, true, {}) { text, gesture ->
             state.editSelected(if (gesture) "end-size" else null) { it.withStrokeAttr("end-size", formatNumber((text.toFloatOrNull() ?: 1.5f).coerceAtLeast(0f))) }
         }
         Row(Modifier.fillMaxSize().horizontalScroll(rememberScrollState()).padding(8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -289,7 +297,7 @@ private fun EndPicker(state: EditorState, layer: Layer) {
                         .clickable { state.editSelected { it.withStrokeAttr(if (which == 0) "start" else "end", style) } },
                     contentAlignment = Alignment.Center,
                 ) {
-                    if (style == "none") Text("None", color = if (style == current) Am.Accent else Am.OnDark, fontSize = 11.sp) else EndGlyph(style, if (style == current) Am.Accent else Am.OnDark)
+                    if (style == "none") Text(str.none, color = if (style == current) Am.Accent else Am.OnDark, fontSize = 11.sp) else EndGlyph(style, if (style == current) Am.Accent else Am.OnDark)
                 }
             }
         }
@@ -297,10 +305,11 @@ private fun EndPicker(state: EditorState, layer: Layer) {
 }
 
 private val Directions = listOf("inside", "centered", "outside")
-private val DirectionLabels = listOf("Inside", "Center", "Outside")
 
 @Composable
 private fun BorderTab(state: EditorState, layer: Layer) {
+    val str = LocalStrings.current
+    val directionLabels = listOf(str.inside, str.center, str.outside)
     val borders = layer.borders
     val open = borders.getOrNull(openBorder)
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.px), verticalArrangement = Arrangement.spacedBy(18.px)) {
@@ -308,7 +317,7 @@ private fun BorderTab(state: EditorState, layer: Layer) {
             Column(Modifier.fillMaxWidth().clip(PanelShape).background(CardBg).padding(bottom = 8.px)) {
                 Row(Modifier.fillMaxWidth().height(104.px).clickable { openBorder = -1 }, verticalAlignment = Alignment.CenterVertically) {
                     Canvas(Modifier.padding(start = 36.px).size(51.px)) { triangle(down = true) }
-                    Text("Border", Modifier.padding(start = 30.px).weight(1f), color = Am.OnDark, fontSize = 16.sp, maxLines = 1)
+                    Text(str.border, Modifier.padding(start = 30.px).weight(1f), color = Am.OnDark, fontSize = 16.sp, maxLines = 1)
                     Box(Modifier.size(101.px).clickable { state.editSelected { it.withBorderRemoved(open.index) }; openBorder = -1 }, contentAlignment = Alignment.Center) {
                         PanelIcon(ChromeIcons.Trash, Am.OnDark, size = 28.dp)
                     }
@@ -318,13 +327,13 @@ private fun BorderTab(state: EditorState, layer: Layer) {
                         val chosen = open.direction == d
                         Box(Modifier.weight(1f).fillMaxHeight().background(if (chosen) Am.Chosen else Am.FieldHi)
                             .clickable { state.editSelected { it.withBorderDirection(open.index, d) } }, contentAlignment = Alignment.Center) {
-                            Text(DirectionLabels[i].uppercase(), color = if (chosen) Am.Accent else Am.OnDark, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false)
+                            Text(directionLabels[i].uppercase(), color = if (chosen) Am.Accent else Am.OnDark, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false)
                         }
                     }
                 }
                 Spacer(Modifier.height(15.px))
                 ColourRow(open.color, borderField == 0, { borderField = 0 }) { editColour(open.colorRef, StyleColors.White) }
-                EffectNumbers(state, SizeParam, "${open.size}", true, borderField == 1, { borderField = 1 }) { text, gesture -> state.setRow(open.sizeRef, text, gesture) }
+                EffectNumbers(state, SizeParam.copy(label = str.size), "${open.size}", true, borderField == 1, { borderField = 1 }) { text, gesture -> state.setRow(open.sizeRef, text, gesture) }
             }
             return@Column
         }
@@ -336,7 +345,7 @@ private fun BorderTab(state: EditorState, layer: Layer) {
                 Canvas(Modifier.padding(start = 36.px).size(51.px)) { triangle(down = false) }
                 Text(formatPlain(b.size) + "px", Modifier.padding(start = 28.px).width(78.px), color = Am.OnDark, fontSize = 16.sp, maxLines = 1, softWrap = false)
                 ColourSwatch(b.color, 56.px, Modifier.padding(start = 28.px), round = true)
-                Text(DirectionLabels[Directions.indexOf(b.direction).coerceAtLeast(0)], Modifier.padding(start = 28.px).weight(1f), color = Am.OnDark, fontSize = 16.sp, maxLines = 1, softWrap = false)
+                Text(directionLabels[Directions.indexOf(b.direction).coerceAtLeast(0)], Modifier.padding(start = 28.px).weight(1f), color = Am.OnDark, fontSize = 16.sp, maxLines = 1, softWrap = false)
                 Canvas(Modifier.size(84.px).clickable { state.editSelected { it.withBorderMoved(b.index, b.index - 1) } }) {
                     val u = 1.px.toPx()
                     for (i in -1..1) drawLine(Am.Inactive, Offset(size.width / 2 - 22 * u, size.height / 2 + i * 9 * u), Offset(size.width / 2 + 22 * u, size.height / 2 + i * 9 * u), 2.5f * u)
@@ -349,7 +358,7 @@ private fun BorderTab(state: EditorState, layer: Layer) {
             horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
         ) {
             PanelIcon(ChromeIcons.Plus, Am.OnDark, size = 16.dp)
-            Text("Add Border", Modifier.padding(start = 18.px), color = Am.OnDark, fontSize = 16.sp, maxLines = 1, softWrap = false)
+            Text(str.addBorder, Modifier.padding(start = 18.px), color = Am.OnDark, fontSize = 16.sp, maxLines = 1, softWrap = false)
         }
     }
 }
@@ -363,15 +372,16 @@ private fun DrawScope.triangle(down: Boolean) {
 
 @Composable
 private fun ShadowTab(state: EditorState, layer: Layer) {
+    val str = LocalStrings.current
     val s = layer.shadow
     Column(Modifier.fillMaxSize()) {
-        TitleRow("Shadow", s.present && s.enabled, null, {}) { on -> state.editSelected { it.withShadowEnabled(on) } }
+        TitleRow(str.shadow, s.present && s.enabled, null, {}) { on -> state.editSelected { it.withShadowEnabled(on) } }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).then(if (s.present) Modifier else Modifier.dimmed())) {
             fun select(i: Int) = { shadowField = i }
             ColourRow(s.color, shadowField == 0, select(0)) { if (s.present) editColour(ShadowColour, StyleColors.Black) }
-            EffectNumbers(state, SizeParam, "${s.size}", s.present, shadowField == 1, select(1)) { text, g -> state.setRow(ShadowRefs[1], text, g) }
-            EffectNumbers(state, AlphaParam, "${s.opacity}", s.present, shadowField == 2, select(2)) { text, g -> state.setRow(ShadowRefs[2], text, g) }
-            EffectNumbers(state, PositionParam, "${s.x},${s.y}", s.present, shadowField == 3, select(3)) { text, g -> state.setRow(ShadowRefs[3], text, g) }
+            EffectNumbers(state, SizeParam.copy(label = str.size), "${s.size}", s.present, shadowField == 1, select(1)) { text, g -> state.setRow(ShadowRefs[1], text, g) }
+            EffectNumbers(state, AlphaParam.copy(label = str.alpha), "${s.opacity}", s.present, shadowField == 2, select(2)) { text, g -> state.setRow(ShadowRefs[2], text, g) }
+            EffectNumbers(state, PositionParam.copy(label = str.position), "${s.x},${s.y}", s.present, shadowField == 3, select(3)) { text, g -> state.setRow(ShadowRefs[3], text, g) }
         }
     }
 }

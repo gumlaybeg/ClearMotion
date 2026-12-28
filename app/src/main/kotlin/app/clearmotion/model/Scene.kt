@@ -45,6 +45,8 @@ value class Scene(val node: XmlNode) {
         return Scene(node.copy(children = kept.take(index) + all + kept.drop(index)))
     }
 
+    fun withoutBookmarks(): Scene = Scene(node.copy(children = node.children.filterNot { it.name == "bookmark" }))
+
     fun withMedia(media: MediaDeclaration): Scene {
         if (this.media(media.uri) != null) return this
         val index = node.children.indexOfFirst { it.name == "bookmark" || it.name in LAYER_TAGS }.let { if (it < 0) node.children.size else it }

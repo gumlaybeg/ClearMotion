@@ -24,6 +24,9 @@ import androidx.compose.ui.unit.sp
 import app.clearmotion.ai.AiAction
 import app.clearmotion.ai.AiTools
 import app.clearmotion.model.Layer
+import app.clearmotion.ui.i18n.LocalStrings
+import app.clearmotion.ui.i18n.aiActionTitle
+import app.clearmotion.ui.i18n.aiUnavailableReason
 import app.clearmotion.ui.theme.Am
 
 @Composable
@@ -66,12 +69,13 @@ internal fun AiBackdrop(modifier: Modifier, action: AiAction? = null) {
 
 @Composable
 internal fun AiTile(action: AiAction, layer: Layer?, tools: AiTools) {
-    val reason = action.unavailable(layer)
+    val str = LocalStrings.current
+    val reason = str.aiUnavailableReason(action.unavailable(layer))
     Column(Modifier.width(100.dp).padding(5.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Column(Modifier.alpha(if (reason == null) 1f else 0.35f)
             .clickable(enabled = reason == null && tools.running == null) { tools.apply(action) }, horizontalAlignment = Alignment.CenterHorizontally) {
             AiBackdrop(Modifier.size(93.dp).clip(RoundedCornerShape(5.dp)), action)
-            Text(action.title, Modifier.fillMaxWidth().height(26.dp).padding(top = 4.dp), color = Am.OnDark, fontSize = 8.sp,
+            Text(str.aiActionTitle(action), Modifier.fillMaxWidth().height(26.dp).padding(top = 4.dp), color = Am.OnDark, fontSize = 8.sp,
                 lineHeight = 9.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 2)
         }
         Text(reason ?: "", Modifier.fillMaxWidth().height(16.dp), color = Am.OnDark.copy(alpha = 0.7f), fontSize = 8.sp,
@@ -81,10 +85,11 @@ internal fun AiTile(action: AiAction, layer: Layer?, tools: AiTools) {
 
 @Composable
 internal fun AiProgressDialog(tools: AiTools) {
+    val str = LocalStrings.current
     if (tools.message.isEmpty()) return
     val action = tools.running
     AlertDialog(onDismissRequest = { if (action != null) tools.cancel() else tools.dismiss() },
-        title = { Text(action?.title ?: "AI", color = Am.OnDark) },
+        title = { Text(action?.let { str.aiActionTitle(it) } ?: str.ai, color = Am.OnDark) },
         text = {
             Column {
                 Text(tools.message, color = Am.OnDark, fontSize = 14.sp)
@@ -96,9 +101,9 @@ internal fun AiProgressDialog(tools: AiTools) {
         },
         confirmButton = {
             TextButton({ if (action != null) tools.cancel() else tools.retry?.let(tools::apply) ?: tools.dismiss() }) {
-                Text(if (action != null) "Cancel" else if (tools.retry != null) "Retry" else "OK", color = Am.Accent)
+                Text(if (action != null) str.cancel else if (tools.retry != null) str.retry else str.ok, color = Am.Accent)
             }
         },
-        dismissButton = { if (action == null && tools.retry != null) TextButton(tools::dismiss) { Text("Cancel", color = Am.Accent) } },
+        dismissButton = { if (action == null && tools.retry != null) TextButton(tools::dismiss) { Text(str.cancel, color = Am.Accent) } },
         containerColor = Am.Field)
 }

@@ -45,11 +45,16 @@ import app.clearmotion.platform.Toast
 import app.clearmotion.platform.Uri
 import app.clearmotion.platform.rememberDocumentPicker
 import app.clearmotion.ui.theme.Themes
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.clearmotion.ai.CaptionModel
 import app.clearmotion.library.AppSettings
+import app.clearmotion.ui.i18n.AppTranslations
+import app.clearmotion.ui.i18n.LocalStrings
+import app.clearmotion.ui.i18n.Strings
+import app.clearmotion.ui.i18n.themeDisplayLabel
 import app.clearmotion.ui.theme.Am
 import app.clearmotion.ui.theme.pressScale
 import app.clearmotion.ui.editor.panels.ThinSwitch
@@ -62,6 +67,7 @@ private val ChosenRow get() = Am.NavyHi
 
 @Composable
 fun SettingsDrawer(settings: AppSettings, onShowTutorial: () -> Unit = {}) {
+    val s = LocalStrings.current
     var transfer by remember { mutableStateOf(false) }
     var about by remember { mutableStateOf(false) }
     var demoNote by remember { mutableStateOf(false) }
@@ -71,25 +77,26 @@ fun SettingsDrawer(settings: AppSettings, onShowTutorial: () -> Unit = {}) {
     ) {
         Column(Modifier.fillMaxWidth().background(Am.Card).statusBarsPadding().padding(bottom = 8.dp)) {
             Text(
-                "Settings", Modifier.fillMaxWidth().height(50.dp).wrapContentHeight(Alignment.CenterVertically).padding(start = 11.dp),
+                s.settings, Modifier.fillMaxWidth().height(50.dp).wrapContentHeight(Alignment.CenterVertically).padding(start = 11.dp),
                 color = Am.HomeInk, fontSize = 18.sp, fontWeight = FontWeight.Bold,
             )
             Column(Modifier.padding(horizontal = 6.dp).fillMaxWidth().clip(PanelShape).background(PanelColor)) {
-                SwitchRow("Draft Quality Preview", settings.lowQualityPreview, enabled = true) { settings.lowQualityPreview = it }
-                SwitchRow("Demo Mode", settings.demoMode, enabled = true) { settings.demoMode = it; demoNote = it }
-                SwitchRow("Open XML Projects", settings.xmlUpload, enabled = true) { settings.xmlUpload = it }
+                SwitchRow(s.draftQualityPreview, settings.lowQualityPreview, enabled = true) { settings.lowQualityPreview = it }
+                SwitchRow(s.demoMode, settings.demoMode, enabled = true) { settings.demoMode = it; demoNote = it }
+                SwitchRow(s.openXmlProjects, settings.xmlUpload, enabled = true) { settings.xmlUpload = it }
                 Divider(15.dp)
-                DurationRow(settings)
-                SwitchRow("Dark Mode", settings.darkMode, enabled = true) { settings.darkMode = it }
-                ThemeRow(settings)
+                DurationRow(settings, s)
+                SwitchRow(s.darkMode, settings.darkMode, enabled = true) { settings.darkMode = it }
+                ThemeRow(settings, s)
+                LanguageRow(settings, s)
                 Spacer(Modifier.height(10.dp))
                 Divider(10.dp)
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "Playback Resampling", Modifier.padding(start = 10.dp), color = Am.HomeMid, fontSize = 13.sp, lineHeight = 18.sp,
+                    s.playbackResampling, Modifier.padding(start = 10.dp), color = Am.HomeMid, fontSize = 13.sp, lineHeight = 18.sp,
                 )
                 Spacer(Modifier.height(10.dp))
-                ResamplingChoices(settings)
+                ResamplingChoices(settings, s)
                 Spacer(Modifier.height(8.dp))
             }
             Spacer(Modifier.height(15.dp))
@@ -97,35 +104,35 @@ fun SettingsDrawer(settings: AppSettings, onShowTutorial: () -> Unit = {}) {
                 LinkRow(app.clearmotion.platform.transferLabel()) { transfer = true }
                 Spacer(Modifier.height(8.dp))
             }
-            LinkRow("App Tutorial", onClick = onShowTutorial)
+            LinkRow(s.appTutorial, onClick = onShowTutorial)
             Spacer(Modifier.height(8.dp))
-            LinkRow("About") { about = true }
-            CaptionModelRow()
+            LinkRow(s.about) { about = true }
+            CaptionModelRow(s)
         }
     }
     if (transfer) app.clearmotion.platform.TransferDialog { transfer = false }
     if (about) AboutScreen { about = false }
     if (demoNote) AlertDialog(
         onDismissRequest = { demoNote = false },
-        title = { Text("Demo Mode is on", color = Am.HomeTitle) },
-        text = { Text("The media picker lists only albums and folders whose name contains Demo.", color = Am.HomeTitle) },
-        confirmButton = { TextButton({ demoNote = false }) { Text("OK", color = Am.HomeTitle) } },
+        title = { Text(s.demoModeOnTitle, color = Am.HomeTitle) },
+        text = { Text(s.demoModeOnBody, color = Am.HomeTitle) },
+        confirmButton = { TextButton({ demoNote = false }) { Text(s.ok, color = Am.HomeTitle) } },
         containerColor = Am.Card,
     )
 }
 
 @Composable
-private fun CaptionModelRow() {
+private fun CaptionModelRow(s: Strings) {
     val context = LocalContext.current
     var bytes by remember { mutableLongStateOf(CaptionModel.file(context).length()) }
     if (bytes == 0L) return
     Spacer(Modifier.height(15.dp))
     Row(
-        Modifier.padding(horizontal = 6.dp).fillMaxWidth().height(44.dp).clip(PanelShape).background(PanelColor)
+        Modifier.padding(horizontal = 6.dp).fillMaxWidth().height(48.dp).clip(PanelShape).background(PanelColor)
             .clickable { CaptionModel.remove(context); bytes = CaptionModel.file(context).length() }.padding(start = 15.dp, end = 15.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text("Remove caption model", Modifier.weight(1f), color = Am.HomeInk, fontSize = 13.sp)
+        Text(s.removeCaptionModel, Modifier.weight(1f), color = Am.HomeInk, fontSize = 13.sp)
         Text(Formatter.formatShortFileSize(context, bytes), color = Am.HomeMid, fontSize = 13.sp)
     }
 }
@@ -166,12 +173,12 @@ private fun RefSwitch(checked: Boolean, enabled: Boolean, onChange: (Boolean) ->
     ThinSwitch(checked, enabled = enabled, offTrack = Am.SwitchOff, onTrack = Am.HomeAccent, onThumb = Color.White, onChange = onChange)
 
 @Composable
-private fun DurationRow(settings: AppSettings) {
+private fun DurationRow(settings: AppSettings, s: Strings) {
     var open by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(10.dp)
-    Row(Modifier.fillMaxWidth().height(44.dp).padding(horizontal = 15.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text("New Layer Length", Modifier.weight(1f), color = Am.HomeInk, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-        Box(Modifier.size(90.dp, 37.dp)) {
+    Row(Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 15.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(s.newLayerLength, Modifier.weight(1f), color = Am.HomeInk, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Box(Modifier.size(90.dp, 40.dp)) {
             Row(
                 Modifier.fillMaxSize().clip(shape).background(Am.Card).clickable { open = true }.padding(start = 10.dp, end = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -183,7 +190,7 @@ private fun DurationRow(settings: AppSettings) {
                 AppSettings.LAYER_DURATIONS.forEachIndexed { i, seconds ->
                     val chosen = seconds == settings.defaultLayerDuration
                     Box(
-                        Modifier.fillMaxWidth().height(40.dp).background(if (chosen) ChosenRow else Color.Transparent)
+                        Modifier.fillMaxWidth().height(48.dp).background(if (chosen) ChosenRow else Color.Transparent)
                             .clickable { settings.defaultLayerDuration = seconds; open = false }.padding(start = 14.dp),
                         contentAlignment = Alignment.CenterStart,
                     ) {
@@ -197,30 +204,56 @@ private fun DurationRow(settings: AppSettings) {
 }
 
 @Composable
-private fun ThemeRow(settings: AppSettings) {
+private fun ThemeRow(settings: AppSettings, s: Strings) {
     val context = LocalContext.current
     var open by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(10.dp)
     val picker = rememberDocumentPicker { uri ->
         if (uri != null) {
-            val failure = runCatching { settings.importTheme(readThemeText(context, uri)) }.exceptionOrNull()
-            if (failure != null) Toast.makeText(context, failure.message ?: "Could not read this file", Toast.LENGTH_LONG).show()
+            val failure = runCatching { settings.importTheme(readThemeText(context, uri, s)) }.exceptionOrNull()
+            if (failure != null) Toast.makeText(context, failure.message ?: s.couldNotReadFile, Toast.LENGTH_LONG).show()
         }
     }
-    Row(Modifier.fillMaxWidth().height(44.dp).padding(horizontal = 15.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text("Theme", Modifier.weight(1f), color = Am.HomeInk, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-        Box(Modifier.size(150.dp, 37.dp)) {
+    Row(Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 15.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(s.theme, Modifier.weight(1f), color = Am.HomeInk, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Box(Modifier.size(150.dp, 40.dp)) {
             Row(
                 Modifier.fillMaxSize().clip(shape).background(Am.Card).clickable { open = true }.padding(start = 10.dp, end = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(settings.themeLabel, Modifier.weight(1f), color = Am.HomeTitle, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(s.themeDisplayLabel(settings.theme, settings.themeLabel), Modifier.weight(1f), color = Am.HomeTitle, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Icon(HomeIcons.ChevronDown, null, Modifier.size(24.dp), tint = Am.HomeTitle)
             }
             RefMenu(open, { open = false }, Am.Navy, shape, Modifier.width(210.dp), maxHeight = 327.dp) {
-                for ((id, label) in settings.themes) ThemeItem(label, id == settings.theme) { settings.theme = id; open = false }
+                for ((id, label) in settings.themes) ThemeItem(s.themeDisplayLabel(id, label), id == settings.theme) { settings.theme = id; open = false }
                 Box(Modifier.fillMaxWidth().height(1.dp).background(ListLineColor))
-                ThemeItem("Import theme file\u2026", false) { open = false; picker.launch() }
+                ThemeItem(s.importThemeFile, false) { open = false; picker.launch() }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LanguageRow(settings: AppSettings, s: Strings) {
+    var open by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(10.dp)
+    val currentLabel = AppTranslations.nativeName(settings.language, s)
+    Row(Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 15.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(s.language, Modifier.weight(1f), color = Am.HomeInk, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Box(Modifier.size(150.dp, 48.dp), contentAlignment = Alignment.Center) {
+            Row(
+                Modifier.testTag("language_selector").fillMaxWidth().height(48.dp).clip(shape).background(Am.Card).clickable { open = true }.padding(start = 10.dp, end = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(currentLabel, Modifier.weight(1f), color = Am.HomeTitle, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Icon(HomeIcons.ChevronDown, null, Modifier.size(24.dp), tint = Am.HomeTitle)
+            }
+            RefMenu(open, { open = false }, Am.Navy, shape, Modifier.width(220.dp), maxHeight = 340.dp) {
+                ThemeItem(s.followSystem, settings.language == "system") { settings.language = "system"; open = false }
+                Box(Modifier.fillMaxWidth().height(1.dp).background(ListLineColor))
+                for (lang in AppTranslations.languages) {
+                    ThemeItem(lang.nativeName, settings.language == lang.code) { settings.language = lang.code; open = false }
+                }
             }
         }
     }
@@ -229,29 +262,29 @@ private fun ThemeRow(settings: AppSettings) {
 @Composable
 private fun ThemeItem(label: String, chosen: Boolean, onClick: () -> Unit) {
     Box(
-        Modifier.fillMaxWidth().height(40.dp).background(if (chosen) ChosenRow else Color.Transparent).clickable(onClick = onClick).padding(horizontal = 14.dp),
+        Modifier.fillMaxWidth().height(48.dp).background(if (chosen) ChosenRow else Color.Transparent).clickable(onClick = onClick).padding(horizontal = 14.dp),
         contentAlignment = Alignment.CenterStart,
     ) { Text(label, color = Am.OnNavy, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
 }
 
-private fun readThemeText(context: Context, uri: Uri): String {
+private fun readThemeText(context: Context, uri: Uri, s: Strings): String {
     val stream: java.io.InputStream? = try { context.contentResolver.openInputStream(uri) } catch (e: Exception) { null }
-    val bytes = stream?.use { it.readNBytes(Themes.MAX_BYTES + 1) } ?: throw IllegalArgumentException("Could not open this file")
-    require(bytes.size <= Themes.MAX_BYTES) { "This is not a theme file" }
+    val bytes = stream?.use { it.readNBytes(Themes.MAX_BYTES + 1) } ?: throw IllegalArgumentException(s.couldNotOpenFile)
+    require(bytes.size <= Themes.MAX_BYTES) { s.notAThemeFile }
     return String(bytes, Charsets.UTF_8)
 }
 
 @Composable
-private fun ResamplingChoices(settings: AppSettings) {
+private fun ResamplingChoices(settings: AppSettings, s: Strings) {
     val shape = RoundedCornerShape(9.dp)
-    Row(Modifier.padding(horizontal = 10.dp).fillMaxWidth().height(38.dp).background(Am.Card, shape).padding(3.dp)) {
-        for ((index, label) in listOf("LOW", "HIGH", "ULTRA").withIndex().map { it.index to it.value }) {
+    Row(Modifier.padding(horizontal = 10.dp).fillMaxWidth().height(48.dp).background(Am.Card, shape).padding(3.dp)) {
+        for ((index, label) in listOf(s.resamplingLow, s.resamplingHigh, s.resamplingUltra).withIndex()) {
             val selected = index == settings.audioResampling
             Box(
                 Modifier.weight(1f).fillMaxHeight().background(if (selected) Am.Navy else Color.Transparent, shape).clickable { settings.audioResampling = index },
                 contentAlignment = Alignment.Center,
             ) {
-                Text(label, color = if (selected) Am.OnNavyAccent else Am.HomeTitle, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                Text(label, color = if (selected) Am.OnNavyAccent else Am.HomeTitle, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }

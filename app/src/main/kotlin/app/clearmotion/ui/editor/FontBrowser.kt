@@ -29,6 +29,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontFamily
 import app.clearmotion.fonts.*
+import app.clearmotion.ui.i18n.LocalStrings
+import app.clearmotion.ui.i18n.fontCategoryName
+import app.clearmotion.ui.i18n.fontLanguageName
 import kotlinx.coroutines.launch
 
 private val BrowserBg get() = Am.PanelInset
@@ -39,6 +42,7 @@ private val Favourite get() = Am.Gold
 @Composable
 @OptIn(ExperimentalFoundationApi::class)
 internal fun FontBrowser(library: FontLibrary, onSelect: (String) -> Unit, onClose: () -> Unit) {
+    val str = LocalStrings.current
     val searchFocus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
     var drawer by remember { mutableStateOf(false) }
@@ -51,14 +55,14 @@ internal fun FontBrowser(library: FontLibrary, onSelect: (String) -> Unit, onClo
     var deleting by remember { mutableStateOf<FontEntry?>(null) }
     var sortMenu by remember { mutableStateOf(false) }
     var revision by remember { mutableIntStateOf(0) }
-    var error by remember { mutableStateOf<String?>(null) }
+    var error by remember { mutableStateOf<Pair<String, String>?>(null) }
     val scope = rememberCoroutineScope()
     LaunchedEffect(search != null) { if (search != null) { searchFocus.requestFocus(); keyboard?.show() } else keyboard?.hide() }
     val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         scope.launch {
             val failures = mutableListOf<String>()
             uris.forEach { uri -> runCatching { library.import(uri) }.onFailure { failures.add(uri.lastPathSegment ?: "") } }
-            if (failures.isNotEmpty()) error = "The following fonts could not be imported.\n\nThis can happen if a file is not a font, or is a font format that your operating system does not support.\n\n" + failures.joinToString("\n")
+            if (failures.isNotEmpty()) error = str.importFailed to (str.fontImportFailedBody + failures.joinToString("\n"))
             revision++
         }
     }
@@ -68,19 +72,22 @@ internal fun FontBrowser(library: FontLibrary, onSelect: (String) -> Unit, onClo
             val file = library.resolve(name)
             loading = false
             if (file != null || library.localFile(name) != null || FontName.parse(name).source != "googlefonts") onSelect(name)
-            else error = "That font couldn't be loaded. Check your internet connection and try again."
+            else error = str.couldNotLoadFont to str.fontLoadFailedBody
         }
         Unit
     }
     LaunchedEffect(categories, sorting, language) { library.browserCategories = categories; library.browserSorting = sorting; library.browserLanguage = language }
-    val title = remember(categories, language) {
+    val title = remember(categories, language, str) {
         val all = setOf(1, 2, 3, 4, 5, 100, 110)
         val titled = setOf("Latin", "Greek", "Hebrew", "Cyrillic", "Arabic", "Thai", "Korean", "Japanese")
-        val byCategory = FontCatalog.categories + mapOf(100 to "Imported", 110 to "Favorite")
+        val byCategory = FontCatalog.categories + mapOf(100 to str.imported, 110 to str.favorite)
         when {
-            categories.isEmpty() || categories.containsAll(all) -> FontCatalog.languages[language]?.takeIf { it in titled }?.let { "$it Fonts" } ?: "All Fonts"
-            language == 0 && categories.size == 1 -> "${byCategory[categories.single()]} Fonts"
-            else -> "Filtered Fonts"
+            categories.isEmpty() || categories.containsAll(all) -> FontCatalog.languages[language]?.takeIf { it in titled }?.let { str.fontsFormat(str.fontLanguageName(language, it)) } ?: str.allFonts
+            language == 0 && categories.size == 1 -> {
+                val id = categories.single()
+                str.fontsFormat(str.fontCategoryName(id, byCategory[id] ?: ""))
+            }
+            else -> str.filteredFonts
         }
     }
     BackHandler { when { drawer -> drawer = false; search != null -> search = null; else -> onClose() } }
@@ -98,12 +105,12 @@ internal fun FontBrowser(library: FontLibrary, onSelect: (String) -> Unit, onClo
     Box(Modifier.fillMaxSize().background(BrowserBg)) {
         Column(Modifier.fillMaxSize()) {
             Row(Modifier.fillMaxWidth().height(42.dp).border(0.5.dp, BrowserLine), verticalAlignment = Alignment.CenterVertically) {
-                FontIconButton(TextIcons.Menu, "Menu") { drawer = true }
+                FontIconButton(TextIcons.Menu, str.menu) { drawer = true }
                 if (search == null) Text(title, Modifier.weight(1f), color = Am.OnDark, fontSize = 16.sp,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 else BasicTextField(search.orEmpty(), { search = it }, Modifier.weight(1f).focusRequester(searchFocus), textStyle = TextStyle(color = Favourite, fontSize = 16.sp),
-                    singleLine = true, decorationBox = { inner -> if (search.isNullOrEmpty()) Text("Type here to search", color = Am.OnDark.copy(alpha = .3f), fontSize = 16.sp); inner() })
-                FontIconButton(if (search == null) TextIcons.Search else TextIcons.Tick, if (search == null) "Search" else "Done") {
+                    singleLine = true, decorationBox = { inner -> if (search.isNullOrEmpty()) Text(str.typeHereToSearch, color = Am.OnDark.copy(alpha = .3f), fontSize = 16.sp); inner() })
+                FontIconButton(if (search == null) TextIcons.Search else TextIcons.Tick, if (search == null) str.search else str.done) {
                     search = if (search == null) "" else null
                 }
             }
@@ -113,8 +120,8 @@ internal fun FontBrowser(library: FontLibrary, onSelect: (String) -> Unit, onClo
                         FontPreview(library, entry.name.xml, "Abcdefg", Modifier.align(Alignment.TopCenter).padding(top = 13.dp, start = 10.dp, end = 10.dp).fillMaxWidth().height(46.dp))
                         Text(entry.name.label, Modifier.align(Alignment.BottomCenter).padding(start = 10.dp, end = 25.dp, bottom = 13.dp),
                             color = Am.OnDark, fontSize = 12.sp, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                        if (entry.category == 100) Icon(TextIcons.Import, "Imported", Modifier.padding(8.dp).size(13.dp), tint = Am.OnDark.copy(alpha = .38f))
-                        Icon(if (entry.name.xml in favourites) TextIcons.FilledStar else TextIcons.Star, "Favorite", Modifier.align(Alignment.BottomEnd).size(34.dp).clickable {
+                        if (entry.category == 100) Icon(TextIcons.Import, str.imported, Modifier.padding(8.dp).size(13.dp), tint = Am.OnDark.copy(alpha = .38f))
+                        Icon(if (entry.name.xml in favourites) TextIcons.FilledStar else TextIcons.Star, str.favorite, Modifier.align(Alignment.BottomEnd).size(34.dp).clickable {
                             library.favourite(entry.name.xml); revision++
                         }.padding(7.dp), tint = if (entry.name.xml in favourites) Favourite else Am.OnDark.copy(alpha = .38f))
                     }
@@ -128,28 +135,30 @@ internal fun FontBrowser(library: FontLibrary, onSelect: (String) -> Unit, onClo
                     Row(Modifier.fillMaxWidth().height(40.dp).clickable { categories = if (category in categories) categories - category else categories + category },
                         verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(category in categories, null, colors = CheckboxDefaults.colors(checkedColor = Favourite, uncheckedColor = Am.OnDark))
-                        Text(label, color = Am.OnDark, fontSize = 16.sp)
+                        Text(str.fontCategoryName(category, label), color = Am.OnDark, fontSize = 16.sp)
                     }
                 }
                 HorizontalDivider(Modifier.padding(vertical = 10.dp), color = Am.OnDark)
                 Row(Modifier.height(50.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Sorting", Modifier.width(79.dp), color = Am.OnDark, fontSize = 14.sp)
+                    Text(str.sorting, Modifier.width(79.dp), color = Am.OnDark, fontSize = 14.sp)
                     Box {
-                        Text(sorting + "  ˅", Modifier.width(181.dp).background(Am.Well).padding(12.dp).clickable { sortMenu = true }, color = Am.OnDark, fontSize = 16.sp)
+                        val sortingLabel = if (sorting == "Alphabetical") str.alphabetical else str.popular
+                        Text("$sortingLabel  ˅", Modifier.width(181.dp).background(Am.Well).padding(12.dp).clickable { sortMenu = true }, color = Am.OnDark, fontSize = 16.sp)
                         DropdownMenu(sortMenu, { sortMenu = false }) { listOf("Popular", "Alphabetical").forEach { option ->
-                            DropdownMenuItem({ Text(option) }, { sorting = option; sortMenu = false })
+                            DropdownMenuItem({ Text(if (option == "Alphabetical") str.alphabetical else str.popular) }, { sorting = option; sortMenu = false })
                         } }
                     }
                 }
                 Row(Modifier.height(50.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Languages", Modifier.width(79.dp), color = Am.OnDark, fontSize = 14.sp)
+                    Text(str.languagesLabel, Modifier.width(79.dp), color = Am.OnDark, fontSize = 14.sp)
                     Box {
-                        Text((FontCatalog.languages[language] ?: "All Languages") + "  ˅", Modifier.width(181.dp).background(Am.Well).padding(12.dp)
+                        val langLabel = FontCatalog.languages[language]?.let { str.fontLanguageName(language, it) } ?: str.allLanguages
+                        Text("$langLabel  ˅", Modifier.width(181.dp).background(Am.Well).padding(12.dp)
                             .clickable { languageMenu = true }, color = Am.OnDark, fontSize = 16.sp, maxLines = 1)
                         DropdownMenu(languageMenu, { languageMenu = false }) {
-                            DropdownMenuItem({ Text("All Languages") }, { language = 0; languageMenu = false })
+                            DropdownMenuItem({ Text(str.allLanguages) }, { language = 0; languageMenu = false })
                             FontCatalog.languages.entries.sortedBy { it.value }.forEach { (id, label) ->
-                                DropdownMenuItem({ Text(label) }, { language = id; languageMenu = false })
+                                DropdownMenuItem({ Text(str.fontLanguageName(id, label)) }, { language = id; languageMenu = false })
                             }
                         }
                     }
@@ -157,18 +166,18 @@ internal fun FontBrowser(library: FontLibrary, onSelect: (String) -> Unit, onClo
                 HorizontalDivider(Modifier.padding(vertical = 10.dp), color = Am.OnDark)
                 Row(Modifier.height(48.dp).fillMaxWidth().clickable { importer.launch(arrayOf("*/*")) }, verticalAlignment = Alignment.CenterVertically) {
                     Icon(TextIcons.Import, null, Modifier.padding(6.dp).size(28.dp), tint = Am.OnDark)
-                    Spacer(Modifier.width(24.dp)); Text("Import Fonts", color = Am.OnDark, fontSize = 16.sp)
+                    Spacer(Modifier.width(24.dp)); Text(str.importFonts, color = Am.OnDark, fontSize = 16.sp)
                 }
             }
         }
     }
     if (loading) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = .5f)).clickable(interactionSource = null, indication = null) {}, contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) { CircularProgressIndicator(color = Favourite); Text("Loading Font", color = Color.White, fontSize = 16.sp) }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) { CircularProgressIndicator(color = Favourite); Text(str.loadingFont, color = Color.White, fontSize = 16.sp) }
     }
-    deleting?.let { entry -> AlertDialog(onDismissRequest = { deleting = null }, title = { Text("Remove this imported font?") }, text = { Text(entry.name.label) },
-        confirmButton = { TextButton({ library.deleteImported(entry.name.xml); deleting = null; revision++ }) { Text("Delete Font", color = Am.Accent) } },
-        dismissButton = { TextButton({ deleting = null }) { Text("Cancel", color = Am.Accent) } }, containerColor = Am.Field, titleContentColor = Am.OnDark, textContentColor = Am.OnDark) }
-    error?.let { message -> AlertDialog(onDismissRequest = { error = null }, title = { Text(if (message.startsWith("The following")) "Import Failed" else "Could not load font") }, text = { Text(message) }, confirmButton = { TextButton({ error = null }) { Text("OK", color = Am.Accent) } }, containerColor = Am.Field, titleContentColor = Am.OnDark, textContentColor = Am.OnDark) }
+    deleting?.let { entry -> AlertDialog(onDismissRequest = { deleting = null }, title = { Text(str.removeImportedFontQuestion) }, text = { Text(entry.name.label) },
+        confirmButton = { TextButton({ library.deleteImported(entry.name.xml); deleting = null; revision++ }) { Text(str.deleteFont, color = Am.Accent) } },
+        dismissButton = { TextButton({ deleting = null }) { Text(str.cancel, color = Am.Accent) } }, containerColor = Am.Field, titleContentColor = Am.OnDark, textContentColor = Am.OnDark) }
+    error?.let { (errTitle, errBody) -> AlertDialog(onDismissRequest = { error = null }, title = { Text(errTitle) }, text = { Text(errBody) }, confirmButton = { TextButton({ error = null }) { Text(str.ok, color = Am.Accent) } }, containerColor = Am.Field, titleContentColor = Am.OnDark, textContentColor = Am.OnDark) }
 }
 
 @Composable

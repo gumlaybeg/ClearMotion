@@ -42,6 +42,8 @@ import app.clearmotion.editor.deleteSelected
 import app.clearmotion.editor.rename
 import app.clearmotion.editor.renameLayer
 import app.clearmotion.editor.stepBack
+import app.clearmotion.ui.i18n.LocalStrings
+import app.clearmotion.ui.i18n.panelTitle
 import app.clearmotion.ui.theme.Am
 import app.clearmotion.ui.theme.Presence
 import app.clearmotion.ui.theme.animatedBackground
@@ -55,6 +57,7 @@ fun EditorTopBar(state: EditorState, onExit: () -> Unit, modifier: Modifier = Mo
         MultiTopBar(state, modifier)
         return
     }
+    val str = LocalStrings.current
     val layer = state.selected
     val inPanel = layer != null && state.panel != EditorPanel.Tools
     val focus = LocalFocusManager.current
@@ -74,12 +77,12 @@ fun EditorTopBar(state: EditorState, onExit: () -> Unit, modifier: Modifier = Mo
     Row(modifier.animatedBackground(color), verticalAlignment = Alignment.CenterVertically) {
         BarButton(
             if (layer == null) ChromeIcons.Exit else ChromeIcons.Back,
-            if (layer == null) "Exit to project list" else "Back", cell,
+            if (layer == null) str.exitToProjectList else str.back, cell,
         ) {
             act { if (layer == null) onExit() else state.stepBack() }
         }
         if (inPanel) {
-            Text(state.panel.title, Modifier.weight(1f).enterFade(), color = Am.OnDark, fontSize = 15.sp, maxLines = 1)
+            Text(str.panelTitle(state.panel), Modifier.weight(1f).enterFade(), color = Am.OnDark, fontSize = 15.sp, maxLines = 1)
         } else {
             key(layer?.id) {
                 val id = layer?.id
@@ -89,8 +92,8 @@ fun EditorTopBar(state: EditorState, onExit: () -> Unit, modifier: Modifier = Mo
             }
         }
         if (layer == null) {
-            BarButton(ChromeIcons.Gear, "Project settings", cell.enterFade()) { act { settingsOpen = true } }
-            BarButton(ChromeIcons.Share, "Export & Share", cell.enterFade()) { act { state.playing = false; state.exportOpen = true } }
+            BarButton(ChromeIcons.Gear, str.projectSettings, cell.enterFade()) { act { settingsOpen = true } }
+            BarButton(ChromeIcons.Share, str.exportAndShare, cell.enterFade()) { act { state.playing = false; state.exportOpen = true } }
         } else if (!inPanel) {
             Spacer(Modifier.width(5.dp))
             Box(cell.enterFade().clickable { act { parentMenuOpen = true } }, contentAlignment = Alignment.Center) {
@@ -98,9 +101,9 @@ fun EditorTopBar(state: EditorState, onExit: () -> Unit, modifier: Modifier = Mo
                 if (parentMenuOpen) ParentMenu(state) { parentMenuOpen = false }
             }
             Spacer(Modifier.width(6.dp))
-            BarButton(ChromeIcons.Trash, "Delete layer", cell.enterFade()) { act { state.deleteSelected() } }
+            BarButton(ChromeIcons.Trash, str.deleteLayer, cell.enterFade()) { act { state.deleteSelected() } }
             Spacer(Modifier.width(1.dp))
-            BarButton(ChromeIcons.More, "Layer menu", cell.enterFade()) { act { layerMenuOpen = true } }
+            BarButton(ChromeIcons.More, str.layerMenu, cell.enterFade()) { act { layerMenuOpen = true } }
         }
         Presence(layer != null && !inPanel && layerMenuOpen) { LayerMenu(state) { layerMenuOpen = false } }
         Presence(settingsOpen) { ProjectSettingsPopup(state) { settingsOpen = false } }

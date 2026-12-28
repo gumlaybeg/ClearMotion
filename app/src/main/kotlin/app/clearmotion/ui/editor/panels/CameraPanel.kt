@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -25,6 +26,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.clearmotion.editor.EditorState
@@ -35,6 +38,7 @@ import app.clearmotion.model.XmlNode
 import app.clearmotion.model.formatNumber
 import app.clearmotion.model.parseColor
 import app.clearmotion.model.valueAt
+import app.clearmotion.ui.i18n.LocalStrings
 import app.clearmotion.ui.theme.Am
 import app.clearmotion.ui.theme.Swap
 import app.clearmotion.ui.theme.fadeBackground
@@ -55,7 +59,6 @@ private val FogColor = PropRef(PropRef.Kind.Child, "fog/color")
 private val FogNear = Field("Near", "fog/near-z", 0f, 5f, 0f, 100000f, 0)
 private val FogFar = Field("Far", "fog/far-z", 500f, 5f, 0f, 100000f, 0)
 
-private val Tabs = listOf("Camera View", "Focus Blur", "Fog")
 private val FogSwatches = listOf(0xFFFFFFFF, 0xFFC8CCD8, 0xFF8D90A0, 0xFF000000, 0xFF1E2239, 0xFFF5A623, 0xFFE2574C, 0xFF48C3F5)
 private val RowHeight = 40.dp
 private val BoxWidth = 76.dp
@@ -73,6 +76,8 @@ private fun Layer.withBlock(name: String, on: Boolean): Layer =
 
 @Composable
 internal fun CameraPanel(state: EditorState, layer: Layer, modifier: Modifier = Modifier) {
+    val str = LocalStrings.current
+    val tabs = listOf(str.cameraView, str.focusBlur, str.fog)
     var tab by remember { mutableIntStateOf(0) }
     var active by remember { mutableIntStateOf(0) }
     val size = max(state.scene.width, state.scene.height)
@@ -82,6 +87,16 @@ internal fun CameraPanel(state: EditorState, layer: Layer, modifier: Modifier = 
     val target = rows.getOrNull(active.coerceAtMost(rows.lastIndex))
     SideEffect { state.keyTarget = target?.let { KeyTarget(it.ref, formatNumber(it.default)) } }
 
+    fun fieldLabel(f: Field): String = when (f) {
+        Angle -> str.viewAngle
+        Zoom -> str.zoom
+        FocusDistance -> str.focusDistance
+        DepthOfField -> str.depthOfField
+        BlurStrength -> str.blurStrength
+        FogNear -> str.near
+        FogFar -> str.far
+        else -> f.label
+    }
     fun write(f: Field, value: Float, gesture: Boolean) {
         val v = value.coerceIn(f.min, f.max)
         state.editSelected(if (gesture) "camera-${f.path}" else null) { it.withValue(f.ref, formatNumber(v)) }
@@ -94,7 +109,7 @@ internal fun CameraPanel(state: EditorState, layer: Layer, modifier: Modifier = 
 
     Column(modifier) {
         Row(Modifier.fillMaxWidth().height(34.dp)) {
-            Tabs.forEachIndexed { i, name ->
+            tabs.forEachIndexed { i, name ->
                 Box(
                     Modifier.weight(1f).fillMaxHeight().clickable { tab = i; active = 0 }.fadeBackground(tab == i, PanelDark),
                     contentAlignment = Alignment.Center,
@@ -106,27 +121,27 @@ internal fun CameraPanel(state: EditorState, layer: Layer, modifier: Modifier = 
                 when (tab) {
                     0 -> {
                         Row(Modifier.fillMaxWidth().height(RowHeight).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Choice("Perspective", perspective, Modifier.weight(1f)) { state.editSelected { it.copy(node = it.node.with("type", "perspective")) } }
+                            Choice(str.perspective, perspective, Modifier.weight(1f)) { state.editSelected { it.copy(node = it.node.with("type", "perspective")) } }
                             Box(Modifier.width(8.dp))
-                            Choice("Orthographic", !perspective, Modifier.weight(1f)) { state.editSelected { it.copy(node = it.node.with("type", "orthographic")) } }
+                            Choice(str.orthographic, !perspective, Modifier.weight(1f)) { state.editSelected { it.copy(node = it.node.with("type", "orthographic")) } }
                         }
                         val angle = layer.number(Angle)
-                        NumberRow(Angle.label, formatFixed(angle, 1) + "º", active == 0, perspective, { active = 0; write(Angle, it, true) }, { state.endGesture() },
-                            { active = 0; state.askNumber(Angle.label, angle) { write(Angle, it, false) } })
+                        NumberRow(fieldLabel(Angle), formatFixed(angle, 1) + "º", active == 0, perspective, { active = 0; write(Angle, it, true) }, { state.endGesture() },
+                            { active = 0; state.askNumber(fieldLabel(Angle), angle) { write(Angle, it, false) } })
                         val zoom = zoomOf(angle, size)
-                        NumberRow(Zoom.label, "${zoom.toInt()}", active == 1, perspective, { active = 1; writeZoom(zoomOf(layer.number(Angle), size) + it * size / 200f, true) }, { state.endGesture() },
-                            { active = 1; state.askNumber(Zoom.label, zoom.toInt().toFloat()) { writeZoom(it, false) } })
+                        NumberRow(fieldLabel(Zoom), "${zoom.toInt()}", active == 1, perspective, { active = 1; writeZoom(zoomOf(layer.number(Angle), size) + it * size / 200f, true) }, { state.endGesture() },
+                            { active = 1; state.askNumber(fieldLabel(Zoom), zoom.toInt().toFloat()) { writeZoom(it, false) } })
                     }
                     1 -> {
-                        SwitchRow("Focus Blur", layer.blockOn("focus-blur")) { on -> state.editSelected { it.withBlock("focus-blur", on) } }
-                        FieldRows(state, layer, rows, active, layer.blockOn("focus-blur"), { active = it }, ::write)
+                        SwitchRow(str.focusBlur, layer.blockOn("focus-blur")) { on -> state.editSelected { it.withBlock("focus-blur", on) } }
+                        FieldRows(state, layer, rows, active, layer.blockOn("focus-blur"), ::fieldLabel, { active = it }, ::write)
                     }
                     else -> {
-                        SwitchRow("Fog", layer.blockOn("fog")) { on -> state.editSelected { it.withBlock("fog", on) } }
+                        SwitchRow(str.fog, layer.blockOn("fog")) { on -> state.editSelected { it.withBlock("fog", on) } }
                         val on = layer.blockOn("fog")
                         val colour = parseColor(layer.element(FogColor)?.valueAt(layer.t)) ?: 0xFFFFFFFF.toInt()
                         Row(Modifier.fillMaxWidth().height(RowHeight).padding(horizontal = 8.dp).alpha(if (on) 1f else 0.35f), verticalAlignment = Alignment.CenterVertically) {
-                            Text("Color", Modifier.width(96.dp), color = Am.OnDark, fontSize = 14.sp, maxLines = 1)
+                            Text(str.color, Modifier.width(96.dp), color = Am.OnDark, fontSize = 14.sp, maxLines = 1)
                             FogSwatches.forEach { argb ->
                                 val c = argb.toInt()
                                 Box(
@@ -135,7 +150,7 @@ internal fun CameraPanel(state: EditorState, layer: Layer, modifier: Modifier = 
                                 ) { if (c == colour) Box(Modifier.align(Alignment.Center).size(8.dp).clip(PanelShape).background(if (c == 0xFF000000.toInt()) Color.White else Color.Black)) }
                             }
                         }
-                        FieldRows(state, layer, rows, active, on, { active = it }, ::write)
+                        FieldRows(state, layer, rows, active, on, ::fieldLabel, { active = it }, ::write)
                     }
                 }
             }
@@ -144,11 +159,12 @@ internal fun CameraPanel(state: EditorState, layer: Layer, modifier: Modifier = 
 }
 
 @Composable
-private fun FieldRows(state: EditorState, layer: Layer, rows: List<Field>, active: Int, on: Boolean, select: (Int) -> Unit, write: (Field, Float, Boolean) -> Unit) {
+private fun FieldRows(state: EditorState, layer: Layer, rows: List<Field>, active: Int, on: Boolean, labelOf: (Field) -> String, select: (Int) -> Unit, write: (Field, Float, Boolean) -> Unit) {
     rows.forEachIndexed { i, f ->
         val v = layer.number(f)
-        NumberRow(f.label, formatFixed(v, f.decimals), active == i, on, { select(i); write(f, layer.number(f) + it * f.perDp, true) }, { state.endGesture() },
-            { select(i); state.askNumber(f.label, v) { write(f, it, false) } })
+        val label = labelOf(f)
+        NumberRow(label, formatFixed(v, f.decimals), active == i, on, { select(i); write(f, layer.number(f) + it * f.perDp, true) }, { state.endGesture() },
+            { select(i); state.askNumber(label, v) { write(f, it, false) } })
     }
 }
 
@@ -160,7 +176,11 @@ private fun NumberRow(
         Text(label, Modifier.width(96.dp), color = Am.OnDark, fontSize = 14.sp, maxLines = 1, softWrap = false)
         NumberBox(text, if (active) Am.Accent else Am.OnDark, Modifier.width(BoxWidth).height(32.dp), onClick = if (enabled) onTap else null)
         Box(Modifier.weight(1f).fillMaxHeight().padding(start = 8.dp)) {
-            if (enabled) RulerSpinner(if (active) Am.Accent else Am.OnDarkDim, onDrag, onEnd, Modifier.fillMaxSize(), tickInset = 6.dp)
+            if (enabled) {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                    RulerSpinner(if (active) Am.Accent else Am.OnDarkDim, onDrag, onEnd, Modifier.fillMaxSize(), tickInset = 6.dp)
+                }
+            }
         }
     }
 }

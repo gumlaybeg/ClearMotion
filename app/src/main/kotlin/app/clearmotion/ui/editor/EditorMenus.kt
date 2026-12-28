@@ -44,9 +44,7 @@ import app.clearmotion.editor.MultiSelect
 import app.clearmotion.model.replaceMedia
 import app.clearmotion.audio.soundUri
 import app.clearmotion.editor.canClip
-import app.clearmotion.editor.markBeats
 import app.clearmotion.editor.toggleClippingMask
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import app.clearmotion.editor.compositionArea
 import app.clearmotion.editor.convertToOutline
@@ -110,6 +108,11 @@ import app.clearmotion.editor.setElementOption
 import app.clearmotion.editor.flip
 import app.clearmotion.editor.pasteLayer
 import app.clearmotion.model.LabelColour
+import app.clearmotion.ui.i18n.LocalStrings
+import app.clearmotion.ui.i18n.backgroundLabel
+import app.clearmotion.ui.i18n.precomposeLabel
+import app.clearmotion.ui.i18n.resolutionLabel
+import app.clearmotion.ui.i18n.retimingLabel
 import app.clearmotion.ui.theme.Am
 import app.clearmotion.ui.theme.Presence
 import app.clearmotion.ui.theme.presence
@@ -169,10 +172,10 @@ internal fun MenuRow(
 
 @Composable
 internal fun LayerMenu(state: EditorState, onDismiss: () -> Unit) {
+    val str = LocalStrings.current
     val scope = rememberCoroutineScope()
     val position = remember { RightEdge { it.bottom } }
     var mediaInfo by remember { mutableStateOf(false) }
-    var marking by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val media = state.selected?.mediaFill
     val video = media?.takeIf { it.video }
@@ -186,46 +189,36 @@ internal fun LayerMenu(state: EditorState, onDismiss: () -> Unit) {
     }
     val saveElement = rememberSaveToMyElements(state)
     MenuPopup(position, onDismiss) {
-        if (state.selected?.link == null && !MultiSelect.active) MenuRow("Save to My Assets") { saveElement(onDismiss) }
-        MenuRow("Flip Horizontally") {
+        if (state.selected?.link == null && !MultiSelect.active) MenuRow(str.saveToMyAssets) { saveElement(onDismiss) }
+        MenuRow(str.flipHorizontally) {
             state.flip(horizontal = true)
             onDismiss()
         }
-        MenuRow("Flip Vertically") {
+        MenuRow(str.flipVertically) {
             state.flip(horizontal = false)
             onDismiss()
         }
-        MenuRow("Fit to Canvas") { scope.launch { state.compositionArea("fit"); onDismiss() } }
-        MenuRow("Fill the Canvas") { scope.launch { state.compositionArea("fill"); onDismiss() } }
-        MenuRow("Stretch to Canvas") { scope.launch { state.compositionArea("stretch"); onDismiss() } }
-        MenuRow(if (state.selected?.node?.get("clippingMask") == "true") "Release Clipping Mask" else "Create Clipping Mask", enabled = state.canClip, divider = true) {
+        MenuRow(str.fitToCanvas) { scope.launch { state.compositionArea("fit"); onDismiss() } }
+        MenuRow(str.fillTheCanvas) { scope.launch { state.compositionArea("fill"); onDismiss() } }
+        MenuRow(str.stretchToCanvas) { scope.launch { state.compositionArea("stretch"); onDismiss() } }
+        MenuRow(if (state.selected?.node?.get("clippingMask") == "true") str.releaseClippingMask else str.createClippingMask, enabled = state.canClip, divider = true) {
             state.toggleClippingMask()
             onDismiss()
         }
-        MenuRow("Convert to Outline", enabled = state.selected?.let { it.kind == "text" || (it.kind == "shape" && it.shape.isNotEmpty()) } == true) {
+        MenuRow(str.convertToOutline, enabled = state.selected?.let { it.kind == "text" || (it.kind == "shape" && it.shape.isNotEmpty()) } == true) {
             scope.launch { state.convertToOutline(); onDismiss() }
         }
         if (video != null) {
-            MenuRow("Extract Audio") {
+            MenuRow(str.extractAudio) {
                 state.extractAudio()
                 onDismiss()
             }
         }
-        if (state.selected?.soundUri != null && !MultiSelect.active) MenuRow("Mark Beats", enabled = !marking, busy = marking) {
-            marking = true
-            scope.launch {
-                val note = try {
-                    state.markBeats(context).let { if (it == 0) "No new beats found" else "$it ${if (it == 1) "beat" else "beats"} marked" }
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    e.message ?: "Beats could not be found"
-                }
-                Toast.makeText(context, note, Toast.LENGTH_SHORT).show()
-                onDismiss()
-            }
+        if (state.selected?.soundUri != null && !MultiSelect.active) MenuRow(str.markBeats) {
+            state.markBeatsOpen = true
+            onDismiss()
         }
-        if (media != null) MenuRow("Media Info") { mediaInfo = true }
+        if (media != null) MenuRow(str.mediaInfo) { mediaInfo = true }
         LabelColours(state, onDismiss)
     }
 }
@@ -244,13 +237,14 @@ internal object AboveLeft : PopupPositionProvider {
 
 @Composable
 internal fun TransformMenu(state: EditorState, tab: Int, onDismiss: () -> Unit) {
-    val name = listOf("Location", "Rotation", "Scale", "Skew")[tab]
+    val str = LocalStrings.current
+    val name = listOf(str.location, str.rotation, str.scale, str.skew)[tab]
     MenuPopup(AboveLeft, onDismiss, TransformOrigin(0f, 1f)) {
-        MenuRow("Reset $name") {
+        MenuRow(str.resetFormat(name)) {
             state.resetTransform(listOf(tab))
             onDismiss()
         }
-        MenuRow("Reset Transform", divider = true) {
+        MenuRow(str.resetTransform, divider = true) {
             state.resetTransform(listOf(0, 1, 2, 3))
             onDismiss()
         }
@@ -259,6 +253,7 @@ internal fun TransformMenu(state: EditorState, tab: Int, onDismiss: () -> Unit) 
 
 @Composable
 internal fun CopyPasteMenu(state: EditorState, onDismiss: () -> Unit) {
+    val str = LocalStrings.current
     val drop = with(LocalDensity.current) { 33.dp.roundToPx() }
     val position = remember(drop) { RightEdge { it.top + drop } }
     val layer = state.selected
@@ -268,35 +263,35 @@ internal fun CopyPasteMenu(state: EditorState, onDismiss: () -> Unit) {
     val context = LocalContext.current
     saved?.let { PresetSavedDialog(it, PresetStore(context), onDismiss); return }
     MenuPopup(position, onDismiss) {
-        MenuRow("Select All Layers", enabled = state.scene.layers.isNotEmpty(), icon = ChromeIcons.SelectAll) {
+        MenuRow(str.selectAllLayers, enabled = state.scene.layers.isNotEmpty(), icon = ChromeIcons.SelectAll) {
             state.selectedId = null
             MultiSelect.ids = state.scene.layers.map { it.id }.toSet()
             MultiSelect.active = true
             onDismiss()
         }
-        MenuRow(if (count == 1) "Duplicate Layer" else "Duplicate $count Layers", enabled = count > 0, icon = ChromeIcons.Duplicate) {
+        MenuRow(if (count == 1) str.duplicateLayer else str.duplicateLayersFormat(count), enabled = count > 0, icon = ChromeIcons.Duplicate) {
             state.duplicateChosen()
             onDismiss()
         }
-        MenuRow("Save Preset", enabled = layer != null && canSavePreset(layer), icon = ChromeIcons.SavePreset) {
+        MenuRow(str.savePreset, enabled = layer != null && canSavePreset(layer), icon = ChromeIcons.SavePreset) {
             saved = runCatching { state.savePreset(PresetStore(context)) }.getOrNull()
             if (saved == null) onDismiss()
         }
         MenuRow(
-            if (count == 1) "Copy Layer" else "Copy $count Layers", enabled = count > 0, icon = ChromeIcons.Copy,
-            subText = "(with its style)",
+            if (count == 1) str.copyLayer else str.copyLayersFormat(count), enabled = count > 0, icon = ChromeIcons.Copy,
+            subText = str.withItsStyle,
         ) {
             state.copySelected()
             onDismiss()
         }
-        MenuRow(if (state.pasteCount <= 1) "Paste Layer" else "Paste ${state.pasteCount} Layers", enabled = state.canPaste, icon = ChromeIcons.Paste) {
+        MenuRow(if (state.pasteCount <= 1) str.pasteLayer else str.pasteLayersFormat(state.pasteCount), enabled = state.canPaste, icon = ChromeIcons.Paste) {
             state.pasteLayer()
             onDismiss()
         }
-        MenuRow("Paste Style", enabled = layer != null && state.canPaste, icon = ChromeIcons.PasteStyle, trailing = ChromeIcons.ChevronRight) { styleOpen = true }
+        MenuRow(str.pasteStyle, enabled = layer != null && state.canPaste, icon = ChromeIcons.PasteStyle, trailing = ChromeIcons.ChevronRight) { styleOpen = true }
         if (state.scene.isElement) {
-            MenuRow("Set intro end", divider = true) { state.markIntroEnd(); onDismiss() }
-            MenuRow("Set outro start") { state.markOutroStart(); onDismiss() }
+            MenuRow(str.setIntroEnd, divider = true) { state.markIntroEnd(); onDismiss() }
+            MenuRow(str.setOutroStart) { state.markOutroStart(); onDismiss() }
         }
     }
     if (styleOpen) PasteStyleMenu(state) { styleOpen = false; onDismiss() }
@@ -399,6 +394,7 @@ internal fun ProjectSettingsPopup(state: EditorState, onDismiss: () -> Unit) {
 
 @Composable
 private fun SettingsPanel(state: EditorState, onDismiss: () -> Unit, modifier: Modifier) {
+    val str = LocalStrings.current
     val scene = state.scene
     val focus = LocalFocusManager.current
     val derived = aspectOf(scene.width, scene.height)
@@ -415,8 +411,27 @@ private fun SettingsPanel(state: EditorState, onDismiss: () -> Unit, modifier: M
         modifier.fillMaxWidth().height(if (scene.isElement) 400.dp else 330.dp).clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)).background(MenuBg)
             .pointerInput(Unit) { detectTapGestures { } },
     ) {
-        Box(Modifier.size(40.dp).clickable(onClick = onDismiss), Alignment.Center) {
-            Icon(ChromeIcons.Close, "Close", Modifier.size(24.dp), tint = Am.OnDark)
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Box(Modifier.size(48.dp).clickable(onClick = onDismiss), Alignment.Center) {
+                Icon(ChromeIcons.Close, str.close, Modifier.size(24.dp), tint = Am.OnDark)
+            }
+            Box(
+                Modifier
+                    .height(48.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .clickable {
+                        onDismiss()
+                        state.editorTutorialOpen = true
+                    }
+                    .padding(horizontal = 12.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(str.editorTutorial, color = Am.Accent, fontSize = 13.sp)
+            }
         }
         AspectRow(
             aspect,
@@ -431,49 +446,51 @@ private fun SettingsPanel(state: EditorState, onDismiss: () -> Unit, modifier: M
             },
         )
         Spacer(Modifier.height(10.dp))
-        SettingRow(if (scene.isElement) "Asset Resolution" else "Resolution") {
+        SettingRow(if (scene.isElement) str.assetResolution else str.resolution) {
             if (aspect == CUSTOM) {
                 CustomSize(scene.width, scene.height) { w, h -> change(width = w, height = h) }
             } else {
                 val ratio = Aspects.first { it.key == aspect }
                 Dropdown("${resolution}p") { close ->
                     Resolutions.forEachIndexed { i, (short, label) ->
-                        PickRow(label, divider = i < Resolutions.lastIndex) { resize(ratio, short); close() }
+                        PickRow(str.resolutionLabel(short, label), divider = i < Resolutions.lastIndex) { resize(ratio, short); close() }
                     }
                 }
             }
         }
         Spacer(Modifier.height(10.dp))
-        SettingRow("Frame Rate") {
-            Dropdown("${scene.fps} fps") { close ->
+        SettingRow(str.frameRate) {
+            Dropdown(str.fpsFormat(scene.fps)) { close ->
                 FrameRates.forEachIndexed { i, rate ->
-                    PickRow("$rate fps", divider = i < FrameRates.lastIndex) { change(fps = rate); close() }
+                    PickRow(str.fpsFormat(rate), divider = i < FrameRates.lastIndex) { change(fps = rate); close() }
                 }
             }
         }
         Spacer(Modifier.height(10.dp))
-        SettingRow("Background") {
+        SettingRow(str.background) {
             val shown = Backgrounds.firstOrNull { it.argb == scene.bgColor || (it.argb ushr 24 == 0 && scene.bgColor ushr 24 == 0) }
-            Dropdown(shown?.name ?: "Custom", swatch = scene.bgColor) { close ->
+            Dropdown(shown?.let { str.backgroundLabel(it.name) } ?: str.custom, swatch = scene.bgColor) { close ->
                 Backgrounds.forEachIndexed { i, choice ->
-                    PickRow(choice.name, swatch = choice.argb, divider = i < Backgrounds.lastIndex) { change(bgColor = choice.argb); close() }
+                    PickRow(str.backgroundLabel(choice.name), swatch = choice.argb, divider = i < Backgrounds.lastIndex) { change(bgColor = choice.argb); close() }
                 }
             }
         }
         if (scene.isElement) {
             Spacer(Modifier.height(10.dp))
-            SettingRow("Precompose") {
-                Dropdown(PrecomposeOptions.firstOrNull { it.first == scene.precompose }?.second ?: PrecomposeOptions[0].second) { close ->
+            SettingRow(str.precompose) {
+                val cur = PrecomposeOptions.firstOrNull { it.first == scene.precompose } ?: PrecomposeOptions[0]
+                Dropdown(str.precomposeLabel(cur.first, cur.second)) { close ->
                     PrecomposeOptions.forEachIndexed { i, (value, label) ->
-                        PickRow(label, divider = i < PrecomposeOptions.lastIndex) { state.setElementOption("precompose", value); close() }
+                        PickRow(str.precomposeLabel(value, label), divider = i < PrecomposeOptions.lastIndex) { state.setElementOption("precompose", value); close() }
                     }
                 }
             }
             Spacer(Modifier.height(10.dp))
-            SettingRow("Re-timing") {
-                Dropdown(RetimingOptions.firstOrNull { it.first == scene.retime }?.second ?: RetimingOptions[0].second) { close ->
+            SettingRow(str.retiming) {
+                val cur = RetimingOptions.firstOrNull { it.first == scene.retime } ?: RetimingOptions[0]
+                Dropdown(str.retimingLabel(cur.first, cur.second)) { close ->
                     RetimingOptions.forEachIndexed { i, (value, label) ->
-                        PickRow(label, divider = i < RetimingOptions.lastIndex) { state.setElementOption("retime", value); close() }
+                        PickRow(str.retimingLabel(value, label), divider = i < RetimingOptions.lastIndex) { state.setElementOption("retime", value); close() }
                     }
                 }
             }
@@ -483,6 +500,7 @@ private fun SettingsPanel(state: EditorState, onDismiss: () -> Unit, modifier: M
 
 @Composable
 private fun AspectRow(selected: String, onPick: (Aspect) -> Unit, onCustom: () -> Unit) {
+    val str = LocalStrings.current
     Row(Modifier.padding(start = 22.dp).height(56.dp), verticalAlignment = Alignment.CenterVertically) {
         Aspects.forEach { a ->
             AspectButton(a.boxW, a.boxH, a.key == selected, onClick = { onPick(a) }) {
@@ -491,7 +509,7 @@ private fun AspectRow(selected: String, onPick: (Aspect) -> Unit, onCustom: () -
         }
         val custom = selected == CUSTOM
         AspectButton(31.dp, 31.dp, custom, onClick = onCustom) {
-            Icon(ChromeIcons.Pencil, "Custom aspect ratio", Modifier.size(16.dp), tint = if (custom) Am.OnAccent else Am.HomeDim)
+            Icon(ChromeIcons.Pencil, str.customAspectRatio, Modifier.size(16.dp), tint = if (custom) Am.OnAccent else Am.HomeDim)
         }
     }
 }

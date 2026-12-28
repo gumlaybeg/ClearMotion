@@ -19,28 +19,30 @@ import androidx.compose.ui.unit.dp
 import app.clearmotion.editor.EditorState
 import app.clearmotion.editor.skipBack
 import app.clearmotion.editor.skipForward
+import app.clearmotion.ui.i18n.LocalStrings
 import app.clearmotion.ui.theme.Am
 import app.clearmotion.ui.theme.Presence
 
 @Composable
 fun PlayBar(state: EditorState, modifier: Modifier = Modifier) {
+    val str = LocalStrings.current
     var menuOpen by remember { mutableStateOf(false) }
     Row(modifier.background(Am.TimelineBg)) {
         val cell = Modifier.weight(1f).fillMaxHeight()
-        BarButton(ChromeIcons.Undo, "Undo", cell, enabled = state.canUndo) { state.undo() }
-        BarButton(ChromeIcons.Redo, "Redo", cell, enabled = state.canRedo) { state.redo() }
-        BarButton(ChromeIcons.SkipBack, "Skip back", cell) { state.skipBack() }
+        BarButton(ChromeIcons.Undo, str.undo, cell, enabled = state.canUndo) { state.undo() }
+        BarButton(ChromeIcons.Redo, str.redo, cell, enabled = state.canRedo) { state.redo() }
+        BarButton(ChromeIcons.SkipBack, str.skipBack, cell) { state.skipBack() }
         val settings = state.settings
         BarButton(
             if (state.playing) ChromeIcons.Pause else if (settings.loopingPlay) ChromeIcons.PlayRepeat else ChromeIcons.Play,
-            if (state.playing) "Pause" else "Play", cell,
+            if (state.playing) str.pause else str.play, cell,
             onLongClick = if (state.playing) null else ({ settings.loopingPlay = !settings.loopingPlay }),
         ) { state.playing = !state.playing }
-        BarButton(ChromeIcons.SkipForward, "Skip forward", cell) { state.skipForward() }
-        BarButton(ChromeIcons.CopyPaste, "Copy and paste", cell) { menuOpen = true }
+        BarButton(ChromeIcons.SkipForward, str.skipForward, cell) { state.skipForward() }
+        BarButton(ChromeIcons.CopyPaste, str.copyAndPaste, cell) { menuOpen = true }
         Box(cell) {
             BarButton(
-                if (state.previewPanelOpen) ChromeIcons.PreviewModeOpen else ChromeIcons.PreviewMode, "Preview mode", Modifier.fillMaxSize(),
+                if (state.previewPanelOpen) ChromeIcons.PreviewModeOpen else ChromeIcons.PreviewMode, str.previewMode, Modifier.fillMaxSize(),
                 iconSize = DpSize(24.dp, 36.dp),
             ) { state.previewPanelOpen = !state.previewPanelOpen }
             if (state.cameraMode && !state.previewPanelOpen) Icon(ChromeIcons.PreviewCamera, null, Modifier.align(Alignment.Center).size(20.dp, 37.dp), tint = Am.Accent)

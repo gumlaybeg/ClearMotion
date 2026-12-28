@@ -42,6 +42,7 @@ import app.clearmotion.editor.addAudio
 import app.clearmotion.model.MediaDeclaration
 import app.clearmotion.platform.LocalContext
 import app.clearmotion.platform.Speech
+import app.clearmotion.ui.i18n.LocalStrings
 import app.clearmotion.ui.theme.Am
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -57,6 +58,7 @@ private var lastPitch = 100
 
 @Composable
 internal fun VoiceSheet(state: EditorState, onClose: () -> Unit) {
+    val str = LocalStrings.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val speech = remember { Speech(context) }
@@ -78,18 +80,18 @@ internal fun VoiceSheet(state: EditorState, onClose: () -> Unit) {
 
     fun add() {
         val chosen = voice ?: return
-        if (text.isBlank()) { message = "Type something to read"; return }
+        if (text.isBlank()) { message = str.typeSomethingToRead; return }
         message = ""
         lastText = text; lastVoice = chosen.id; lastSpeed = speed; lastPitch = pitch
         job = scope.launch {
             try {
                 val uri = speech.toFile(text.trim(), chosen, speed / 100f, pitch / 100f)
-                val media = checkNotNull(audioDeclaration(context, uri)) { "The voice could not be read back" }
+                val media = checkNotNull(audioDeclaration(context, uri)) { str.voiceReadBackFailed }
                 state.addAudio(MediaDeclaration(media.node.with("title", text.trim().take(40).trim())))
                 onClose()
             }
-            catch (_: CancellationException) { message = "Cancelled" }
-            catch (e: Exception) { message = e.message ?: "Unable to make the voice" }
+            catch (_: CancellationException) { message = str.cancelled }
+            catch (e: Exception) { message = e.message ?: str.unableToMakeVoice }
             finally { job = null }
         }
     }
@@ -100,40 +102,40 @@ internal fun VoiceSheet(state: EditorState, onClose: () -> Unit) {
             Box(Modifier.fillMaxSize().clickable(interactionSource = null, indication = null) { dismiss() }.systemBarsPadding().imePadding(), Alignment.BottomCenter) {
                 Column(Modifier.fillMaxWidth().clip(SheetShape).background(Am.Panel).clickable(interactionSource = null, indication = null) {}.padding(horizontal = 16.dp)) {
                     Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("Text to Speech", Modifier.weight(1f), color = Am.OnDark, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                        BarButton(ChromeIcons.Close, "Close", Modifier.size(40.dp), onClick = ::dismiss)
+                        Text(str.textToSpeech, Modifier.weight(1f), color = Am.OnDark, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                        BarButton(ChromeIcons.Close, str.close, Modifier.size(40.dp), onClick = ::dismiss)
                     }
                     Box(Modifier.fillMaxWidth().height(112.dp).clip(RoundedCorner).background(Am.Field).padding(10.dp)) {
                         BasicTextField(
                             text, { text = it.take(Speech.MAX_CHARS) }, Modifier.fillMaxSize(),
                             textStyle = TextStyle(color = Am.OnDark, fontSize = 15.sp), cursorBrush = SolidColor(Am.Accent),
                         )
-                        if (text.isEmpty()) Text("Type what the voice says", color = Am.OnDarkDim, fontSize = 15.sp)
+                        if (text.isEmpty()) Text(str.typeWhatVoiceSays, color = Am.OnDarkDim, fontSize = 15.sp)
                     }
                     Box {
-                        Line("Language", Modifier.clickable(enabled = languages.isNotEmpty()) { menu = "language" }) { Picked(voice?.language) }
+                        Line(str.language, Modifier.clickable(enabled = languages.isNotEmpty()) { menu = "language" }) { Picked(voice?.language) }
                         if (menu == "language") ChoiceList(languages, { menu = null }) { i ->
                             voiceId = all.first { it.language == languages[i] }.id
                         }
                     }
                     Box {
-                        Line("Voice", Modifier.clickable(enabled = inLanguage.isNotEmpty()) { menu = "voice" }) { Picked(voice?.name) }
+                        Line(str.voice, Modifier.clickable(enabled = inLanguage.isNotEmpty()) { menu = "voice" }) { Picked(voice?.name) }
                         if (menu == "voice") ChoiceList(inLanguage.map { it.name }, { menu = null }) { voiceId = inLanguage[it].id }
                     }
-                    Line("Speed") { Steps(speed, 50..200, 10, "$speed%") { speed = it } }
-                    Line("Pitch") { Steps(pitch, 50..200, 10, "$pitch%") { pitch = it } }
+                    Line(str.speed) { Steps(speed, 50..200, 10, "$speed%") { speed = it } }
+                    Line(str.pitch) { Steps(pitch, 50..200, 10, "$pitch%") { pitch = it } }
                     Column(Modifier.fillMaxWidth().height(100.dp).padding(vertical = 12.dp)) {
                         val note = when {
                             message.isNotEmpty() -> message
-                            voices == null -> "Loading voices…"
-                            all.isEmpty() -> "No offline voices on this device"
-                            job != null -> "Making the voice…"
+                            voices == null -> str.loadingVoices
+                            all.isEmpty() -> str.noOfflineVoices
+                            job != null -> str.makingVoice
                             else -> ""
                         }
                         Text(note, Modifier.fillMaxWidth().height(36.dp), color = if (message.isNotEmpty()) Warning else Am.OnDarkDim, fontSize = 13.sp, lineHeight = 17.sp, maxLines = 2)
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Action("Preview", Modifier.weight(1f)) { voice?.let { if (text.isNotBlank()) speech.preview(text.trim(), it, speed / 100f, pitch / 100f) } }
-                            Action(if (job != null) "Cancel" else "Add", Modifier.weight(1f), primary = true) { job?.cancel() ?: add() }
+                            Action(str.preview, Modifier.weight(1f)) { voice?.let { if (text.isNotBlank()) speech.preview(text.trim(), it, speed / 100f, pitch / 100f) } }
+                            Action(if (job != null) str.cancel else str.add, Modifier.weight(1f), primary = true) { job?.cancel() ?: add() }
                         }
                     }
                 }

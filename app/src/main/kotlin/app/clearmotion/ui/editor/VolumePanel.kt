@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Alignment
@@ -30,6 +31,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.clearmotion.audio.GainRef
@@ -45,6 +48,7 @@ import app.clearmotion.ui.editor.panels.EasingPanel
 import app.clearmotion.ui.editor.panels.PanelIcon
 import app.clearmotion.ui.editor.panels.dimmed
 import app.clearmotion.ui.editor.panels.px
+import app.clearmotion.ui.i18n.LocalStrings
 import app.clearmotion.ui.theme.Am
 import kotlin.math.roundToInt
 
@@ -67,12 +71,13 @@ internal fun VolumePanel(state: EditorState, modifier: Modifier = Modifier) {
         EasingPanel(state, modifier)
         return
     }
+    val str = LocalStrings.current
     val percent = (layer.gain * 100).roundToInt()
     Column(modifier.background(Am.Panel).padding(start = 62.px, top = 42.px, end = 62.px)) {
         Row(Modifier.fillMaxWidth().height(107.px).clip(BarShape).background(Am.Button)) {
             Spacer(Modifier.weight(1f))
             Box(Modifier.width(183.px).fillMaxHeight().clickable { state.volumeOpen = false }, Alignment.Center) {
-                Icon(AudioIcons.Speaker, "Volume", Modifier.size(32.dp), tint = VolumeGreen)
+                Icon(AudioIcons.Speaker, str.volume, Modifier.size(32.dp), tint = VolumeGreen)
                 Canvas(Modifier.align(Alignment.BottomStart).padding(start = 14.px, bottom = 14.px).size(4.dp)) {
                     drawPath(Path().apply { moveTo(0f, 0f); lineTo(0f, size.height); lineTo(size.width, size.height); close() }, Am.OnDark.copy(alpha = 0.3f))
                 }
@@ -91,10 +96,12 @@ internal fun VolumePanel(state: EditorState, modifier: Modifier = Modifier) {
                 Spacer(Modifier.width(65.px))
                 Icon(AudioIcons.Level, null, Modifier.size(15.dp, 12.dp), tint = Am.OnDark.copy(alpha = 0.5f))
                 Spacer(Modifier.width(23.px))
-                VolumeSlider(percent, state, Modifier.width(440.px).height(113.px))
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                    VolumeSlider(percent, state, Modifier.width(440.px).height(113.px))
+                }
                 Spacer(Modifier.width(23.px))
                 Box(Modifier.width(158.px).height(101.px).clip(RoundedCornerShape(4.dp)).background(ValueBox).clickable {
-                    state.keypad = KeypadRequest(listOf(KeypadField("Volume", layer.gain * 100)), 0) { values ->
+                    state.keypad = KeypadRequest(listOf(KeypadField(str.volume, layer.gain * 100)), 0) { values ->
                         state.setGain(values[0].coerceIn(0f, MAX_GAIN * 100) / 100f)
                     }
                 }, Alignment.Center) {

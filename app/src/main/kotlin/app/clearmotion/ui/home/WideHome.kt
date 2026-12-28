@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.clearmotion.library.ProjectInfo
 import app.clearmotion.ui.editor.ChromeIcons
+import app.clearmotion.ui.i18n.LocalStrings
 import app.clearmotion.ui.theme.Am
 import app.clearmotion.ui.theme.Motion
 import app.clearmotion.ui.theme.pressScale
@@ -52,26 +53,27 @@ internal fun WideHeader(
     onNew: () -> Unit,
     onTarget: (id: String, bounds: Rect) -> Unit = { _, _ -> },
 ) {
+    val s = LocalStrings.current
     Row(Modifier.fillMaxWidth().height(72.dp).padding(horizontal = 20.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-        Text("Clear Motion", color = Am.HomeTitle, fontSize = 22.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+        Text(s.appName, color = Am.HomeTitle, fontSize = 22.sp, fontWeight = FontWeight.Medium, maxLines = 1)
         Spacer(Modifier.width(16.dp))
         Row(
             Modifier.onGloballyPositioned { onTarget("browse", it.boundsInRoot()) },
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Chip("Projects", page == 0 && tab == 0) { onTab(0, 0) }
-            Chip("Assets", page == 0 && tab == 1) { onTab(0, 1) }
+            Chip(s.projects, page == 0 && tab == 0) { onTab(0, 0) }
+            Chip(s.assets, page == 0 && tab == 1) { onTab(0, 1) }
         }
         Chip(
-            "Templates",
+            s.templates,
             page == 1,
             modifier = Modifier.onGloballyPositioned { onTarget("templates", it.boundsInRoot()) },
         ) { onTab(1, tab) }
         Spacer(Modifier.weight(1f))
-        HeaderButton("New project", HomeIcons.Plus, Am.Accent, Am.OnAccent, Modifier.onGloballyPositioned { onTarget("create", it.boundsInRoot()) }, onNew)
-        if (onReceive != null) HeaderButton("Receive from phone", HomeIcons.Receive, Am.Navy, Am.OnNavyAccent, onClick = onReceive)
-        HeaderButton("Settings", ChromeIcons.Gear, Am.Card, Am.HomeTitle, Modifier.onGloballyPositioned { onTarget("settings", it.boundsInRoot()) }, onSettings)
+        HeaderButton(s.newProject, HomeIcons.Plus, Am.Accent, Am.OnAccent, Modifier.onGloballyPositioned { onTarget("create", it.boundsInRoot()) }, onNew)
+        if (onReceive != null) HeaderButton(s.receiveFromPhone, HomeIcons.Receive, Am.Navy, Am.OnNavyAccent, onClick = onReceive)
+        HeaderButton(s.settings, ChromeIcons.Gear, Am.Card, Am.HomeTitle, Modifier.onGloballyPositioned { onTarget("settings", it.boundsInRoot()) }, onSettings)
     }
 }
 

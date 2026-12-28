@@ -56,6 +56,7 @@ import app.clearmotion.library.ProjectStore
 import app.clearmotion.library.SavedPreset
 import app.clearmotion.library.SavedTemplate
 import app.clearmotion.library.TemplateStore
+import app.clearmotion.ui.i18n.LocalStrings
 import app.clearmotion.ui.theme.Am
 import app.clearmotion.ui.theme.animatedColor
 import app.clearmotion.ui.theme.enterFade
@@ -70,6 +71,7 @@ private val FactText get() = Am.HomeFaint
 
 @Composable
 fun TemplatesTab(projects: ProjectStore, version: Int, onTemplate: (String) -> Unit, onProject: (String) -> Unit, modifier: Modifier = Modifier) {
+    val s = LocalStrings.current
     val context = LocalContext.current
     val templates = remember { TemplateStore(context) }
     val presets = remember { PresetStore(context) }
@@ -85,13 +87,13 @@ fun TemplatesTab(projects: ProjectStore, version: Int, onTemplate: (String) -> U
     Column(modifier.fillMaxSize()) {
         Spacer(Modifier.height(24.dp))
         Row(Modifier.padding(start = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            SubChip("My Templates", sub == 0) { sub = 0; menu = null }
-            SubChip("My Presets", sub == 1) { sub = 1; menu = null }
+            SubChip(s.myTemplates, sub == 0) { sub = 0; menu = null }
+            SubChip(s.myPresets, sub == 1) { sub = 1; menu = null }
         }
         Spacer(Modifier.height(13.dp))
         Box(Modifier.weight(1f).fillMaxWidth()) {
             if (sub == 0) {
-                if (savedTemplates.isEmpty()) EmptyText("No templates")
+                if (savedTemplates.isEmpty()) EmptyText(s.noTemplates)
                 LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 28.dp)) {
                     items(savedTemplates, key = { it.id }) { t ->
                         TemplateCard(
@@ -101,17 +103,17 @@ fun TemplatesTab(projects: ProjectStore, version: Int, onTemplate: (String) -> U
                                 scope.launch { onProject(withContext(Dispatchers.IO) { templates.createProject(t.scene, projects) }) }
                             },
                             onRename = { menu = null; renaming = t.id to t.title },
-                            onDelete = { menu = null; confirm = "Delete this template?" to { templates.delete(t.id); rev++ } },
+                            onDelete = { menu = null; confirm = s.deleteTemplateQuestion to { templates.delete(t.id); rev++ } },
                         )
                     }
                 }
             } else {
-                if (savedPresets.isEmpty()) EmptyText("No presets")
+                if (savedPresets.isEmpty()) EmptyText(s.noPresets)
                 Column(Modifier.fillMaxSize()) {
                     if (savedPresets.isNotEmpty()) Row(Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Spacer(Modifier.weight(1f))
                         Text(
-                            "Delete all", Modifier.clickable { confirm = "Delete all presets?" to { presets.deleteAll(); rev++ } }.padding(vertical = 12.dp),
+                            s.deleteAll, Modifier.clickable { confirm = s.deleteAllPresetsQuestion to { presets.deleteAll(); rev++ } }.padding(vertical = 12.dp),
                             color = Am.HomeTitle, fontSize = 15.sp,
                         )
                     }
@@ -121,8 +123,8 @@ fun TemplatesTab(projects: ProjectStore, version: Int, onTemplate: (String) -> U
                                 Text(p.title, Modifier.weight(1f).padding(start = 16.dp), color = Am.HomeTitle, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Menu(
                                     menu == p.id, { menu = if (it) p.id else null },
-                                    "Rename" to HomeIcons.Pencil to { menu = null; renaming = p.id to p.title },
-                                    "Delete" to HomeIcons.Delete to { menu = null; confirm = "Delete this preset?" to { presets.delete(p.id); rev++ } },
+                                    s.rename to HomeIcons.Pencil to { menu = null; renaming = p.id to p.title },
+                                    s.delete to HomeIcons.Delete to { menu = null; confirm = s.deletePresetQuestion to { presets.delete(p.id); rev++ } },
                                 )
                             }
                         }
@@ -144,8 +146,8 @@ fun TemplatesTab(projects: ProjectStore, version: Int, onTemplate: (String) -> U
         AlertDialog(
             onDismissRequest = { confirm = null },
             title = { Text(title, color = Am.HomeTitle) },
-            dismissButton = { TextButton({ confirm = null }) { Text("Cancel", color = Am.HomeTitle) } },
-            confirmButton = { TextButton({ confirm = null; action() }) { Text("Delete", color = Am.HomeTitle) } },
+            dismissButton = { TextButton({ confirm = null }) { Text(s.cancel, color = Am.HomeTitle) } },
+            confirmButton = { TextButton({ confirm = null; action() }) { Text(s.delete, color = Am.HomeTitle) } },
             containerColor = Am.Card,
         )
     }
@@ -205,9 +207,9 @@ private fun TemplateCard(
         }
         Menu(
             menuOpen, onMenu,
-            "Open as project" to HomeIcons.Select to onProject,
-            "Rename" to HomeIcons.Pencil to onRename,
-            "Delete" to HomeIcons.Delete to onDelete,
+            LocalStrings.current.openAsProject to HomeIcons.Select to onProject,
+            LocalStrings.current.rename to HomeIcons.Pencil to onRename,
+            LocalStrings.current.delete to HomeIcons.Delete to onDelete,
         )
     }
 }
@@ -224,7 +226,7 @@ private fun Fact(icon: ImageVector, text: String) {
 @Composable
 private fun Menu(open: Boolean, onOpen: (Boolean) -> Unit, vararg rows: Pair<Pair<String, ImageVector>, () -> Unit>) {
     Box {
-        Box(Modifier.size(48.dp).clickable { onOpen(true) }, contentAlignment = Alignment.Center) { Icon(HomeIcons.More, "More", Modifier.size(24.dp), tint = Grey) }
+        Box(Modifier.size(48.dp).clickable { onOpen(true) }, contentAlignment = Alignment.Center) { Icon(HomeIcons.More, LocalStrings.current.more, Modifier.size(24.dp), tint = Grey) }
         Box(Modifier.align(Alignment.BottomEnd).offset(y = 8.dp)) {
             RefMenu(open, { onOpen(false) }, Am.Card, RoundedCornerShape(14.dp), Modifier.width(246.dp)) {
                 for ((label, action) in rows) {
@@ -248,17 +250,18 @@ internal fun rememberFileBitmap(file: File?, key: Any?): ImageBitmap? {
 
 @Composable
 private fun RenameDialog(title: String, onDone: (String) -> Unit, onDismiss: () -> Unit) {
+    val s = LocalStrings.current
     var text by remember { mutableStateOf(title) }
     AlertDialog(
-        onDismissRequest = onDismiss, title = { Text("Rename", color = Am.HomeTitle) },
+        onDismissRequest = onDismiss, title = { Text(s.rename, color = Am.HomeTitle) },
         text = {
             BasicTextField(
                 text, { text = it }, Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp)).background(Am.HomeBg).padding(12.dp),
                 textStyle = TextStyle(color = Am.HomeTitle, fontSize = 16.sp), singleLine = true, cursorBrush = SolidColor(Am.HomeTitle),
             )
         },
-        confirmButton = { TextButton({ onDone(text.ifBlank { title }) }) { Text("Done", color = Am.HomeTitle) } },
-        dismissButton = { TextButton(onDismiss) { Text("Cancel", color = Am.HomeTitle) } },
+        confirmButton = { TextButton({ onDone(text.ifBlank { title }) }) { Text(s.done, color = Am.HomeTitle) } },
+        dismissButton = { TextButton(onDismiss) { Text(s.cancel, color = Am.HomeTitle) } },
         containerColor = Am.Card,
     )
 }

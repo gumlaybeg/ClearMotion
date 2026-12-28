@@ -23,6 +23,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -37,8 +38,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.clearmotion.editor.EditorState
@@ -49,6 +52,8 @@ import app.clearmotion.model.ShapeCatalog
 import app.clearmotion.model.ShapeParam
 import app.clearmotion.model.ShapeParam.Kind
 import app.clearmotion.model.formatFloats
+import app.clearmotion.ui.i18n.LocalStrings
+import app.clearmotion.ui.i18n.shapeParamLabel
 import app.clearmotion.ui.theme.Am
 import kotlin.math.abs
 import kotlin.math.pow
@@ -87,9 +92,9 @@ private class ShapeEdit(val state: EditorState, val layer: Layer, val param: Sha
 
     fun show(v: Float) = formatFixed(v, param.decimals) + if (param.kind == Kind.Angle) "º" else ""
 
-    fun openKeypad(box: Int) {
+    fun openKeypad(box: Int, localizedLabel: String) {
         val pair = param.kind == Kind.Size || param.kind == Kind.Point
-        val fields = if (pair) listOf(KeypadField("X", values[0]), KeypadField("Y", values[1])) else listOf(KeypadField(param.label, values[0]))
+        val fields = if (pair) listOf(KeypadField("X", values[0]), KeypadField("Y", values[1])) else listOf(KeypadField(localizedLabel, values[0]))
         state.keypad = KeypadRequest(fields, if (pair) box else 0) { v ->
             val entered = FloatArray(v.size) { if (param.kind == Kind.Count) v[it].roundToInt().coerceAtLeast(MIN_COUNT).toFloat() else v[it] }
             state.editSelected { it.withProp(param.prop, param.kind.type, formatFloats(entered)) }
@@ -114,7 +119,7 @@ private fun LabelTile(edit: ShapeEdit, active: Boolean, topPad: Dp, onActivate: 
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            edit.param.label, Modifier.padding(horizontal = 1.dp), color = if (active) Am.Accent else Am.OnDark, fontSize = 10.5.sp,
+            LocalStrings.current.shapeParamLabel(edit.param.label), Modifier.padding(horizontal = 1.dp), color = if (active) Am.Accent else Am.OnDark, fontSize = 10.5.sp,
             lineHeight = 13.sp, maxLines = 1, softWrap = false, textAlign = TextAlign.Center,
         )
     }
@@ -133,21 +138,24 @@ private fun ValueTile(text: String, topPad: Dp, onClick: () -> Unit) {
 @Composable
 private fun NumberRow(edit: ShapeEdit, active: Boolean, onActivate: () -> Unit) {
     val param = edit.param
+    val label = LocalStrings.current.shapeParamLabel(param.label)
     Row(Modifier.fillMaxWidth().height(160.px)) {
         Spacer(Modifier.width(8.px))
         LabelTile(edit, active, RowTop, onActivate)
-        RulerSpinner(
-            PanelGreen,
-            onDrag = { dx -> edit.change(0) { step(param.kind, it, dx, param.decimals) } },
-            onEnd = { edit.state.endGesture() },
-            modifier = Modifier.weight(1f).height(158.px),
-            onStart = onActivate,
-            tickSpacing = 5.33.dp,
-        )
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            RulerSpinner(
+                PanelGreen,
+                onDrag = { dx -> edit.change(0) { step(param.kind, it, dx, param.decimals) } },
+                onEnd = { edit.state.endGesture() },
+                modifier = Modifier.weight(1f).height(158.px),
+                onStart = onActivate,
+                tickSpacing = 5.33.dp,
+            )
+        }
         Spacer(Modifier.width(3.px))
         ValueTile(edit.show(edit.values[0]), RowTop) {
             onActivate()
-            edit.openKeypad(0)
+            edit.openKeypad(0, label)
         }
         Spacer(Modifier.width(6.px))
     }
@@ -156,22 +164,25 @@ private fun NumberRow(edit: ShapeEdit, active: Boolean, onActivate: () -> Unit) 
 @Composable
 private fun PairRow(edit: ShapeEdit, active: Boolean, onActivate: () -> Unit) {
     val param = edit.param
+    val label = LocalStrings.current.shapeParamLabel(param.label)
     var box by remember(edit.layer.id, param.prop) { mutableIntStateOf(0) }
     Row(Modifier.fillMaxWidth().height(160.px)) {
         Spacer(Modifier.width(8.px))
         LabelTile(edit, active, RowTop, onActivate)
-        RulerSpinner(
-            PanelGreen,
-            onDrag = { dx -> edit.change(box) { step(param.kind, it, dx, param.decimals) } },
-            onEnd = { edit.state.endGesture() },
-            modifier = Modifier.weight(1f).height(158.px),
-            onStart = onActivate,
-            tickSpacing = 5.33.dp,
-        )
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            RulerSpinner(
+                PanelGreen,
+                onDrag = { dx -> edit.change(box) { step(param.kind, it, dx, param.decimals) } },
+                onEnd = { edit.state.endGesture() },
+                modifier = Modifier.weight(1f).height(158.px),
+                onStart = onActivate,
+                tickSpacing = 5.33.dp,
+            )
+        }
         Column(Modifier.width(37.px).padding(top = 19.px), Arrangement.spacedBy(6.px)) {
-            for (label in listOf("X:", "Y:")) {
+            for (axis in listOf("X:", "Y:")) {
                 Box(Modifier.height(57.px), contentAlignment = Alignment.CenterStart) {
-                    Text(label, color = AxisLabel, fontSize = 10.sp, maxLines = 1, softWrap = false)
+                    Text(axis, color = AxisLabel, fontSize = 10.sp, maxLines = 1, softWrap = false)
                 }
             }
         }
@@ -182,7 +193,7 @@ private fun PairRow(edit: ShapeEdit, active: Boolean, onActivate: () -> Unit) {
                     Modifier.fillMaxWidth().height(57.px).clip(PanelShape).background(if (on) PanelDark else Am.PanelInset).clickable {
                         box = i
                         onActivate()
-                        edit.openKeypad(i)
+                        edit.openKeypad(i, label)
                     },
                     contentAlignment = Alignment.CenterEnd,
                 ) {
@@ -196,25 +207,28 @@ private fun PairRow(edit: ShapeEdit, active: Boolean, onActivate: () -> Unit) {
 
 @Composable
 private fun CountRow(edit: ShapeEdit, active: Boolean, onActivate: () -> Unit) {
+    val label = LocalStrings.current.shapeParamLabel(edit.param.label)
     val top = 8.px
     val value = edit.values[0].roundToInt().coerceIn(MIN_COUNT, MAX_COUNT)
     Row(Modifier.fillMaxWidth().height(144.px)) {
         Spacer(Modifier.width(8.px))
         LabelTile(edit, active, top, onActivate)
         Spacer(Modifier.width(23.px))
-        CountSlider(
-            value,
-            onValue = { n ->
-                onActivate()
-                edit.change(0) { n.toFloat() }
-            },
-            onEnd = { edit.state.endGesture() },
-            Modifier.width(483.px).fillMaxHeight(),
-        )
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            CountSlider(
+                value,
+                onValue = { n ->
+                    onActivate()
+                    edit.change(0) { n.toFloat() }
+                },
+                onEnd = { edit.state.endGesture() },
+                Modifier.width(483.px).fillMaxHeight(),
+            )
+        }
         Spacer(Modifier.width(23.px))
         ValueTile(edit.show(edit.values[0]), top) {
             onActivate()
-            edit.openKeypad(0)
+            edit.openKeypad(0, label)
         }
         Spacer(Modifier.width(6.px))
     }
@@ -268,7 +282,7 @@ private fun CountSlider(value: Int, onValue: (Int) -> Unit, onEnd: () -> Unit, m
 private fun ToggleRow(edit: ShapeEdit) {
     Row(Modifier.fillMaxWidth().height(104.px), verticalAlignment = Alignment.CenterVertically) {
         Spacer(Modifier.width(23.px))
-        Text(edit.param.label, Modifier.weight(1f), color = Am.OnDark, fontSize = 14.5.sp, maxLines = 1)
+        Text(LocalStrings.current.shapeParamLabel(edit.param.label), Modifier.weight(1f), color = Am.OnDark, fontSize = 14.5.sp, maxLines = 1)
         Canvas(Modifier.size(132.px, 68.px).clickable { edit.flip() }) {
             val u = 1.px.toPx()
             val on = edit.isOn

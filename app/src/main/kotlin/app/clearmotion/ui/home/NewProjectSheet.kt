@@ -68,6 +68,10 @@ import app.clearmotion.library.AppSettings
 import app.clearmotion.library.NewProjectChoice
 import app.clearmotion.library.ProjectStore
 import app.clearmotion.model.Scene
+import app.clearmotion.ui.i18n.LocalStrings
+import app.clearmotion.ui.i18n.Strings
+import app.clearmotion.ui.i18n.backgroundLabel
+import app.clearmotion.ui.i18n.resolutionLabel
 import app.clearmotion.ui.theme.Am
 import app.clearmotion.ui.theme.Motion
 import app.clearmotion.ui.theme.animatedColor
@@ -108,9 +112,9 @@ private val Aspects = listOf(
 
 private const val CUSTOM = "custom"
 
-private class Form(saved: NewProjectChoice, val titles: List<String>) {
+private class Form(saved: NewProjectChoice, val titles: List<String>, private val s: Strings) {
     var element by mutableStateOf(false)
-    var name by mutableStateOf(defaultName(false, titles))
+    var name by mutableStateOf(defaultName(false, titles, s))
     var aspect by mutableStateOf(saved.aspect)
     var resolution by mutableIntStateOf(saved.resolution)
     var customW by mutableStateOf(saved.customWidth.toString())
@@ -130,7 +134,7 @@ private class Form(saved: NewProjectChoice, val titles: List<String>) {
 
     fun switchType(on: Boolean) {
         if (on == element) return
-        if (name == defaultName(element, titles)) name = defaultName(on, titles)
+        if (name == defaultName(element, titles, s)) name = defaultName(on, titles, s)
         element = on
     }
 
@@ -158,7 +162,7 @@ private class Form(saved: NewProjectChoice, val titles: List<String>) {
 
     fun scene(): Scene {
         val (w, h) = size
-        val title = name.trim().ifEmpty { defaultName(element, titles) }
+        val title = name.trim().ifEmpty { defaultName(element, titles, s) }
         val scene = Scene.create(title, w, h, fps, if (element) 0 else background)
         return if (element) Scene(scene.node.with("type", "element")) else scene
     }
@@ -166,10 +170,16 @@ private class Form(saved: NewProjectChoice, val titles: List<String>) {
 
 private fun side(text: String) = text.toIntOrNull()?.coerceIn(MIN_SIDE, MAX_SIDE) ?: MIN_SIDE
 
-private fun defaultName(element: Boolean, titles: List<String>): String {
-    if (element) return "New Asset"
-    val highest = titles.mapNotNull { Regex("""New Project (\d+)""").matchEntire(it)?.groupValues?.get(1)?.toIntOrNull() }.maxOrNull()
-    return "New Project ${(highest ?: titles.size) + 1}"
+private fun defaultName(element: Boolean, titles: List<String>, s: Strings): String {
+    if (element) return s.newAsset
+    val pattern = Regex("""New Project (\d+)""")
+    val prefix = s.newProjectFormat(0).substringBefore("0")
+    val locPattern = if (prefix.isNotEmpty() && prefix != "New Project ") Regex("${Regex.escape(prefix)}(\\d+)") else null
+    val highest = titles.mapNotNull { t ->
+        pattern.matchEntire(t)?.groupValues?.get(1)?.toIntOrNull()
+            ?: locPattern?.matchEntire(t)?.groupValues?.get(1)?.toIntOrNull()
+    }.maxOrNull()
+    return s.newProjectFormat((highest ?: titles.size) + 1)
 }
 
 @Composable
@@ -181,7 +191,8 @@ fun NewProjectSheet(
     onOpen: (String) -> Unit,
 ) {
     BackHandler(onBack = onClose)
-    val form = remember { Form(settings.newProject, existingTitles) }
+    val s = LocalStrings.current
+    val form = remember { Form(settings.newProject, existingTitles, s) }
     Box(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize().presenceScrim(Color(0xFF11131A).copy(alpha = 0.72f)).pointerInput(Unit) { detectTapGestures { } })
         Box(Modifier.align(Alignment.BottomCenter).widthIn(max = 480.dp).presence(slide = 1f, fade = false)) {
@@ -197,6 +208,7 @@ fun NewProjectSheet(
 
 @Composable
 private fun SheetBody(form: Form, onClose: () -> Unit, onCreate: () -> Unit) {
+    val s = LocalStrings.current
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)).background(Am.SheetBg)
             .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime)),
@@ -210,9 +222,9 @@ private fun SheetBody(form: Form, onClose: () -> Unit, onCreate: () -> Unit) {
         Spacer(Modifier.height(16.dp))
         SizeRow(form)
         Spacer(Modifier.height(16.dp))
-        FormRow("Frame Rate") { FrameRateField(form) }
+        FormRow(s.frameRate) { FrameRateField(form) }
         Spacer(Modifier.height(16.dp))
-        FormRow("Background") { BackgroundField(form) }
+        FormRow(s.background) { BackgroundField(form) }
         Spacer(Modifier.height(16.dp))
         Row(Modifier.padding(horizontal = 32.dp).fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             val createPress = remember { MutableInteractionSource() }
@@ -221,7 +233,7 @@ private fun SheetBody(form: Form, onClose: () -> Unit, onCreate: () -> Unit) {
                     .clickable(interactionSource = createPress, indication = LocalIndication.current, onClick = onCreate),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(if (form.element) "CREATE ASSET" else "CREATE PROJECT", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                Text(if (form.element) s.createAsset else s.createProject, color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Medium)
             }
         }
         Spacer(Modifier.height(52.dp))
@@ -231,19 +243,20 @@ private fun SheetBody(form: Form, onClose: () -> Unit, onCreate: () -> Unit) {
                 .clickable(interactionSource = closePress, indication = LocalIndication.current, onClick = onClose),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(HomeIcons.Close, "Cancel", Modifier.size(24.dp), tint = Am.HomeTitle)
+            Icon(HomeIcons.Close, s.cancel, Modifier.size(24.dp), tint = Am.HomeTitle)
         }
     }
 }
 
 @Composable
 private fun TypeToggle(form: Form) {
+    val s = LocalStrings.current
     Row(
         Modifier.padding(horizontal = 32.dp).fillMaxWidth().height(44.dp).background(Am.Card, FieldShape).padding(3.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Segment("PROJECT", !form.element, Modifier.weight(1f)) { form.switchType(false) }
-        Segment("ASSET", form.element, Modifier.weight(1f)) { form.switchType(true) }
+        Segment(s.projectUpper, !form.element, Modifier.weight(1f)) { form.switchType(false) }
+        Segment(s.assetUpper, form.element, Modifier.weight(1f)) { form.switchType(true) }
     }
 }
 
@@ -282,7 +295,7 @@ private fun NameField(form: Form) {
                 Modifier.size(48.dp).clickable { form.name = "" },
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(HomeIcons.ClearCircle, "Clear title field", Modifier.size(24.dp), tint = Ink)
+                Icon(HomeIcons.ClearCircle, LocalStrings.current.clearTitleField, Modifier.size(24.dp), tint = Ink)
             }
         }
     }
@@ -290,6 +303,7 @@ private fun NameField(form: Form) {
 
 @Composable
 private fun AspectRow(form: Form) {
+    val s = LocalStrings.current
     Row(Modifier.padding(start = 27.dp).height(56.dp)) {
         Aspects.forEach { a ->
             AspectButton(a.boxW, a.boxH, form.aspect == a.key, onClick = { form.aspect = a.key }) {
@@ -298,7 +312,7 @@ private fun AspectRow(form: Form) {
         }
         val custom = form.aspect == CUSTOM
         AspectButton(31.dp, 31.dp, custom, onClick = { form.aspect = CUSTOM }) {
-            Icon(HomeIcons.Pencil, "Custom aspect ratio", Modifier.size(16.dp), tint = if (custom) Am.OnAccent else Am.HomeDim)
+            Icon(HomeIcons.Pencil, s.customAspectRatio, Modifier.size(16.dp), tint = if (custom) Am.OnAccent else Am.HomeDim)
         }
     }
 }
@@ -356,36 +370,41 @@ private fun FormRow(label: String, details: List<String> = emptyList(), field: @
 
 @Composable
 private fun SizeRow(form: Form) {
+    val s = LocalStrings.current
     val (w, h) = form.size
-    FormRow("Resolution", listOf("Canvas Size", "$w ⨉ $h")) {
+    FormRow(s.resolution, listOf(s.canvasSize, "$w ⨉ $h")) {
         if (form.aspect == CUSTOM) CustomSize(form) else ResolutionField(form)
     }
 }
 
 @Composable
 private fun ResolutionField(form: Form) {
-    DropdownField(Resolutions.firstOrNull { it.first == form.resolution }?.second ?: "${form.resolution}p") { close ->
+    val s = LocalStrings.current
+    val current = Resolutions.firstOrNull { it.first == form.resolution }?.let { s.resolutionLabel(it.first, it.second) } ?: "${form.resolution}p"
+    DropdownField(current) { close ->
         Resolutions.forEachIndexed { i, (value, label) ->
-            PickRow(label, divider = i < Resolutions.lastIndex) { form.resolution = value; close() }
+            PickRow(s.resolutionLabel(value, label), divider = i < Resolutions.lastIndex) { form.resolution = value; close() }
         }
     }
 }
 
 @Composable
 private fun FrameRateField(form: Form) {
-    DropdownField("${form.fps} fps") { close ->
+    val s = LocalStrings.current
+    DropdownField(s.fpsFormat(form.fps)) { close ->
         FrameRates.forEachIndexed { i, rate ->
-            PickRow("$rate fps", divider = i < FrameRates.lastIndex) { form.fps = rate; close() }
+            PickRow(s.fpsFormat(rate), divider = i < FrameRates.lastIndex) { form.fps = rate; close() }
         }
     }
 }
 
 @Composable
 private fun BackgroundField(form: Form) {
+    val s = LocalStrings.current
     val shown = if (form.element) Backgrounds.last() else Backgrounds.firstOrNull { it.argb == form.background } ?: Backgrounds.last()
-    DropdownField(shown.name, enabled = !form.element, swatch = shown.argb) { close ->
+    DropdownField(s.backgroundLabel(shown.name), enabled = !form.element, swatch = shown.argb) { close ->
         Backgrounds.forEachIndexed { i, choice ->
-            PickRow(choice.name, swatch = choice.argb, divider = i < Backgrounds.lastIndex) { form.background = choice.argb; close() }
+            PickRow(s.backgroundLabel(choice.name), swatch = choice.argb, divider = i < Backgrounds.lastIndex) { form.background = choice.argb; close() }
         }
     }
 }
@@ -442,9 +461,9 @@ private fun CustomSize(form: Form) {
     Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
         NumberField(form.customW, form::editWidth, form::commitSides, Modifier.width(68.dp))
         val tint = if (form.linked) Am.HomeTitle else Am.HomeFaint
-        Box(Modifier.size(44.dp).clickable(onClick = form::toggleLink), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(48.dp).clickable(onClick = form::toggleLink), contentAlignment = Alignment.Center) {
             Box(Modifier.size(27.dp).border(1.dp, tint, CircleShape), contentAlignment = Alignment.Center) {
-                Icon(HomeIcons.Link, "Link", Modifier.size(20.dp), tint = tint)
+                Icon(HomeIcons.Link, LocalStrings.current.link, Modifier.size(20.dp), tint = tint)
             }
         }
         NumberField(form.customH, form::editHeight, form::commitSides, Modifier.width(68.dp))

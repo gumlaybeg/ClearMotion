@@ -73,8 +73,12 @@ import app.clearmotion.model.MediaFillMode
 import app.clearmotion.model.PropRef
 import app.clearmotion.model.Scene
 import app.clearmotion.model.XmlNode
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import app.clearmotion.ui.editor.ChromeIcons
 import app.clearmotion.ui.editor.TimelineMath
+import app.clearmotion.ui.i18n.LocalStrings
 import app.clearmotion.ui.theme.Am
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -177,6 +181,7 @@ private fun clipScene(media: MediaDeclaration, fps: Int): Scene {
 
 @Composable
 fun TemplateEditor(templateId: String, engine: EngineThread, settings: AppSettings, onClose: () -> Unit, onContinue: (Scene) -> Unit) {
+    val s = LocalStrings.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val template = remember(templateId) { TemplateStore(context).load(templateId) }
@@ -210,7 +215,7 @@ fun TemplateEditor(templateId: String, engine: EngineThread, settings: AppSettin
             val media = mediaDeclaration(context, uri)
             val duration = (media?.duration ?: -1) / 1000
             when {
-                media == null -> Toast.makeText(context, "Unsupported file type", Toast.LENGTH_SHORT).show()
+                media == null -> Toast.makeText(context, s.unsupportedFileType, Toast.LENGTH_SHORT).show()
                 !media.type.startsWith("video/") -> choose(slot, media, 0)
                 slot.length - 300 > duration -> { frozen = true; choose(slot, media, 0) }
                 slot.length + 600 < duration -> { trimStart = 0; playing = false; trimming = Trimming(slot, media) }
@@ -244,9 +249,9 @@ fun TemplateEditor(templateId: String, engine: EngineThread, settings: AppSettin
         Spacer(Modifier.height(16.dp))
         val clip = trimming
         if (clip == null) {
-            TopBar("Use Template", ChromeIcons.Back, "Back", "Next", { if (choices.isEmpty()) onClose() else asking = 1 }, { asking = 2 })
+            TopBar(s.useTemplate, ChromeIcons.Back, s.back, s.next, { if (choices.isEmpty()) onClose() else asking = 1 }, { asking = 2 })
         } else {
-            TopBar("Drag across to select", HomeIcons.Close, "Close", "Done", { trimming = null }, {
+            TopBar(s.dragAcrossToSelect, HomeIcons.Close, s.close, s.done, { trimming = null }, {
                 choose(clip.slot, clip.media, trimStart)
                 trimming = null
             })
@@ -256,12 +261,12 @@ fun TemplateEditor(templateId: String, engine: EngineThread, settings: AppSettin
             .clickable(enabled = clip == null) { playing = !playing }) {
             app.clearmotion.platform.SceneSurface(engine, false, box, Modifier.fillMaxSize())
             if (clip == null && !playing) Box(Modifier.align(Alignment.Center).size(56.dp).clip(CircleShape).background(Color(0x66000000)), Alignment.Center) {
-                Icon(ChromeIcons.Play, "Play", Modifier.size(32.dp), tint = Color.White)
+                Icon(ChromeIcons.Play, s.play, Modifier.size(32.dp), tint = Color.White)
             }
             val hint = when {
                 clip != null -> null
-                selected != null && hints and ReplaceHint == 0 -> "Tap again to swap in your own media" to ReplaceHint
-                choices.values.any { it.media != null } && hints and ScaleHint == 0 -> "Tap the corner icon to change scaling" to ScaleHint
+                selected != null && hints and ReplaceHint == 0 -> s.tapAgainToSwapHint to ReplaceHint
+                choices.values.any { it.media != null } && hints and ScaleHint == 0 -> s.tapCornerToScaleHint to ScaleHint
                 else -> null
             }
             if (hint != null) Hint(hint.first, Modifier.align(Alignment.BottomCenter)) { hints = hints or hint.second; settings.templateHints = hints }
@@ -277,10 +282,10 @@ fun TemplateEditor(templateId: String, engine: EngineThread, settings: AppSettin
                 Text(timecode(total), color = Am.OnDarkDim, fontSize = 13.sp)
             }
             Spacer(Modifier.height(16.dp))
-            Text("Media slots", Modifier.padding(horizontal = 16.dp), color = Am.OnDark, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text(s.mediaSlots, Modifier.padding(horizontal = 16.dp), color = Am.OnDark, fontSize = 18.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(12.dp))
             LazyRow(Modifier.fillMaxWidth().height(96.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                itemsIndexed(slots, key = { _, s -> s.uri }) { _, slot ->
+                itemsIndexed(slots, key = { _, sl -> sl.uri }) { _, slot ->
                     val choice = choices[slot.uri]
                     val uri = choice?.media?.uri ?: slot.uri
                     val video = choice?.media?.type?.startsWith("video/") ?: slot.video
@@ -299,7 +304,7 @@ fun TemplateEditor(templateId: String, engine: EngineThread, settings: AppSettin
                 }
             }
             Text(
-                if (selected == null) "Tap to pick media" else "Tap again to swap",
+                if (selected == null) s.tapToPickMedia else s.tapAgainToSwap,
                 Modifier.fillMaxWidth().padding(vertical = 12.dp), color = Am.OnDarkDim, fontSize = 14.sp, textAlign = TextAlign.Center,
             )
         } else {
@@ -317,17 +322,17 @@ fun TemplateEditor(templateId: String, engine: EngineThread, settings: AppSettin
     }
 
     if (asking == 1) Ask(
-        "Leave the editor?", "Leaving now discards your changes.\n\nStay here to swap the template's media for your own.",
-        "Keep editing", { asking = 0 }, "Exit", { asking = 0; onClose() },
+        s.leaveEditorTitle, s.leaveEditorBody,
+        s.keepEditing, { asking = 0 }, s.exit, { asking = 0; onClose() },
     )
     if (asking == 2) Ask(
-        "Finished swapping in your media?", "Once you continue you can't return to this step.\n\nStay here to swap the template's media for your own.",
-        "Keep Editing the Template", { asking = 0 }, "Go to Timeline", { asking = 0; playing = false; onContinue(working) },
+        s.finishedSwappingTitle, s.finishedSwappingBody,
+        s.keepEditingTemplate, { asking = 0 }, s.goToTimeline, { asking = 0; playing = false; onContinue(working) },
     )
     if (frozen) AlertDialog(
-        onDismissRequest = { frozen = false }, title = { Text("Video frozen") },
-        text = { Text("Your video ended early, so its last frame is held.\nSwap in a longer clip for a cleaner result.") },
-        confirmButton = { TextButton({ frozen = false }) { Text("OK", color = Am.Accent) } },
+        onDismissRequest = { frozen = false }, title = { Text(s.videoFrozenTitle) },
+        text = { Text(s.videoFrozenBody) },
+        confirmButton = { TextButton({ frozen = false }) { Text(s.ok, color = Am.Accent) } },
         containerColor = Am.Field, titleContentColor = Am.OnDark, textContentColor = Am.OnDark,
     )
 }
@@ -347,43 +352,46 @@ private fun TopBar(title: String, icon: ImageVector, description: String, action
 private fun Hint(text: String, modifier: Modifier, onOk: () -> Unit) {
     Row(modifier.padding(12.dp).clip(Rounded).background(Am.Field).padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(text, Modifier.weight(1f, fill = false), color = Am.OnDark, fontSize = 15.sp)
-        TextButton(onOk) { Text("OK", color = Am.Accent) }
+        TextButton(onOk) { Text(LocalStrings.current.ok, color = Am.Accent) }
     }
 }
 
 @Composable
 private fun Track(progress: Float, lit: Pair<Float, Float>?, modifier: Modifier, window: Boolean = false, onSeek: (Float) -> Unit) {
-    Canvas(
-        modifier.fillMaxWidth().height(32.dp).pointerInput(Unit) {
-            awaitEachGesture {
-                val down = awaitFirstDown()
-                onSeek((down.position.x / size.width).coerceIn(0f, 1f))
-                do {
-                    val event = awaitPointerEvent()
-                    event.changes.first().let { onSeek((it.position.x / size.width).coerceIn(0f, 1f)); it.consume() }
-                } while (event.changes.any { it.pressed })
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Canvas(
+            modifier.fillMaxWidth().height(32.dp).pointerInput(Unit) {
+                awaitEachGesture {
+                    val down = awaitFirstDown()
+                    onSeek((down.position.x / size.width).coerceIn(0f, 1f))
+                    do {
+                        val event = awaitPointerEvent()
+                        event.changes.first().let { onSeek((it.position.x / size.width).coerceIn(0f, 1f)); it.consume() }
+                    } while (event.changes.any { it.pressed })
+                }
+            },
+        ) {
+            drawRoundRect(Am.Button, Offset.Zero, size, CornerRadius(6.dp.toPx()))
+            lit?.let { (a, b) ->
+                drawRoundRect(Am.Accent.copy(alpha = if (window) 0.5f else 0.35f), Offset(a * size.width, 0f), Size(((b - a) * size.width).coerceAtLeast(2.dp.toPx()), size.height), CornerRadius(6.dp.toPx()))
             }
-        },
-    ) {
-        drawRoundRect(Am.Button, Offset.Zero, size, CornerRadius(6.dp.toPx()))
-        lit?.let { (a, b) ->
-            drawRoundRect(Am.Accent.copy(alpha = if (window) 0.5f else 0.35f), Offset(a * size.width, 0f), Size(((b - a) * size.width).coerceAtLeast(2.dp.toPx()), size.height), CornerRadius(6.dp.toPx()))
+            if (!window) drawLine(Am.OnDark, Offset(progress * size.width, 0f), Offset(progress * size.width, size.height), 2.dp.toPx())
         }
-        if (!window) drawLine(Am.OnDark, Offset(progress * size.width, 0f), Offset(progress * size.width, size.height), 2.dp.toPx())
     }
 }
 
 @Composable
 private fun SlotCell(picture: ImageBitmap?, selected: Boolean, mode: MediaFillMode, onTap: () -> Unit, onScale: () -> Unit) {
+    val s = LocalStrings.current
     Box(
         Modifier.size(96.dp).clip(Rounded).background(Color.Black).then(if (selected) Modifier.border(2.dp, Am.Accent, Rounded) else Modifier).clickable(onClick = onTap),
     ) {
         picture?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
         if (selected) Box(Modifier.align(Alignment.Center).size(40.dp).clip(CircleShape).background(Color(0x99000000)), Alignment.Center) {
-            Icon(HomeIcons.Replace, "Replace", Modifier.size(24.dp), tint = Color.White)
+            Icon(HomeIcons.Replace, s.replace, Modifier.size(24.dp), tint = Color.White)
         }
         Box(Modifier.align(Alignment.TopEnd).padding(4.dp).size(28.dp).clip(CircleShape).background(Color(0x99000000)).clickable(onClick = onScale), Alignment.Center) {
-            Icon(when (mode) { MediaFillMode.Fill -> HomeIcons.CropFill; MediaFillMode.Fit -> HomeIcons.CropFit; MediaFillMode.Stretch -> HomeIcons.CropStretch }, "Scale", Modifier.size(20.dp), tint = Color.White)
+            Icon(when (mode) { MediaFillMode.Fill -> HomeIcons.CropFill; MediaFillMode.Fit -> HomeIcons.CropFit; MediaFillMode.Stretch -> HomeIcons.CropStretch }, s.scale, Modifier.size(20.dp), tint = Color.White)
         }
     }
 }

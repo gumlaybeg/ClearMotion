@@ -145,15 +145,20 @@ class VideoLibrary(context: Context, private val engine: EngineThread) {
             val time = layer.videoTimeUs(request.timeMs + if (request.playing) leadMs.toInt() else 0, request.scene)
             val pts = source.wantedPts(time)
             if (publishedPts == pts) return@withLock
-            val image = source.frame(time, ::obsolete) ?: return@withLock
+            val frame = source.frame(time, ::obsolete) ?: return@withLock
             if (obsolete()) return@withLock
-            image.hardwareBuffer!!.use { buffer ->
-                val installed = engine.setVideoPicture(uri, buffer, id, exact) { !obsolete() }
-                if (exact) check(installed) { "Cannot import video frame $pts for $uri" }
-                if (installed) {
-                    publishedPts = pts
-                    if (!exact && request.playing) leadMs = (leadMs * 0.8 + (System.nanoTime() - request.born) / 1e6 * 0.2).coerceIn(0.0, MAX_LEAD_MS)
+            val installed = when (frame) {
+                is DecodedVideoFrame.Buffer -> {
+                    val buffer = frame.hardwareBuffer
+                    if (buffer == null) false
+                    else buffer.use { engine.setVideoPicture(uri, it, id, exact) { !obsolete() } }
                 }
+                is DecodedVideoFrame.Raster -> engine.setVideoPicture(uri, frame.bitmap, id, exact) { !obsolete() }
+            }
+            if (exact) check(installed) { "Cannot import video frame $pts for $uri" }
+            if (installed) {
+                publishedPts = pts
+                if (!exact && request.playing) leadMs = (leadMs * 0.8 + (System.nanoTime() - request.born) / 1e6 * 0.2).coerceIn(0.0, MAX_LEAD_MS)
             }
         }
 

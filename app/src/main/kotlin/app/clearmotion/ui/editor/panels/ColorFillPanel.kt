@@ -17,13 +17,16 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableStateOf
@@ -47,7 +50,9 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.clearmotion.editor.EditorState
@@ -58,6 +63,8 @@ import app.clearmotion.model.MediaDeclaration
 import app.clearmotion.model.gradient
 import app.clearmotion.model.withGradient
 import app.clearmotion.ui.editor.PanelIcons
+import app.clearmotion.ui.i18n.LocalStrings
+import app.clearmotion.ui.i18n.mediaFillModeLabel
 import app.clearmotion.ui.theme.Am
 import java.util.Locale
 import kotlinx.coroutines.launch
@@ -70,10 +77,13 @@ import kotlin.math.sin
 @Composable
 internal fun ColorFillPanel(state: EditorState, layer: Layer, modifier: Modifier = Modifier) {
     val type = layer.fillType
-    Box(modifier) {
-        FillTabs(state, layer, Modifier.offset(28.px, 37.px).size(856.px, 83.px))
-        if (type == "color") ColorPicker(state, layer, Modifier.offset(28.px, 162.px).size(856.px, 359.px))
-        if (type == "gradient") GradientPanel(state, layer, Modifier.fillMaxSize())
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Box(modifier) {
+            FillTabs(state, layer, Modifier.offset(28.px, 37.px).size(856.px, 83.px))
+            if (type == "color") ColorPicker(state, layer, Modifier.offset(28.px, 162.px).size(856.px, 359.px))
+            if (type == "gradient") GradientPanel(state, layer, Modifier.fillMaxSize())
+            if (type == "media") MediaFillControls(state, layer, Modifier.offset(28.px, 162.px).size(856.px, 210.px))
+        }
     }
 }
 
@@ -86,7 +96,10 @@ private fun FillTabs(state: EditorState, layer: Layer, modifier: Modifier) {
     val scope = rememberCoroutineScope()
     val id = layer.id
     val picker = rememberMediaPicker { uri ->
-        if (uri != null) scope.launch { mediaDeclaration(context, uri)?.let { state.fillWithMedia(id, it) } }
+        if (uri != null) scope.launch {
+            val usable = app.clearmotion.media.persistPickedMediaUri(context, uri)
+            mediaDeclaration(context, usable)?.let { state.fillWithMedia(id, it) }
+        }
     }
     Row(modifier.clip(PanelShape), Arrangement.spacedBy(3.px)) {
         FillTab(PanelIcons.FillNone, active = type == "none", enabled = true) { state.editSelected { it.withFill("none") } }
@@ -94,8 +107,81 @@ private fun FillTabs(state: EditorState, layer: Layer, modifier: Modifier) {
         FillTab(PanelIcons.FillGradient, active = type == "gradient", enabled = true) {
             state.editSelected { l -> l.withFill("gradient").let { if (it.node.child("gradient") == null) it.withGradient(it.gradient) else it } }
         }
-        FillTab(PanelIcons.FillMedia, active = type == "media", enabled = layer.kind == "text") {
-            picker.launch()
+        FillTab(PanelIcons.FillMedia, active = type == "media", enabled = layer.kind == "shape" || layer.kind == "text") {
+            if (layer.mediaFill != null && type != "media") {
+                state.editSelected { it.copy(node = it.node.with("fillType", "media")) }
+            } else {
+                picker.launch()
+            }
+        }
+    }
+}
+
+@Composable
+private fun MediaFillControls(state: EditorState, layer: Layer, modifier: Modifier) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val str = LocalStrings.current
+    val fill = layer.mediaFill
+    val currentUri = fill?.uri
+    val mediaInfo = currentUri?.let { state.scene.media(it) }
+    val displayName = mediaInfo?.filename?.takeIf { it.isNotBlank() }
+        ?: mediaInfo?.title?.takeIf { it.isNotBlank() }
+        ?: layer.label.ifBlank { str.selectMedia }
+    val picker = rememberMediaPicker { uri ->
+        if (uri != null) scope.launch {
+            val usable = app.clearmotion.media.persistPickedMediaUri(context, uri)
+            mediaDeclaration(context, usable)?.let { state.fillWithMedia(layer.id, it) }
+        }
+    }
+    val mode = fill?.mode ?: app.clearmotion.model.MediaFillMode.Fill
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(24.px)) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .height(83.px)
+                .clip(PanelShape)
+                .background(Am.Field)
+                .clickable { picker.launch() }
+                .padding(horizontal = 24.px),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                displayName,
+                Modifier.weight(1f).padding(end = 12.dp),
+                color = Am.OnDark,
+                fontSize = 15.sp,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            )
+            PanelIcon(PanelIcons.FillMedia, Am.OnDark)
+        }
+        Row(
+            Modifier.fillMaxWidth().height(83.px).clip(PanelShape),
+            horizontalArrangement = Arrangement.spacedBy(3.px),
+        ) {
+            for (option in app.clearmotion.model.MediaFillMode.entries) {
+                val active = option == mode
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .background(if (active) TabActive else Am.Field)
+                        .clickable {
+                            state.editSelected { l -> l.copy(node = l.node.with("mediaFillMode", option.xml)) }
+                        },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        str.mediaFillModeLabel(option),
+                        color = if (active) Am.Accent else Am.OnDark,
+                        fontSize = 14.sp,
+                        fontWeight = if (active) androidx.compose.ui.text.font.FontWeight.SemiBold else androidx.compose.ui.text.font.FontWeight.Normal,
+                        maxLines = 1,
+                    )
+                }
+            }
         }
     }
 }
@@ -104,9 +190,10 @@ private fun EditorState.fillWithMedia(id: Long, media: MediaDeclaration) {
     val video = media.type.startsWith("video/")
     edit { scene ->
         scene.withMedia(media).update(id) { l ->
+            val mode = l.node["mediaFillMode"] ?: "fill"
             l.copy(
                 node = l.node.with("fillType", "media").with("fillImage", media.uri.takeUnless { video }).with("fillVideo", media.uri.takeIf { video })
-                    .with("mediaFillMode", "fill").with("outTime", if (video) "${media.duration / 1000}" else null),
+                    .with("mediaFillMode", mode).with("outTime", if (video) "${media.duration / 1000}" else null),
             )
         }
     }
@@ -160,16 +247,18 @@ internal fun ColorPicker(
         onDispose { state.eyedropper = null }
     }
 
-    Box(modifier.clip(PanelShape).background(PanelDark)) {
-        if (mini) MiniPicker(hsva, ::change) { state.endGesture() } else PaletteView(state, argb, onColor)
-        Column(Modifier.offset(676.px, 0.dp).size(180.px, 359.px).background(PanelDark), Arrangement.spacedBy(3.px)) {
-            PickerButton(Modifier.clickable { picking = !picking }, if (picking) Am.Accent else Am.PanelInset) {
-                if (picking) PanelIcon(PanelIcons.CheckCircle, PanelDark, size = 30.dp) else PanelIcon(PanelIcons.Eyedropper, IconGrey)
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Box(modifier.clip(PanelShape).background(PanelDark)) {
+            if (mini) MiniPicker(hsva, ::change) { state.endGesture() } else PaletteView(state, argb, onColor)
+            Column(Modifier.offset(676.px, 0.dp).size(180.px, 359.px).background(PanelDark), Arrangement.spacedBy(3.px)) {
+                PickerButton(Modifier.clickable { picking = !picking }, if (picking) Am.Accent else Am.PanelInset) {
+                    if (picking) PanelIcon(PanelIcons.CheckCircle, PanelDark, size = 30.dp) else PanelIcon(PanelIcons.Eyedropper, IconGrey)
+                }
+                PickerButton(Modifier.clickable { mini = !mini }, if (mini) PanelDark else Am.PanelInset) { MiniPickerIcon(mini) }
+                PickerButton(
+                    Modifier.clickable { picking = false; state.fullColor = FullColor(argb) { c, drag -> latestApply(c, drag) } }, Am.PanelInset,
+                ) { PanelIcon(PanelIcons.Palette, IconGrey) }
             }
-            PickerButton(Modifier.clickable { mini = !mini }, if (mini) PanelDark else Am.PanelInset) { MiniPickerIcon(mini) }
-            PickerButton(
-                Modifier.clickable { picking = false; state.fullColor = FullColor(argb) { c, drag -> latestApply(c, drag) } }, Am.PanelInset,
-            ) { PanelIcon(PanelIcons.Palette, IconGrey) }
         }
     }
 }

@@ -42,6 +42,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -65,7 +66,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -78,6 +81,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import app.clearmotion.export.ExportKind
 import app.clearmotion.export.ExportResult
+import app.clearmotion.ui.i18n.LocalStrings
 import app.clearmotion.ui.theme.Am
 import app.clearmotion.ui.theme.Motion
 import app.clearmotion.ui.theme.animatedColor
@@ -129,13 +133,14 @@ private suspend fun loadImage(context: Context, uri: Uri): ImageBitmap? = withCo
 
 @Composable
 private fun SequencePreview(uris: List<Uri>) {
+    val str = LocalStrings.current
     var index by remember { mutableIntStateOf(0) }
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f).fillMaxWidth()) { StillImage(uris[index]) }
         Row(Modifier.fillMaxWidth().height(62.dp), verticalAlignment = Alignment.CenterVertically) {
-            StepButton(ExportIcons.Prev, "Previous", index > 0) { index-- }
+            StepButton(ExportIcons.Prev, str.previous, index > 0) { index-- }
             Text("${index + 1} / ${uris.size}", Modifier.weight(1f), color = Am.OnScrim, fontSize = 13.sp, textAlign = TextAlign.Center)
-            StepButton(ExportIcons.Next, "Next", index < uris.size - 1) { index++ }
+            StepButton(ExportIcons.Next, str.next, index < uris.size - 1) { index++ }
         }
     }
 }
@@ -189,6 +194,7 @@ private fun FilePreview(uri: Uri) {
 
 @Composable
 private fun VideoPreview(uri: Uri) {
+    val str = LocalStrings.current
     val context = LocalContext.current
     var aspect by remember { mutableFloatStateOf(0f) }
     var ready by remember { mutableStateOf(false) }
@@ -263,21 +269,23 @@ private fun VideoPreview(uri: Uri) {
         Row(Modifier.fillMaxWidth().height(62.dp).fadeInWhen(ready, from = 0.35f), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(62.dp).clickable(enabled = ready, onClick = ::toggle), contentAlignment = Alignment.Center) {
                 Crossfade(playing, animationSpec = Motion.fast(), label = "play") {
-                    Icon(if (it) ExportIcons.Pause else ExportIcons.Play, if (it) "Pause" else "Play", tint = Am.OnScrim)
+                    Icon(if (it) ExportIcons.Pause else ExportIcons.Play, if (it) str.pause else str.play, tint = Am.OnScrim)
                 }
             }
-            SeekBar(
-                if (durationMs > 0) positionMs / durationMs.toFloat() else 0f,
-                onSeek = { f ->
-                    if (ready) {
-                        scrubbing = true
-                        positionMs = (f * durationMs).toInt()
-                        player.seekTo(positionMs.toLong(), MediaPlayer.SEEK_CLOSEST)
-                    }
-                },
-                onDone = { scrubbing = false },
-                Modifier.weight(1f).fillMaxHeight(),
-            )
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                SeekBar(
+                    if (durationMs > 0) positionMs / durationMs.toFloat() else 0f,
+                    onSeek = { f ->
+                        if (ready) {
+                            scrubbing = true
+                            positionMs = (f * durationMs).toInt()
+                            player.seekTo(positionMs.toLong(), MediaPlayer.SEEK_CLOSEST)
+                        }
+                    },
+                    onDone = { scrubbing = false },
+                    Modifier.weight(1f).fillMaxHeight(),
+                )
+            }
             Text("${time(positionMs)} / ${time(durationMs)}", Modifier.width(92.dp), color = Am.OnScrim, fontSize = 13.sp, textAlign = TextAlign.Center, maxLines = 1)
         }
     }

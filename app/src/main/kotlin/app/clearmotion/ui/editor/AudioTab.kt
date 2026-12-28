@@ -56,6 +56,7 @@ import app.clearmotion.audio.audioDeclaration
 import app.clearmotion.editor.EditorState
 import app.clearmotion.editor.addAudio
 import app.clearmotion.media.persistPickedMediaUri
+import app.clearmotion.ui.i18n.LocalStrings
 import app.clearmotion.ui.theme.Am
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -68,6 +69,7 @@ private val TilePalettes = listOf(
 @Composable
 internal fun AudioTab(state: EditorState, modifier: Modifier, library: AddLibrary) {
     val context = LocalContext.current
+    val str = LocalStrings.current
     val scope = rememberCoroutineScope()
     var adding by remember { mutableStateOf(false) }
     var speaking by remember { mutableStateOf(false) }
@@ -124,7 +126,7 @@ internal fun AudioTab(state: EditorState, modifier: Modifier, library: AddLibrar
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
                 ) {
                     MediaGridIcon(Modifier.size(20.dp))
-                    Text("View All", Modifier.padding(top = 4.dp), color = Am.OnDark, fontSize = 13.sp, maxLines = 1)
+                    Text(str.viewAll, Modifier.padding(top = 4.dp), color = Am.OnDark, fontSize = 13.sp, maxLines = 1)
                 }
             }
         }
@@ -135,7 +137,7 @@ internal fun AudioTab(state: EditorState, modifier: Modifier, library: AddLibrar
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
                 ) {
                     Icon(ChromeIcons.Captions, null, Modifier.size(20.dp), tint = Am.OnDark)
-                    Text("Text to\nSpeech", Modifier.padding(top = 3.dp), color = Am.OnDark, fontSize = 10.sp, lineHeight = 12.sp, textAlign = TextAlign.Center, maxLines = 2)
+                    Text(str.textToSpeechTwoLine, Modifier.padding(top = 3.dp), color = Am.OnDark, fontSize = 10.sp, lineHeight = 12.sp, textAlign = TextAlign.Center, maxLines = 2)
                 }
             }
         }
@@ -146,14 +148,14 @@ internal fun AudioTab(state: EditorState, modifier: Modifier, library: AddLibrar
                         Modifier.size(75.dp).clip(RoundedCornerShape(6.dp)).background(Am.Well).clickable { picker.launch(arrayOf("audio/*")) }.padding(horizontal = 4.dp),
                         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
                     ) {
-                        Icon(ChromeIcons.AudioTab, contentDescription = "Browse Audio", modifier = Modifier.size(20.dp), tint = Am.Accent)
+                        Icon(ChromeIcons.AudioTab, contentDescription = str.browseAudio, modifier = Modifier.size(20.dp), tint = Am.Accent)
                         Spacer(Modifier.height(3.dp))
-                        Text("Pick Audio", color = Am.OnDark, fontSize = 10.sp, lineHeight = 12.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center, maxLines = 2)
+                        Text(str.pickAudio, color = Am.OnDark, fontSize = 10.sp, lineHeight = 12.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center, maxLines = 2)
                     }
                 }
             }
             item(key = "access_audio") {
-                val label = if (!hasPermission) "Allow Audio" else "Refresh"
+                val label = if (!hasPermission) str.allowAudio else str.refresh
                 Box(Modifier.width(80.dp).fillMaxHeight(), Alignment.Center) {
                     Column(
                         Modifier.size(75.dp).clip(RoundedCornerShape(6.dp)).background(Am.Well).clickable {
@@ -187,7 +189,7 @@ internal fun AudioTab(state: EditorState, modifier: Modifier, library: AddLibrar
                                 scope.launch { adding = true; try { audioDeclaration(context, file.uri)?.let { state.addAudio(it) } } finally { adding = false } }
                             },
                         Alignment.Center,
-                    ) { Icon(ChromeIcons.Plus, "Add", Modifier.size(16.dp), tint = Color.White) }
+                    ) { Icon(ChromeIcons.Plus, str.add, Modifier.size(16.dp), tint = Color.White) }
                 }
             }
         }

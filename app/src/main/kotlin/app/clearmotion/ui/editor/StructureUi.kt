@@ -51,6 +51,8 @@ import app.clearmotion.editor.groupLayers
 import app.clearmotion.editor.pasteStyle
 import app.clearmotion.editor.setParent
 import app.clearmotion.editor.unparentChildrenOf
+import app.clearmotion.ui.i18n.LocalStrings
+import app.clearmotion.ui.i18n.stylePartLabel
 import app.clearmotion.ui.theme.Am
 import kotlinx.coroutines.launch
 
@@ -66,62 +68,65 @@ private fun TextButton(label: String, modifier: Modifier, enabled: Boolean = tru
 
 @Composable
 internal fun ObjectPage(state: EditorState, modifier: Modifier) {
+    val str = LocalStrings.current
     var picking by remember { mutableStateOf(false) }
     if (picking) {
         ElementPicker(state, modifier)
         return
     }
     Row(modifier.padding(10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        TextButton("Camera", Modifier.size(70.dp, 80.dp)) { state.addCamera() }
-        TextButton("Null", Modifier.size(70.dp, 80.dp)) { state.addNull() }
-        TextButton("Empty Group", Modifier.size(70.dp, 80.dp)) { state.addEmptyGroup() }
-        TextButton("Asset / Project", Modifier.size(70.dp, 80.dp)) { picking = true }
+        TextButton(str.camera, Modifier.size(70.dp, 80.dp)) { state.addCamera() }
+        TextButton(str.nullLayer, Modifier.size(70.dp, 80.dp)) { state.addNull() }
+        TextButton(str.emptyGroup, Modifier.size(70.dp, 80.dp)) { state.addEmptyGroup() }
+        TextButton(str.assetProject, Modifier.size(70.dp, 80.dp)) { picking = true }
     }
 }
 
 @Composable
 internal fun MultiBar(state: EditorState, modifier: Modifier) {
+    val str = LocalStrings.current
     val layers = state.chosenLayers
     Row(modifier.padding(6.dp).clip(RoundedCornerShape(3.dp)).background(Am.PanelInset), verticalAlignment = Alignment.CenterVertically) {
         val end = layers.isNotEmpty() && state.timeMs >= layers.maxOf { it.endTime }
-        BarButton(if (end) PanelIcons.TrimRight else PanelIcons.TrimLeft, if (end) "Extend clip ends to playhead" else "Extend clip starts to playhead", Modifier.width(60.dp).fillMaxHeight(), layers.isNotEmpty()) {
+        BarButton(if (end) PanelIcons.TrimRight else PanelIcons.TrimLeft, if (end) str.extendClipEnds else str.extendClipStarts, Modifier.width(60.dp).fillMaxHeight(), layers.isNotEmpty()) {
             state.moveClipEdges(end, true)
         }
-        BarButton(if (end) ChromeIcons.SkipForward else ChromeIcons.SkipBack, if (end) "Move clip ends to playhead" else "Move clip starts to playhead", Modifier.width(60.dp).fillMaxHeight(), layers.isNotEmpty()) {
+        BarButton(if (end) ChromeIcons.SkipForward else ChromeIcons.SkipBack, if (end) str.moveClipEnds else str.moveClipStarts, Modifier.width(60.dp).fillMaxHeight(), layers.isNotEmpty()) {
             state.moveClipEdges(end, false)
         }
         Spacer(Modifier.weight(1f))
-        BarButton(SelectionIcons.Align[0], "Align clip starts", Modifier.width(40.dp).fillMaxHeight(), layers.size > 1) { state.alignClipTimes(0) }
-        BarButton(SelectionIcons.DistributeHorizontal, "Distribute clip starts", Modifier.width(40.dp).fillMaxHeight(), layers.size > 2) { state.alignClipTimes(1) }
-        BarButton(SelectionIcons.Align[2], "Align clip ends", Modifier.width(40.dp).fillMaxHeight(), layers.size > 1) { state.alignClipTimes(2) }
+        BarButton(SelectionIcons.Align[0], str.alignClipStarts, Modifier.width(40.dp).fillMaxHeight(), layers.size > 1) { state.alignClipTimes(0) }
+        BarButton(SelectionIcons.DistributeHorizontal, str.distributeClipStarts, Modifier.width(40.dp).fillMaxHeight(), layers.size > 2) { state.alignClipTimes(1) }
+        BarButton(SelectionIcons.Align[2], str.alignClipEnds, Modifier.width(40.dp).fillMaxHeight(), layers.size > 1) { state.alignClipTimes(2) }
     }
 }
 
 @Composable
 internal fun MultiTopBar(state: EditorState, modifier: Modifier) {
+    val str = LocalStrings.current
     val ids = MultiSelect.ids
     val scope = rememberCoroutineScope()
     var alignment by remember { mutableStateOf(false) }
     val tint = Am.OnAccent
     Row(modifier.background(Am.Accent), verticalAlignment = Alignment.CenterVertically) {
-        SelectionButton(SelectionIcons.Cancel, "Cancel selection", Modifier.width(40.dp).fillMaxHeight(), tint) { MultiSelect.clear() }
+        SelectionButton(SelectionIcons.Cancel, str.cancelSelection, Modifier.width(40.dp).fillMaxHeight(), tint) { MultiSelect.clear() }
         if (!alignment) {
-            val text = if (ids.size == 1) "1 layer selected" else "${ids.size} layers selected"
+            val text = if (ids.size == 1) str.oneLayerSelected else str.layersSelectedFormat(ids.size)
             Text(text, Modifier.weight(1f), color = tint, fontSize = 14.sp, maxLines = 1)
             val cell = Modifier.width(40.dp).fillMaxHeight()
-            SelectionButton(SelectionIcons.Group, "Group", cell, tint, ids.isNotEmpty()) { state.groupLayers(ids) }
-            SelectionButton(SelectionIcons.Mask, "Group & Mask", cell, tint, ids.size > 1) { state.groupLayers(ids, "mask") }
-            SelectionButton(SelectionIcons.Exclude, "Group & Exclude", cell, tint, ids.size > 1) { state.groupLayers(ids, "exclude") }
-            SelectionButton(ChromeIcons.Trash, "Delete selected layers", cell, tint, ids.isNotEmpty()) { state.deleteChosen() }
-            SelectionButton(SelectionIcons.Next, "Alignment options", cell, tint) { alignment = true }
+            SelectionButton(SelectionIcons.Group, str.group, cell, tint, ids.isNotEmpty()) { state.groupLayers(ids) }
+            SelectionButton(SelectionIcons.Mask, str.groupAndMask, cell, tint, ids.size > 1) { state.groupLayers(ids, "mask") }
+            SelectionButton(SelectionIcons.Exclude, str.groupAndExclude, cell, tint, ids.size > 1) { state.groupLayers(ids, "exclude") }
+            SelectionButton(ChromeIcons.Trash, str.deleteSelectedLayers, cell, tint, ids.isNotEmpty()) { state.deleteChosen() }
+            SelectionButton(SelectionIcons.Next, str.alignmentOptions, cell, tint) { alignment = true }
         } else {
             val cell = Modifier.weight(1f).fillMaxHeight()
-            SelectionButton(SelectionIcons.Previous, "Group options", cell, tint) { alignment = false }
+            SelectionButton(SelectionIcons.Previous, str.groupOptions, cell, tint) { alignment = false }
             SelectionIcons.Align.forEachIndexed { edge, icon ->
                 SelectionButton(icon, icon.name, cell, tint, ids.isNotEmpty()) { scope.launch { state.alignSelection(edge) } }
             }
-            SelectionButton(SelectionIcons.DistributeVertical, "Distribute vertically", cell, tint, ids.size > 2) { scope.launch { state.distributeSelection(false) } }
-            SelectionButton(SelectionIcons.DistributeHorizontal, "Distribute horizontally", cell, tint, ids.size > 2) { scope.launch { state.distributeSelection(true) } }
+            SelectionButton(SelectionIcons.DistributeVertical, str.distributeVertically, cell, tint, ids.size > 2) { scope.launch { state.distributeSelection(false) } }
+            SelectionButton(SelectionIcons.DistributeHorizontal, str.distributeHorizontally, cell, tint, ids.size > 2) { scope.launch { state.distributeSelection(true) } }
         }
     }
 }
@@ -150,18 +155,20 @@ internal fun ChoiceList(items: List<String>, onDismiss: () -> Unit, onPick: (Int
 
 @Composable
 internal fun ParentMenu(state: EditorState, onDismiss: () -> Unit) {
+    val str = LocalStrings.current
     val layer = state.selected ?: return
     val others = state.scene.layers.filter { it.id != layer.id }.reversed()
     val current = layer.node["parent"]?.toLongOrNull()
     ChoiceList(
-        listOf("None") + others.map { (if (it.id == current) "> " else "") + it.label.ifEmpty { it.kind } }, onDismiss,
+        listOf(str.none) + others.map { (if (it.id == current) "> " else "") + it.label.ifEmpty { it.kind } }, onDismiss,
     ) { i -> state.setParent(if (i == 0) null else others[i - 1].id) }
 }
 
 @Composable
 internal fun PasteStyleMenu(state: EditorState, onDismiss: () -> Unit) {
+    val str = LocalStrings.current
     val parts = StylePart.entries
-    ChoiceList(parts.map { it.label } + "Paste Style", onDismiss) { i ->
+    ChoiceList(parts.map { str.stylePartLabel(it) } + str.pasteStyle, onDismiss) { i ->
         state.pasteStyle(if (i < parts.size) setOf(parts[i]) else parts.toSet())
     }
 }

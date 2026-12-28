@@ -45,6 +45,8 @@ import app.clearmotion.effects.EffectDefinition
 import app.clearmotion.model.addEffect
 import app.clearmotion.model.effects
 import app.clearmotion.ui.editor.PanelIcons
+import app.clearmotion.ui.i18n.LocalStrings
+import app.clearmotion.ui.i18n.effectCategoryName
 import app.clearmotion.ui.theme.Am
 import app.clearmotion.ui.theme.Motion
 import app.clearmotion.ui.theme.Swap
@@ -54,6 +56,7 @@ import kotlinx.coroutines.withContext
 
 @Composable
 fun EffectBrowser(state: EditorState) {
+    val str = LocalStrings.current
     val catalog by state.engine.effects.collectAsState()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -93,7 +96,7 @@ fun EffectBrowser(state: EditorState) {
                 BasicTextField(query, { query = it }, Modifier.weight(1f).padding(8.dp).focusRequester(focus), singleLine = true,
                     textStyle = TextStyle(color = Am.OnDark, fontSize = 17.sp), cursorBrush = SolidColor(Am.Accent))
             }
-            else Text(detail?.name ?: category?.let { key -> EffectCategories.firstOrNull { it.first == key }?.second } ?: "Effects Library",
+            else Text(detail?.name ?: category?.let { key -> EffectCategories.firstOrNull { it.first == key }?.let { str.effectCategoryName(it.first, it.second) } } ?: str.effectsLibrary,
                 Modifier.weight(1f), color = Am.OnDark, fontSize = 17.sp, textAlign = TextAlign.Center, maxLines = 1)
             BrowserButton(EffectIcons.Search, { state.effectDetail = null; detail = null; searching = true })
         }
@@ -108,9 +111,9 @@ fun EffectBrowser(state: EditorState) {
                 Thumbnail(catalog, effect.thumbnail, Modifier.align(Alignment.CenterHorizontally).size(160.dp))
                 Text(effect.description, Modifier.padding(vertical = 16.dp), color = Am.OnDark, fontSize = 14.sp)
                 if (state.effectDetail == null) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("+ Standard Settings", Modifier.weight(1f).height(48.dp).alpha(if (effect.available) 1f else 0.35f)
+                    Text("+ ${str.standardSettings}", Modifier.weight(1f).height(48.dp).alpha(if (effect.available) 1f else 0.35f)
                         .clickable(enabled = effect.available) { add(effect) }.padding(12.dp), color = Am.OnDark, fontSize = 15.sp)
-                    Icon(PanelIcons.Star, "Favourite", Modifier.size(32.dp).clickable { favourite(effect) }, tint = if (effect.id in favourites) Am.Accent else Am.OnDark)
+                    Icon(PanelIcons.Star, str.favourite, Modifier.size(32.dp).clickable { favourite(effect) }, tint = if (effect.id in favourites) Am.Accent else Am.OnDark)
                 }
             }
         } else if (searching || category != null) {
@@ -146,8 +149,8 @@ fun EffectBrowser(state: EditorState) {
                         }
                     }
                     Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 5.dp)) {
-                        Icon(EffectIcons.Recent, "Recent", Modifier.size(12.dp).clickable { favPage = false }, tint = if (!favPage) Am.Accent else Am.OnDarkDim)
-                        Icon(PanelIcons.Star, "Favourite", Modifier.size(12.dp).clickable { favPage = true }, tint = if (favPage) Am.Accent else Am.OnDarkDim)
+                        Icon(EffectIcons.Recent, str.recent, Modifier.size(12.dp).clickable { favPage = false }, tint = if (!favPage) Am.Accent else Am.OnDarkDim)
+                        Icon(PanelIcons.Star, str.favourite, Modifier.size(12.dp).clickable { favPage = true }, tint = if (favPage) Am.Accent else Am.OnDarkDim)
                     }
                 }
                 EffectCategories.chunked(2).forEach { row ->
@@ -162,7 +165,7 @@ fun EffectBrowser(state: EditorState) {
                                 if (key == "ai") AiBackdrop(Modifier.fillMaxSize())
                                 else Thumbnail(catalog, catalog.listed(key).firstOrNull()?.thumbnail, Modifier.fillMaxSize(), ContentScale.Crop)
                                 Box(Modifier.fillMaxSize().background(Color(0xFF11131A).copy(alpha = 0.52f)))
-                                Text(name, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                                Text(str.effectCategoryName(key, name), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                             }
                         }
                         if (row.size == 1) Spacer(Modifier.weight(1f))

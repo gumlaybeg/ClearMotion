@@ -44,14 +44,12 @@ import app.clearmotion.platform.DialogStatusBarIcons
 import app.clearmotion.platform.sheetDialogProperties
 import app.clearmotion.ui.editor.PhoneScreen
 import app.clearmotion.ui.export.ExportIcons
+import app.clearmotion.ui.i18n.LocalStrings
 import app.clearmotion.ui.theme.Am
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 private const val HOME_PAGE = "https://github.com/Comett1225/Clear Motion"
-private const val LICENCE_LINE = "Free and open source, licensed under the Apache License 2.0."
-private const val INDEPENDENT_NOTE = "Clear Motion is an independent project. It is not affiliated with, endorsed by or sponsored by any other app maker; names of other products belong to their owners."
-private const val COMPATIBILITY_NOTE = "Clear Motion can open scene XML files and .amproj packages exported from Alight Motion, and it exports scene XML in the same format. It saves its own packages as .absproj."
 
 internal const val LICENCES_ASSET = "licenses.txt"
 
@@ -71,29 +69,30 @@ fun AboutScreen(onClose: () -> Unit) {
 
 @Composable
 private fun AboutPage(onClose: () -> Unit, onLicences: () -> Unit) {
+    val s = LocalStrings.current
     val version = appVersion()
     Column(Modifier.fillMaxSize().navigationBarsPadding()) {
-        TitleBar("About", HomeIcons.Close, "Close", onClose)
+        TitleBar(s.about, HomeIcons.Close, s.close, onClose)
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
             Spacer(Modifier.height(24.dp))
-            Text("Clear Motion", color = Am.HomeTitle, fontSize = 26.sp, fontWeight = FontWeight.Bold)
-            if (version.isNotEmpty()) Text("Version $version", Modifier.padding(top = 2.dp), color = Am.HomeMid, fontSize = 14.sp)
+            Text(s.appName, color = Am.HomeTitle, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+            if (version.isNotEmpty()) Text(s.versionFormat(version), Modifier.padding(top = 2.dp), color = Am.HomeMid, fontSize = 14.sp)
             Spacer(Modifier.height(20.dp))
-            Body(LICENCE_LINE)
+            Body(s.aboutLicenceLine)
             Spacer(Modifier.height(12.dp))
-            Body(INDEPENDENT_NOTE)
+            Body(s.aboutIndependentNote)
             Spacer(Modifier.height(12.dp))
-            Body(COMPATIBILITY_NOTE)
+            Body(s.aboutCompatibilityNote)
             Spacer(Modifier.height(20.dp))
             Row(
-                Modifier.fillMaxWidth().height(44.dp).clip(RowShape).background(Am.Card).clickable(onClick = onLicences).padding(start = 15.dp, end = 7.dp),
+                Modifier.fillMaxWidth().height(48.dp).clip(RowShape).background(Am.Card).clickable(onClick = onLicences).padding(start = 15.dp, end = 7.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Open source licences", Modifier.weight(1f), color = Am.HomeInk, fontSize = 14.sp)
+                Text(s.openSourceLicences, Modifier.weight(1f), color = Am.HomeInk, fontSize = 14.sp)
                 Icon(HomeIcons.ChevronRight, null, Modifier.size(24.dp), tint = Am.HomeMid)
             }
             Spacer(Modifier.height(24.dp))
-            Text("Project home page", color = Am.HomeMid, fontSize = 12.sp)
+            Text(s.projectHomePage, color = Am.HomeMid, fontSize = 12.sp)
             SelectionContainer { Text(HOME_PAGE, Modifier.padding(top = 2.dp), color = Am.HomeInk, fontSize = 14.sp) }
             Spacer(Modifier.height(24.dp))
         }
@@ -108,7 +107,7 @@ private fun Body(text: String) = Text(text, color = Am.HomeInk, fontSize = 14.sp
 @Composable
 private fun TitleBar(title: String, icon: ImageVector, description: String, onClick: () -> Unit) {
     Box(Modifier.fillMaxWidth().background(Am.Card).statusBarsPadding().height(49.dp)) {
-        Box(Modifier.size(44.dp).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(48.dp).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
             Icon(icon, description, Modifier.size(24.dp), tint = Am.HomeTitle)
         }
         Text(title, Modifier.align(Alignment.Center), color = Am.HomeTitle, fontSize = 18.sp, fontWeight = FontWeight.Bold)
@@ -118,6 +117,7 @@ private fun TitleBar(title: String, icon: ImageVector, description: String, onCl
 
 @Composable
 private fun LicencesPage(onBack: () -> Unit) {
+    val s = LocalStrings.current
     val context = LocalContext.current
     val parts by produceState<List<LicencePart>?>(null) {
         value = withContext(Dispatchers.IO) {
@@ -125,11 +125,11 @@ private fun LicencesPage(onBack: () -> Unit) {
         }
     }
     Column(Modifier.fillMaxSize().navigationBarsPadding()) {
-        TitleBar("Open source licences", ExportIcons.Back, "Back", onBack)
+        TitleBar(s.openSourceLicences, ExportIcons.Back, s.back, onBack)
         val shown = parts
         if (shown == null || shown.isEmpty()) {
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Text(if (shown == null) "Loading…" else "The licence text could not be read.", color = Am.HomeMid, fontSize = 14.sp)
+                Text(if (shown == null) s.loading else s.licencesReadError, color = Am.HomeMid, fontSize = 14.sp)
             }
         } else LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)) {
             items(shown) { part ->

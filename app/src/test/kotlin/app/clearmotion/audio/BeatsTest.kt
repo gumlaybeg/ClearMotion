@@ -48,6 +48,42 @@ class BeatsTest {
 
     @Test
     fun silenceHasNoBeats() {
-        assertTrue(Beats.detect(FloatArray(10 * rate), rate).isEmpty())
+        val progress = mutableListOf<Float>()
+        assertTrue(Beats.detect(FloatArray(10 * rate), rate, BeatOptions(), progress::add).isEmpty())
+        assertTrue(progress.isNotEmpty())
+        assertTrue(progress.all { it in 0f..1f })
+        assertTrue(progress.last() == 1f)
+    }
+
+    @Test
+    fun beatOptionsReportMonotonicProgressAndRespectSettings() {
+        val (pcm, truth) = track(20, 250.0, 7L, 200.0, 40.0)
+
+        val gridProgress = mutableListOf<Float>()
+        val gridBeats = Beats.detect(pcm, rate, BeatOptions(sensitivity = 0.5f, minGapMs = 120, snapToGrid = true), gridProgress::add)
+        assertTrue(gridBeats.size >= truth.size - 2)
+        assertTrue(gridProgress.size >= 4)
+        assertTrue(gridProgress.all { it in 0f..1f })
+        assertTrue(gridProgress.zipWithNext().all { (a, b) -> b >= a })
+        assertTrue(gridProgress.last() == 1f)
+
+        val freeProgress = mutableListOf<Float>()
+        val highSens = Beats.detect(pcm, rate, BeatOptions(sensitivity = 0.9f, minGapMs = 100, snapToGrid = false), freeProgress::add)
+        val lowSens = Beats.detect(pcm, rate, BeatOptions(sensitivity = 0.1f, minGapMs = 100, snapToGrid = false))
+        assertTrue(highSens.size >= lowSens.size)
+        assertTrue(freeProgress.zipWithNext().all { (a, b) -> b >= a })
+        assertTrue(freeProgress.last() == 1f)
+
+        val wideGap = Beats.detect(pcm, rate, BeatOptions(sensitivity = 0.5f, minGapMs = 600, snapToGrid = false))
+        val minSpacingMs = wideGap.zipWithNext().minOfOrNull { (a, b) -> b - a } ?: Double.MAX_VALUE
+        assertTrue("Expected gap >= 540ms, got $minSpacingMs", minSpacingMs >= 540.0)
+    }
+
+    @Test
+    fun shortAudioCompletesProgressWithNoBeats() {
+        val progress = mutableListOf<Float>()
+        assertTrue(Beats.detect(FloatArray(256), rate, BeatOptions(), progress::add).isEmpty())
+        assertTrue(progress.isNotEmpty())
+        assertTrue(progress.last() == 1f)
     }
 }

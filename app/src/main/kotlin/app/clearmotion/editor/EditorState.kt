@@ -157,6 +157,10 @@ class EditorState(
 
     var easingHint by mutableStateOf(false)
 
+    var markBeatsOpen by mutableStateOf(false)
+
+    var editorTutorialOpen by mutableStateOf(false)
+
     var overshoot by mutableStateOf(false)
 
     init {

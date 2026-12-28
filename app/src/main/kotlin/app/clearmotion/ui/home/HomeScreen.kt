@@ -120,6 +120,9 @@ import app.clearmotion.library.ImportReport
 import app.clearmotion.library.ProjectInfo
 import app.clearmotion.library.ProjectStore
 import app.clearmotion.ui.editor.LocalWide
+import app.clearmotion.ui.i18n.AppTranslations
+import app.clearmotion.ui.i18n.LocalStrings
+import app.clearmotion.ui.i18n.Strings
 import app.clearmotion.ui.theme.Am
 import app.clearmotion.ui.theme.Motion
 import app.clearmotion.ui.theme.Presence
@@ -141,7 +144,6 @@ private val FactText get() = Am.HomeFaint
 private val MenuScrim get() = Am.MenuScrim
 private val BarHeight = 72.dp
 private val PlusOverhang = 16.dp
-private val DateFormat = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ENGLISH)
 
 internal sealed interface ListRow {
     data class Date(val text: String) : ListRow
@@ -174,6 +176,7 @@ fun HomeScreen(
     val scope = rememberCoroutineScope()
     val navInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val wide = LocalWide.current
+    val s = LocalStrings.current
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { version++ }
     LaunchedEffect(version) { projects = withContext(Dispatchers.IO) { store.list() } }
@@ -202,6 +205,7 @@ fun HomeScreen(
                     scope.launch { drawer.close() }
                     page = 0
                     tab = 0
+                    settings.editorCoachMarksSeen = false
                     manualTutorial = true
                 },
             )
@@ -237,33 +241,33 @@ fun HomeScreen(
                 )
             }
             val showTutorial = (manualTutorial || !settings.coachMarksSeen) && !creating && toReport.isEmpty()
-            val tutorialSteps = remember(targetBounds.toMap(), wide) {
+            val tutorialSteps = remember(targetBounds.toMap(), wide, s) {
                 listOf(
                     CoachMarkStep(
                         id = "settings",
-                        title = "Preferences & Dark Mode",
-                        body = "Open Settings to switch between light and dark mode, pick themes, adjust layer length, or replay this tutorial.",
+                        title = s.tutorialSettingsTitle,
+                        body = s.tutorialSettingsBody,
                         targetRect = targetBounds["settings"],
                         cornerRadius = 14.dp,
                     ),
                     CoachMarkStep(
                         id = "browse",
-                        title = "Projects, Assets & Search",
-                        body = "Filter between Projects and reusable Assets or search your library instantly by title.",
+                        title = s.tutorialBrowseTitle,
+                        body = s.tutorialBrowseBody,
                         targetRect = targetBounds["browse"],
                         cornerRadius = 16.dp,
                     ),
                     CoachMarkStep(
                         id = "templates",
-                        title = "Ready-Made Templates",
-                        body = "Browse built-in and saved templates to start with pre-built animations and presets.",
+                        title = s.tutorialTemplatesTitle,
+                        body = s.tutorialTemplatesBody,
                         targetRect = targetBounds["templates"],
                         cornerRadius = 14.dp,
                     ),
                     CoachMarkStep(
                         id = "create",
-                        title = "Create Your Canvas",
-                        body = "Tap here anytime to choose your aspect ratio, resolution, frame rate, and launch a new project.",
+                        title = s.tutorialCreateTitle,
+                        body = s.tutorialCreateBody,
                         targetRect = targetBounds["create"],
                         cornerRadius = if (wide) 14.dp else 28.dp,
                     ),
@@ -272,6 +276,11 @@ fun HomeScreen(
             CoachMarksOverlay(
                 visible = showTutorial,
                 steps = tutorialSteps,
+                stepLabel = s.stepOf,
+                skipLabel = s.skip,
+                backLabel = s.back,
+                nextLabel = s.next,
+                doneLabel = s.getStarted,
                 onFinish = {
                     manualTutorial = false
                     settings.coachMarksSeen = true
@@ -283,6 +292,7 @@ fun HomeScreen(
 
 @Composable
 private fun TopBar(onMenu: () -> Unit, onReceive: (() -> Unit)? = null, onSettingsTarget: (Rect) -> Unit = {}) {
+    val s = LocalStrings.current
     val menuPress = remember { MutableInteractionSource() }
     if (onReceive == null) {
         Box(Modifier.fillMaxWidth().height(57.dp)) {
@@ -292,9 +302,9 @@ private fun TopBar(onMenu: () -> Unit, onReceive: (() -> Unit)? = null, onSettin
                     .clickable(interactionSource = menuPress, indication = LocalIndication.current, onClick = onMenu),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(HomeIcons.Menu, "Settings", Modifier.size(24.dp), tint = Am.HomeTitle)
+                Icon(HomeIcons.Menu, s.settings, Modifier.size(24.dp), tint = Am.HomeTitle)
             }
-            Text("Clear Motion", Modifier.align(Alignment.Center), color = Am.HomeTitle, fontSize = 22.sp, fontWeight = FontWeight.Medium)
+            Text(s.appName, Modifier.align(Alignment.Center), color = Am.HomeTitle, fontSize = 22.sp, fontWeight = FontWeight.Medium)
         }
     } else Row(Modifier.fillMaxWidth().height(57.dp).padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(
@@ -303,9 +313,9 @@ private fun TopBar(onMenu: () -> Unit, onReceive: (() -> Unit)? = null, onSettin
                 .clickable(interactionSource = menuPress, indication = LocalIndication.current, onClick = onMenu),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(HomeIcons.Menu, "Settings", Modifier.size(24.dp), tint = Am.HomeTitle)
+            Icon(HomeIcons.Menu, s.settings, Modifier.size(24.dp), tint = Am.HomeTitle)
         }
-        Text("Clear Motion", Modifier.weight(1f), color = Am.HomeTitle, fontSize = 20.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+        Text(s.appName, Modifier.weight(1f), color = Am.HomeTitle, fontSize = 20.sp, fontWeight = FontWeight.Medium, maxLines = 1)
         androidx.compose.material3.Button(
             onClick = onReceive, modifier = Modifier.height(36.dp), shape = RoundedCornerShape(8.dp),
             colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = Am.Navy, contentColor = Am.OnNavyAccent),
@@ -313,7 +323,7 @@ private fun TopBar(onMenu: () -> Unit, onReceive: (() -> Unit)? = null, onSettin
         ) {
             Icon(HomeIcons.Receive, null, Modifier.size(17.dp))
             Spacer(Modifier.width(6.dp))
-            Text("Receive from phone", fontSize = 11.sp, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false)
+            Text(s.receiveFromPhone, fontSize = 11.sp, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false)
         }
     }
 }
@@ -341,12 +351,14 @@ private fun ProjectsPane(
     var deleting by remember { mutableStateOf<ProjectInfo?>(null) }
     var origin by remember { mutableStateOf(Offset.Zero) }
     var query by rememberSaveable(tab) { mutableStateOf("") }
+    val s = LocalStrings.current
+    val locale = remember(settings.language) { AppTranslations.localeFor(settings.language) }
     val byName = settings.sortBy == "name"
     val filtered = remember(shown, query) {
         val q = query.trim()
         if (q.isEmpty()) shown else shown.filter { it.title.contains(q, ignoreCase = true) }
     }
-    val rows = remember(filtered, byName) { listRows(filtered, byName) }
+    val rows = remember(filtered, byName, locale) { listRows(filtered, byName, locale) }
     val card: @Composable (ProjectInfo, Int, Modifier) -> Unit = { info, i, itemModifier ->
         ProjectCard(
             info, version, thumbs, itemModifier.enterOnce(seen, info.id, i), menuOpen = menu?.id == info.id,
@@ -369,7 +381,7 @@ private fun ProjectsPane(
             SearchBar(
                 query = query,
                 onQueryChange = { query = it },
-                placeholder = if (tab == 0) "Search projects" else "Search assets",
+                placeholder = if (tab == 0) s.searchProjects else s.searchAssets,
                 modifier = Modifier.padding(horizontal = 16.dp).then(if (wide) Modifier.widthIn(max = 520.dp) else Modifier),
             )
             if (shown.isEmpty() && tab == 0 && settings.xmlUpload) {
@@ -378,7 +390,7 @@ private fun ProjectsPane(
             }
             if (shown.isNotEmpty() && filtered.isNotEmpty()) {
                 Spacer(Modifier.height(10.dp))
-                ListHeader(if (tab == 0) "Your projects" else "Your assets", byName) { settings.sortBy = if (it) "name" else "date" }
+                ListHeader(if (tab == 0) s.yourProjects else s.yourAssets, byName) { settings.sortBy = if (it) "name" else "date" }
                 if (wide) ProjectGrid(rows, tab == 0 && settings.xmlUpload, onUpload, card) else LazyColumn(
                     Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 28.dp),
@@ -424,9 +436,9 @@ private fun ProjectsPane(
     deleting?.let { target ->
         AlertDialog(
             onDismissRequest = { deleting = null },
-            title = { Text(if (target.isElement) "Delete this asset?" else "Delete this project?", color = Am.HomeTitle) },
-            dismissButton = { TextButton({ deleting = null }) { Text("Cancel", color = Am.HomeTitle) } },
-            confirmButton = { TextButton({ deleting = null; onDelete(target.id) }) { Text("Delete", color = Am.HomeTitle) } },
+            title = { Text(if (target.isElement) s.deleteAssetQuestion else s.deleteProjectQuestion, color = Am.HomeTitle) },
+            dismissButton = { TextButton({ deleting = null }) { Text(s.cancel, color = Am.HomeTitle) } },
+            confirmButton = { TextButton({ deleting = null; onDelete(target.id) }) { Text(s.delete, color = Am.HomeTitle) } },
             containerColor = Am.Card,
         )
     }
@@ -434,13 +446,14 @@ private fun ProjectsPane(
 
 @Composable
 internal fun UploadCard(onUpload: () -> Unit) {
+    val s = LocalStrings.current
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Am.Card).padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(HomeIcons.Upload, null, Modifier.size(48.dp), tint = Am.HomeTitle)
         Spacer(Modifier.width(8.dp))
-        Text("Import a project file", Modifier.weight(1f), color = Am.HomeTitle, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+        Text(s.importProjectFile, Modifier.weight(1f), color = Am.HomeTitle, fontSize = 16.sp, fontWeight = FontWeight.Medium)
         Spacer(Modifier.width(16.dp))
         val press = remember { MutableInteractionSource() }
         Box(
@@ -448,15 +461,16 @@ internal fun UploadCard(onUpload: () -> Unit) {
                 .clickable(interactionSource = press, indication = LocalIndication.current, onClick = onUpload)
                 .padding(horizontal = 16.dp),
             contentAlignment = Alignment.Center,
-        ) { Text("Choose file", color = Am.OnNavy, fontSize = 15.sp, fontWeight = FontWeight.Medium) }
+        ) { Text(s.chooseFile, color = Am.OnNavy, fontSize = 15.sp, fontWeight = FontWeight.Medium) }
     }
 }
 
 @Composable
 private fun ImportDialog(reports: List<ImportReport>, onDismiss: () -> Unit, onOpen: () -> Unit) {
+    val s = LocalStrings.current
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Import complete", color = Am.HomeTitle) },
+        title = { Text(s.importComplete, color = Am.HomeTitle) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 for (report in reports) {
@@ -468,8 +482,8 @@ private fun ImportDialog(reports: List<ImportReport>, onDismiss: () -> Unit, onO
                 }
             }
         },
-        dismissButton = { TextButton(onDismiss) { Text("OK", color = Am.HomeTitle) } },
-        confirmButton = { TextButton(onOpen) { Text("Open", color = Am.HomeTitle) } },
+        dismissButton = { TextButton(onDismiss) { Text(s.ok, color = Am.HomeTitle) } },
+        confirmButton = { TextButton(onOpen) { Text(s.open, color = Am.HomeTitle) } },
         containerColor = Am.Card,
     )
 }
@@ -479,20 +493,22 @@ internal fun DateLabel(text: String, first: Boolean) {
     Text(text, Modifier.padding(top = if (first) 0.dp else 12.dp, bottom = 12.dp), color = Am.HomeTitle, fontSize = 15.sp, lineHeight = 19.sp)
 }
 
-private fun listRows(list: List<ProjectInfo>, byName: Boolean): List<ListRow> =
+private fun listRows(list: List<ProjectInfo>, byName: Boolean, locale: Locale): List<ListRow> =
     if (byName) {
         list.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.title }).map { ListRow.Card(it) }
     } else {
+        val fmt = DateTimeFormatter.ofPattern("d MMMM yyyy", locale)
         list.sortedByDescending { it.modified }
-            .groupBy { Instant.ofEpochMilli(it.modified).atZone(ZoneId.systemDefault()).format(DateFormat) }
+            .groupBy { Instant.ofEpochMilli(it.modified).atZone(ZoneId.systemDefault()).format(fmt) }
             .flatMap { (date, items) -> listOf<ListRow>(ListRow.Date(date)) + items.map { ListRow.Card(it) } }
     }
 
 @Composable
 private fun Chips(tab: Int, onTab: (Int) -> Unit, modifier: Modifier = Modifier) {
+    val s = LocalStrings.current
     Row(modifier.padding(start = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Chip("Projects", tab == 0) { onTab(0) }
-        Chip("Assets", tab == 1) { onTab(1) }
+        Chip(s.projects, tab == 0) { onTab(0) }
+        Chip(s.assets, tab == 1) { onTab(1) }
     }
 }
 
@@ -513,17 +529,18 @@ internal fun Chip(text: String, selected: Boolean, modifier: Modifier = Modifier
 
 @Composable
 private fun ListHeader(title: String?, byName: Boolean, onSort: (Boolean) -> Unit) {
+    val s = LocalStrings.current
     var open by remember { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(title.orEmpty(), Modifier.weight(1f), color = Am.HomeTitle, fontSize = 19.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         Box {
             Row(Modifier.height(48.dp).clickable { open = true }, verticalAlignment = Alignment.CenterVertically) {
-                Text(if (byName) "Sort by Name" else "Sort by Date", color = Am.HomeTitle, fontSize = 15.sp)
+                Text(if (byName) s.sortByName else s.sortByDate, color = Am.HomeTitle, fontSize = 15.sp)
                 Icon(HomeIcons.ChevronDown, null, Modifier.size(24.dp), tint = Am.HomeTitle)
             }
             RefMenu(open, { open = false }, Am.Card, RoundedCornerShape(14.dp), Modifier.width(211.dp)) {
-                SortRow("Name", byName) { open = false; onSort(true) }
-                SortRow("Date", !byName) { open = false; onSort(false) }
+                SortRow(s.sortName, byName) { open = false; onSort(true) }
+                SortRow(s.sortDate, !byName) { open = false; onSort(false) }
             }
         }
     }
@@ -554,6 +571,7 @@ private fun ProjectCard(
     onDuplicate: () -> Unit,
     onDelete: () -> Unit,
 ) {
+    val s = LocalStrings.current
     val coords = remember { arrayOfNulls<LayoutCoordinates>(1) }
     val cardPress = remember { MutableInteractionSource() }
     Box(
@@ -578,13 +596,13 @@ private fun ProjectCard(
             Modifier.align(Alignment.CenterEnd).size(48.dp).clickable { coords[0]?.let { onMenu(it.boundsInRoot()) } },
             contentAlignment = Alignment.Center,
         ) {
-            Icon(HomeIcons.More, "More", Modifier.size(24.dp), tint = Grey)
+            Icon(HomeIcons.More, s.more, Modifier.size(24.dp), tint = Grey)
         }
         Box(Modifier.align(Alignment.BottomEnd).offset(y = 8.dp)) {
             RefMenu(menuOpen, onDismissMenu, Am.Card, RoundedCornerShape(14.dp), Modifier.width(246.dp)) {
-                MenuRow("Export", HomeIcons.Export, onExport)
-                MenuRow(if (info.isElement) "Duplicate Asset" else "Duplicate", HomeIcons.Duplicate, onDuplicate)
-                MenuRow(if (info.isElement) "Delete Asset" else "Delete", HomeIcons.Delete, onDelete)
+                MenuRow(s.export, HomeIcons.Export, onExport)
+                MenuRow(if (info.isElement) s.duplicateAsset else s.duplicate, HomeIcons.Duplicate, onDuplicate)
+                MenuRow(if (info.isElement) s.deleteAsset else s.delete, HomeIcons.Delete, onDelete)
             }
         }
     }
@@ -713,11 +731,12 @@ private fun SearchBar(
             enter = fadeIn(Motion.fast()) + scaleIn(Motion.bouncySpring(), initialScale = 0.7f),
             exit = fadeOut(Motion.fast()) + scaleOut(Motion.fast(), targetScale = 0.7f),
         ) {
+            val s = LocalStrings.current
             Box(
                 Modifier.size(48.dp).clip(CircleShape).clickable { onQueryChange("") },
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(HomeIcons.ClearCircle, contentDescription = "Clear search", Modifier.size(18.dp), tint = Grey)
+                Icon(HomeIcons.ClearCircle, contentDescription = s.clearSearch, Modifier.size(18.dp), tint = Grey)
             }
         }
     }
@@ -725,6 +744,7 @@ private fun SearchBar(
 
 @Composable
 private fun NoSearchResults(query: String, onClear: () -> Unit, modifier: Modifier = Modifier) {
+    val s = LocalStrings.current
     Column(
         modifier.fillMaxWidth().padding(horizontal = 32.dp).enterFade(),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -737,10 +757,10 @@ private fun NoSearchResults(query: String, onClear: () -> Unit, modifier: Modifi
             Icon(HomeIcons.Search, null, Modifier.size(26.dp), tint = Grey)
         }
         Spacer(Modifier.height(14.dp))
-        Text("No matches found", color = Am.HomeTitle, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+        Text(s.noMatchesFound, color = Am.HomeTitle, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(6.dp))
         Text(
-            "Nothing matched \"${query.trim()}\".",
+            s.nothingMatchedFormat(query.trim()),
             color = Grey, fontSize = 14.sp, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,
         )
         Spacer(Modifier.height(16.dp))
@@ -752,7 +772,7 @@ private fun NoSearchResults(query: String, onClear: () -> Unit, modifier: Modifi
                 .padding(horizontal = 20.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Text("Clear search", color = Am.HomeTitle, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+            Text(s.clearSearch, color = Am.HomeTitle, fontSize = 14.sp, fontWeight = FontWeight.Medium)
         }
     }
 }
@@ -765,6 +785,7 @@ private fun EmptyState(
     onUpload: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
+    val s = LocalStrings.current
     val accent = Am.Accent
     val floatTransition = rememberInfiniteTransition(label = "emptyFloat")
     val floatDp by floatTransition.animateFloat(
@@ -813,12 +834,13 @@ private fun EmptyState(
             }
             Spacer(Modifier.height(18.dp))
             Text(
-                if (element) "No assets saved yet" else "No projects yet",
+                if (element) s.noAssetsSavedYet else s.noProjectsYet,
                 color = Am.HomeTitle, fontSize = 23.sp, lineHeight = 29.sp, fontWeight = FontWeight.Bold,
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                if (element) PromptText else ProjectsPromptText,
+                if (element) buildPrompt(s.assetsEmptyPrefix, s.assetsEmptyHighlight, FontWeight.Bold)
+                else buildPrompt(s.projectsEmptyPrefix, s.projectsEmptyHighlight, FontWeight.SemiBold),
                 color = Grey, fontSize = 15.sp, lineHeight = 21.sp, textAlign = TextAlign.Center,
             )
             if (onNew != null) {
@@ -836,7 +858,7 @@ private fun EmptyState(
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Icon(HomeIcons.Plus, null, Modifier.size(16.dp), tint = Am.OnAccent)
-                            Text("New project", color = Am.OnAccent, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                            Text(s.newProject, color = Am.OnAccent, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                         }
                     }
                     if (onUpload != null) {
@@ -850,7 +872,7 @@ private fun EmptyState(
                                 .padding(horizontal = 18.dp),
                             contentAlignment = Alignment.Center,
                         ) {
-                            Text("Import", color = Am.HomeTitle, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                            Text(s.importLabel, color = Am.HomeTitle, fontSize = 15.sp, fontWeight = FontWeight.Medium)
                         }
                     }
                 }
@@ -867,14 +889,9 @@ private fun EmptyState(
     }
 }
 
-private val ProjectsPromptText: AnnotatedString = buildAnnotatedString {
-    append("Create a canvas with layers, keyframes,\nand effects — or ")
-    withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append("import a project") }
-}
-
-private val PromptText: AnnotatedString = buildAnnotatedString {
-    append("Reuse your best work,\n")
-    withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("create an asset") }
+private fun buildPrompt(prefix: String, highlight: String, weight: FontWeight): AnnotatedString = buildAnnotatedString {
+    append(prefix)
+    withStyle(SpanStyle(fontWeight = weight)) { append(highlight) }
 }
 
 @Composable
@@ -886,18 +903,19 @@ private fun BottomBar(
     navInset: Dp,
     onTarget: (id: String, bounds: Rect) -> Unit = { _, _ -> },
 ) {
+    val s = LocalStrings.current
     Box(modifier.fillMaxWidth().height(BarHeight + PlusOverhang + navInset)) {
         Row(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(BarHeight + navInset)
                 .shadow(8.dp).background(Am.Card).padding(top = 12.dp),
         ) {
             Box(Modifier.weight(1f), contentAlignment = Alignment.TopCenter) {
-                BarItem("Projects", if (page == 0) HomeIcons.ProjectsTab else HomeIcons.ProjectsTabOff) { onPage(0) }
+                BarItem(s.projects, if (page == 0) HomeIcons.ProjectsTab else HomeIcons.ProjectsTabOff) { onPage(0) }
             }
             Spacer(Modifier.width(56.dp))
             Box(Modifier.weight(1f), contentAlignment = Alignment.TopCenter) {
                 BarItem(
-                    "Templates",
+                    s.templates,
                     if (page == 1) HomeIcons.TemplatesTabOn else HomeIcons.TemplatesTab,
                     Modifier.onGloballyPositioned { onTarget("templates", it.boundsInRoot()) },
                 ) { onPage(1) }
@@ -911,7 +929,7 @@ private fun BottomBar(
                 .background(Am.Accent, CircleShape).clickable(interactionSource = press, indication = null, onClick = onNew),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(HomeIcons.Plus, "New project", Modifier.size(24.dp), tint = Am.OnAccent)
+            Icon(HomeIcons.Plus, s.newProject, Modifier.size(24.dp), tint = Am.OnAccent)
         }
     }
 }

@@ -37,6 +37,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -49,6 +50,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.clearmotion.editor.EditorPanel
@@ -76,6 +79,7 @@ import app.clearmotion.ui.editor.panels.PanelShape
 import app.clearmotion.ui.editor.panels.dimmed
 import app.clearmotion.ui.editor.panels.formatPlain
 import app.clearmotion.ui.editor.panels.px
+import app.clearmotion.ui.i18n.LocalStrings
 import app.clearmotion.ui.theme.Am
 import app.clearmotion.ui.theme.Presence
 import app.clearmotion.ui.theme.Swap
@@ -83,6 +87,7 @@ import app.clearmotion.ui.theme.fadeBackground
 
 @Composable
 fun LayerTools(state: EditorState, modifier: Modifier = Modifier) {
+    val str = LocalStrings.current
     val drawn = state.selected?.shape?.isEmpty() == true
     var properties by remember(state.selectedId) { mutableStateOf(false) }
     if (properties) {
@@ -107,11 +112,11 @@ fun LayerTools(state: EditorState, modifier: Modifier = Modifier) {
             Box(Modifier.fillMaxWidth().weight(1f)) {
                 Column(Modifier.fillMaxSize().clip(ToolShape).background(Am.Button).clickable { openPresets(state) }, Arrangement.Center, Alignment.CenterHorizontally) {
                     PanelIcon(PanelIcons.Star, Am.OnDark, size = 28.dp)
-                    Text("Presets", color = ToolLabel, fontSize = 13.sp)
+                    Text(str.presets, color = ToolLabel, fontSize = 13.sp)
                 }
                 Box(Modifier.align(Alignment.TopEnd).padding(8.dp).size(48.dp, 28.dp).clip(ToolShape)
                     .background(Am.Button).clickable { state.effectBrowserOpen = true }, Alignment.Center) {
-                    Text("AI", color = Am.OnDark, fontSize = 13.sp)
+                    Text(str.ai, color = Am.OnDark, fontSize = 13.sp)
                 }
             }
             Spacer(Modifier.height(49.px))
@@ -119,31 +124,31 @@ fun LayerTools(state: EditorState, modifier: Modifier = Modifier) {
         }
         if (state.selected?.kind == "camera") {
             Row(Modifier.fillMaxWidth().height(160.px), Arrangement.spacedBy(17.px)) {
-                ToolButton(CameraOptions, Modifier.weight(1f)) { state.panel = EditorPanel.Camera }
-                ToolButton(MoveTransform, Modifier.weight(1f)) { state.panel = EditorPanel.MoveTransform }
-                ToolButton(Effects, Modifier.weight(1f)) { state.effectIndex = -1; state.panel = EditorPanel.Effects }
+                ToolButton(CameraOptions, str.cameraOptions, Modifier.weight(1f)) { state.panel = EditorPanel.Camera }
+                ToolButton(MoveTransform, str.transform, Modifier.weight(1f)) { state.panel = EditorPanel.MoveTransform }
+                ToolButton(Effects, str.effects, Modifier.weight(1f)) { state.effectIndex = -1; state.panel = EditorPanel.Effects }
             }
             Spacer(Modifier.height(17.px))
-            ToolButton(Presets, Modifier.fillMaxWidth().height(160.px)) { openPresets(state) }
+            ToolButton(Presets, str.presets, Modifier.fillMaxWidth().height(160.px)) { openPresets(state) }
             return@Column
         }
         Row(Modifier.fillMaxWidth().height(160.px), Arrangement.spacedBy(17.px)) {
-            ToolButton(ColorFill, Modifier.weight(1f)) { state.panel = EditorPanel.ColorFill }
-            ToolButton(BorderShadow, Modifier.weight(1f)) { state.panel = EditorPanel.BorderShadow }
-            ToolButton(Blending, Modifier.weight(1f)) { state.panel = EditorPanel.Blending }
+            ToolButton(ColorFill, str.fillAndColor, Modifier.weight(1f)) { state.panel = EditorPanel.ColorFill }
+            ToolButton(BorderShadow, str.frameAndShadow, Modifier.weight(1f)) { state.panel = EditorPanel.BorderShadow }
+            ToolButton(Blending, str.opacityAndBlendMode, Modifier.weight(1f)) { state.panel = EditorPanel.Blending }
         }
         Spacer(Modifier.height(17.px))
         Row(Modifier.fillMaxWidth().height(160.px), Arrangement.spacedBy(17.px)) {
-            ToolButton(MoveTransform, Modifier.weight(1f)) { state.panel = EditorPanel.MoveTransform }
-            if (state.selected?.kind == "text") ToolButton(EditText, Modifier.weight(1f)) { state.panel = EditorPanel.EditText }
+            ToolButton(MoveTransform, str.transform, Modifier.weight(1f)) { state.panel = EditorPanel.MoveTransform }
+            if (state.selected?.kind == "text") ToolButton(EditText, str.editText, Modifier.weight(1f)) { state.panel = EditorPanel.EditText }
             else if (state.selected?.kind == "embedScene") {
-                if (state.selected?.link != null) ToolButton(ElementPropsButton, Modifier.weight(1f)) { properties = true }
+                if (state.selected?.link != null) ToolButton(ElementPropsButton, str.assetProperties, Modifier.weight(1f)) { properties = true }
             }
-            else if (state.selected?.kind == "drawing") ToolButton(EditDrawing, Modifier.weight(1f)) { state.editDrawing() }
-            else if (drawn) ToolButton(EditPoints, Modifier.weight(1f), enabled = state.selected?.contours != null) { state.editPoints() }
-            else ToolButton(EditShape, Modifier.weight(1f)) { state.panel = EditorPanel.EditShape }
-            ToolButton(Presets, Modifier.weight(1f)) { openPresets(state) }
-            ToolButton(Effects, Modifier.weight(1f)) { state.effectIndex = -1; state.panel = EditorPanel.Effects }
+            else if (state.selected?.kind == "drawing") ToolButton(EditDrawing, str.editDrawing, Modifier.weight(1f)) { state.editDrawing() }
+            else if (drawn) ToolButton(EditPoints, str.editPoints, Modifier.weight(1f), enabled = state.selected?.contours != null) { state.editPoints() }
+            else ToolButton(EditShape, str.editShape, Modifier.weight(1f)) { state.panel = EditorPanel.EditShape }
+            ToolButton(Presets, str.presets, Modifier.weight(1f)) { openPresets(state) }
+            ToolButton(Effects, str.effects, Modifier.weight(1f)) { state.effectIndex = -1; state.panel = EditorPanel.Effects }
         }
     }
 }
@@ -157,20 +162,20 @@ private val ToolShape = RoundedCornerShape(4.dp)
 private val Square = androidx.compose.foundation.shape.CornerSize(0.dp)
 private val ToolLabel get() = Am.OnDarkDim
 
-private class Tool(val label: String, val icon: ImageVector, val textSp: Float, val iconY: Float, val textY: Float)
+private class Tool(val icon: ImageVector, val textSp: Float, val iconY: Float, val textY: Float)
 
-private val ColorFill = Tool("Fill & Color", PanelIcons.PaintBucket, 11f, 18.1f, 44.3f)
-private val BorderShadow = Tool("Frame & Shadow", PanelIcons.BorderShadow, 11f, 18.1f, 44.3f)
-private val Blending = Tool("Opacity & Blend Mode", PanelIcons.Blending, 11f, 18.3f, 44.3f)
-private val MoveTransform = Tool("Transform", PanelIcons.MoveTransform, 7.1f, 18.1f, 41.4f)
-private val EditShape = Tool("Edit Shape", PanelIcons.EditShape, 10.2f, 16f, 42.5f)
-private val EditText = Tool("Edit Text", TextIcons.Edit, 10.8f, 16f, 42.5f)
-private val ElementPropsButton = Tool("Asset Properties", PanelIcons.EditShape, 7.1f, 16f, 42.5f)
-private val EditPoints = Tool("Edit Points", PanelIcons.EditShape, 10.8f, 16f, 42.5f)
-private val EditDrawing = Tool("Edit Drawing", PanelIcons.EditShape, 10.8f, 16f, 42.5f)
-private val CameraOptions = Tool("Camera Options", PanelIcons.Camera, 8.9f, 19.4f, 42.5f)
-private val Presets = Tool("Presets", PanelIcons.Star, 8.9f, 19.4f, 42.1f)
-private val Effects = Tool("Effects", PanelIcons.Effects, 8.9f, 19.6f, 44.4f)
+private val ColorFill = Tool(PanelIcons.PaintBucket, 11f, 18.1f, 44.3f)
+private val BorderShadow = Tool(PanelIcons.BorderShadow, 11f, 18.1f, 44.3f)
+private val Blending = Tool(PanelIcons.Blending, 11f, 18.3f, 44.3f)
+private val MoveTransform = Tool(PanelIcons.MoveTransform, 7.1f, 18.1f, 41.4f)
+private val EditShape = Tool(PanelIcons.EditShape, 10.2f, 16f, 42.5f)
+private val EditText = Tool(TextIcons.Edit, 10.8f, 16f, 42.5f)
+private val ElementPropsButton = Tool(PanelIcons.EditShape, 7.1f, 16f, 42.5f)
+private val EditPoints = Tool(PanelIcons.EditShape, 10.8f, 16f, 42.5f)
+private val EditDrawing = Tool(PanelIcons.EditShape, 10.8f, 16f, 42.5f)
+private val CameraOptions = Tool(PanelIcons.Camera, 8.9f, 19.4f, 42.5f)
+private val Presets = Tool(PanelIcons.Star, 8.9f, 19.4f, 42.1f)
+private val Effects = Tool(PanelIcons.Effects, 8.9f, 19.6f, 44.4f)
 
 @Composable
 private fun SmallTool(icon: ImageVector, modifier: Modifier, shape: RoundedCornerShape, enabled: Boolean = true, onClick: () -> Unit = {}) {
@@ -184,14 +189,14 @@ private fun SmallTool(icon: ImageVector, modifier: Modifier, shape: RoundedCorne
 }
 
 @Composable
-private fun ToolButton(tool: Tool, modifier: Modifier, enabled: Boolean = true, onClick: () -> Unit = {}) {
+private fun ToolButton(tool: Tool, label: String, modifier: Modifier, enabled: Boolean = true, onClick: () -> Unit = {}) {
     Box(
         modifier.fillMaxHeight().then(if (enabled) Modifier else Modifier.dimmed()).clip(ToolShape).background(Am.Button)
             .then(if (enabled) Modifier.clickable(onClick = onClick) else Modifier),
     ) {
         PanelIcon(tool.icon, Am.OnDark, Modifier.align(Alignment.TopCenter).offset(y = (tool.iconY - 12f).dp))
         Text(
-            tool.label, Modifier.align(Alignment.TopCenter).offset(y = (tool.textY - tool.textSp * 0.6f).dp),
+            label, Modifier.align(Alignment.TopCenter).offset(y = (tool.textY - tool.textSp * 0.6f).dp),
             color = ToolLabel, fontSize = tool.textSp.sp, lineHeight = (tool.textSp * 1.2f).sp, maxLines = 1, softWrap = false,
         )
     }
@@ -199,6 +204,7 @@ private fun ToolButton(tool: Tool, modifier: Modifier, enabled: Boolean = true, 
 
 @Composable
 fun LayerPanel(state: EditorState, modifier: Modifier = Modifier) {
+    val str = LocalStrings.current
     val selected = state.selected ?: return
     val panel = state.panel
     val layer = if (panel == EditorPanel.Speed) selected.atVideoTime(state.sampleMs, state.scene.fps) else selected
@@ -225,9 +231,9 @@ fun LayerPanel(state: EditorState, modifier: Modifier = Modifier) {
         return
     }
     val target = if (named) known else state.keyTarget
-    if (askDeleteSpeed) AlertDialog(onDismissRequest = { askDeleteSpeed = false }, title = { Text("Remove every keyframe?") },
-        confirmButton = { TextButton({ askDeleteSpeed = false; state.deleteSpeedKeyframes() }) { Text("Delete", color = Am.Accent) } },
-        dismissButton = { TextButton({ askDeleteSpeed = false }) { Text("Cancel", color = Am.Accent) } }, containerColor = Am.Field, titleContentColor = Am.OnDark, textContentColor = Am.OnDark)
+    if (askDeleteSpeed) AlertDialog(onDismissRequest = { askDeleteSpeed = false }, title = { Text(str.removeEveryKeyframe) },
+        confirmButton = { TextButton({ askDeleteSpeed = false; state.deleteSpeedKeyframes() }) { Text(str.delete, color = Am.Accent) } },
+        dismissButton = { TextButton({ askDeleteSpeed = false }) { Text(str.cancel, color = Am.Accent) } }, containerColor = Am.Field, titleContentColor = Am.OnDark, textContentColor = Am.OnDark)
     Row(modifier.background(Am.Panel)) {
         Column(Modifier.width(168.px).heightIn(max = PanelHeight).fillMaxHeight()) {
             FrameButton(PanelIcons.Back, Modifier.weight(1f).fillMaxWidth()) { state.stepBack() }
@@ -377,21 +383,23 @@ private fun KeypadBox(label: String, text: String, labelColor: Color, active: Bo
 
 @Composable
 private fun KeyGrid(onDigit: (Char) -> Unit, onBackspace: () -> Unit, onSign: () -> Unit, onDone: () -> Unit) {
-    BoxWithConstraints(Modifier.fillMaxWidth().height(174.2.dp)) {
-        val gap = 5.dp
-        val w = (maxWidth - gap * 3) / 4
-        val h = 39.8.dp
-        fun at(col: Int, row: Int, rows: Int = 1) = Modifier.offset((w + gap) * col, (h + gap) * row).size(w, h * rows + gap * (rows - 1))
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        BoxWithConstraints(Modifier.fillMaxWidth().height(174.2.dp)) {
+            val gap = 5.dp
+            val w = (maxWidth - gap * 3) / 4
+            val h = 39.8.dp
+            fun at(col: Int, row: Int, rows: Int = 1) = Modifier.offset((w + gap) * col, (h + gap) * row).size(w, h * rows + gap * (rows - 1))
 
-        val digits = listOf("789", "456", "123")
-        digits.forEachIndexed { row, chars ->
-            chars.forEachIndexed { col, c -> KeyCap(at(col, row), DigitKey, { onDigit(c) }) { KeyText(c.toString()) } }
+            val digits = listOf("789", "456", "123")
+            digits.forEachIndexed { row, chars ->
+                chars.forEachIndexed { col, c -> KeyCap(at(col, row), DigitKey, { onDigit(c) }) { KeyText(c.toString()) } }
+            }
+            KeyCap(at(0, 3), SymbolKey, onSign) { KeyText("\u00B1") }
+            KeyCap(at(1, 3), DigitKey, { onDigit('0') }) { KeyText("0") }
+            KeyCap(at(2, 3), SymbolKey, { onDigit('.') }) { KeyText(".") }
+            KeyCap(at(3, 0), SymbolKey, onBackspace) { PanelIcon(PanelIcons.Backspace, Am.OnDark) }
+            KeyCap(at(3, 1, 3), TickKey, onDone) { PanelIcon(PanelIcons.Check, Am.OnDark, size = 30.dp) }
         }
-        KeyCap(at(0, 3), SymbolKey, onSign) { KeyText("\u00B1") }
-        KeyCap(at(1, 3), DigitKey, { onDigit('0') }) { KeyText("0") }
-        KeyCap(at(2, 3), SymbolKey, { onDigit('.') }) { KeyText(".") }
-        KeyCap(at(3, 0), SymbolKey, onBackspace) { PanelIcon(PanelIcons.Backspace, Am.OnDark) }
-        KeyCap(at(3, 1, 3), TickKey, onDone) { PanelIcon(PanelIcons.Check, Am.OnDark, size = 30.dp) }
     }
 }
 
