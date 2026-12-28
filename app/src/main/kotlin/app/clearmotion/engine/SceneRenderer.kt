@@ -240,7 +240,8 @@ internal class SceneRenderer {
 
         if (hasRasterFx) {
             val bounds = localBounds(layer)
-            val pad = 80f
+            val needsPad = layer.effects.any { it["hidden"] != "true" && effectNeedsPadding(it["id"] ?: "") }
+            val pad = if (needsPad) 80f else 0f
             val rawW = (bounds.width() + pad * 2f).coerceAtLeast(16f)
             val rawH = (bounds.height() + pad * 2f).coerceAtLeast(16f)
             val maxLayerScale = max(abs(layer.scale[0]), abs(layer.scale[1])).coerceIn(1f, 4f)
@@ -281,7 +282,13 @@ internal class SceneRenderer {
         return id !in NON_RASTER_EFFECTS
     }
 
+    private fun effectNeedsPadding(rawId: String): Boolean {
+        val id = SoftwareEffects.canonicalId(rawId)
+        return id in EXPANDING_EFFECTS
+    }
+
     private companion object {
+        val NON_VISUAL_KINDS = setOf("camera", "audio", "nullobj")
         val NON_RASTER_EFFECTS = setOf(
             "absent.swing2",
             "absent.oscillate3",
@@ -292,6 +299,34 @@ internal class SceneRenderer {
             "absent.textprogress",
             "absent.texttransform",
             "absent.textspacing",
+        )
+        val EXPANDING_EFFECTS = setOf(
+            // Blurs & motion trails that bleed past layer edges
+            "absent.blur", "absent.gaussianblur", "absent.gaussianblurplus",
+            "absent.boxblur3", "absent.boxblurplus", "absent.directionalblur",
+            "absent.motionblur", "absent.motionblur4", "absent.spinblur2",
+            "absent.radialblur", "absent.zoomblur3", "absent.moblurplus",
+            "absent.rgbmoblur", "absent.vortexblur", "absent.smoothchromatic",
+            "absent.chromaticvortexblur", "absent.hexagonblur", "absent.lensblurobs",
+            "absent.maskblur", "absent.streaks", "absent.streaksspin",
+            "absent.streakszoom", "absent.starstreak", "absent.trails", "absent.newtrails",
+            // Glows, shadows, outlines, rays, fringe
+            "absent.glow", "absent.innerglow", "absent.softglow", "absent.lightglow",
+            "absent.darkglow", "absent.deepglow2", "absent.edgeglow",
+            "absent.longshadow2", "absent.longshadow2new", "absent.radialshadow2",
+            "absent.rays", "absent.mattefringe", "absent.mattechoke", "absent.strokecolor",
+            // Warps, repeats, chromatic shifts & glitches that displace pixels
+            "absent.wavewarp", "absent.wavewarp2", "absent.bendwarp",
+            "absent.pinchbulge2", "absent.bulge", "absent.twirl", "absent.swirl4",
+            "absent.ripple", "absent.fractalwarp4", "absent.warpdist", "absent.refractionwarp",
+            "absent.displacemap3", "absent.displacemaprad", "absent.noisedisplace",
+            "absent.fake3d", "absent.repeat", "absent.scatter", "absent.grid", "absent.line", "absent.path",
+            "absent.rgbsep", "absent.rgbsepnew", "absent.rgbsplit", "absent.chromabbr",
+            "absent.glitch", "absent.crossglitch", "absent.glitchlines", "absent.glitchpixel",
+            "absent.glitchrand", "absent.glitchscatter", "absent.glitchvhs", "absent.hardglitch",
+            "absent.newoffsetglitch", "absent.rgbglitch", "absent.badsignal",
+            "absent.vhsnoise", "absent.vhstape", "absent.tvanalogue", "absent.vcr",
+            "absent.stretchsegment", "absent.pixelexplosion", "absent.meltings",
         )
     }
 
@@ -678,6 +713,7 @@ internal class SceneRenderer {
     fun layerBounds(layerId: Long, timeMs: Double): FloatArray? {
         val s = scene ?: return null
         val layer = s.layerAt(layerId, timeMs.roundToInt()) ?: return null
+        if (layer.kind in NON_VISUAL_KINDS) return null
         val b = RectF(localBounds(layer))
         computeLayerMatrix(s, layer, timeMs).mapRect(b)
         return floatArrayOf(b.left, b.top, b.right, b.bottom)
@@ -686,6 +722,7 @@ internal class SceneRenderer {
     fun layerQuad(layerId: Long, timeMs: Double): FloatArray? {
         val s = scene ?: return null
         val layer = s.layerAt(layerId, timeMs.roundToInt()) ?: return null
+        if (layer.kind in NON_VISUAL_KINDS) return null
         val b = localBounds(layer)
         val pts = floatArrayOf(b.left, b.top, b.right, b.top, b.right, b.bottom, b.left, b.bottom)
         computeLayerMatrix(s, layer, timeMs).mapPoints(pts)
@@ -700,7 +737,7 @@ internal class SceneRenderer {
         val inv = Matrix()
         val pt = floatArrayOf(x, y)
         for (raw in s.layers.asReversed()) {
-            if (raw.kind in setOf("camera", "audio", "nullobj")) continue
+            if (raw.kind in NON_VISUAL_KINDS) continue
             if (!raw.activeAt(tInt)) continue
             val layer = raw.at(tInt, s.fps)
             val m = computeLayerMatrix(s, layer, timeMs)

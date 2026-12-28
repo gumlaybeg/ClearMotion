@@ -31,12 +31,22 @@ internal class Voice {
     var ghostOk = false
 
     fun begin(pos0: Double, step: Double, count: Int) {
-        base = floor(pos0).toLong() - Resampler.TAPS
-        size = (ceil(pos0 + step * (count - 1)).toLong() + Resampler.TAPS - base + 1).toInt()
+        val safeCount = count.coerceAtLeast(1)
+        val posEnd = pos0 + step * (safeCount - 1)
+        val loPos = minOf(pos0, posEnd)
+        val hiPos = maxOf(pos0, posEnd)
+        base = floor(loPos).toLong() - Resampler.TAPS
+        size = (ceil(hiPos).toLong() + Resampler.TAPS - base + 1).toInt().coerceAtLeast(1)
         if (win.size < 2 * size) win = FloatArray(2 * size)
         jump = ready && abs(pos0 - lastEnd) > 2.5
-        ghostBase = if (jump) floor(lastEnd).toLong() - Resampler.TAPS else 0L
-        ghostSize = if (jump) ceil(lastStep * XFADE).toInt() + 2 * Resampler.TAPS + 2 else 0
+        if (jump) {
+            val gEnd = lastEnd + lastStep * XFADE
+            ghostBase = floor(minOf(lastEnd, gEnd)).toLong() - Resampler.TAPS
+            ghostSize = (ceil(maxOf(lastEnd, gEnd)).toLong() + Resampler.TAPS - ghostBase + 1).toInt().coerceAtLeast(1)
+        } else {
+            ghostBase = 0L
+            ghostSize = 0
+        }
         ghostOk = false
     }
 

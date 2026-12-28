@@ -21,7 +21,7 @@ internal class LayerStream(private val context: Context, val uri: String, startM
     private var valid = false
     private var eof = false
     private var seekGen = 1
-    private var seekMs = startMs
+    private var seekMs = maxOf(0.0, startMs)
 
     @Volatile var rate = 0
         private set
@@ -51,8 +51,9 @@ internal class LayerStream(private val context: Context, val uri: String, startM
                     lock.withLock { if (seekGen == handled && !closed) changed.await(10, TimeUnit.MILLISECONDS) }
                     continue
                 }
-                val chunk = decoder.next()
+                val chunk = decoder.next { closed || lock.withLock { seekGen != handled } }
                 if (chunk == null) {
+                    if (closed || lock.withLock { seekGen != handled }) continue
                     if (rate == 0) { failed = true; break }
                     lock.withLock { if (seekGen == handled) { if (!placed) place(rate, target); placed = true; eof = true } }
                     continue

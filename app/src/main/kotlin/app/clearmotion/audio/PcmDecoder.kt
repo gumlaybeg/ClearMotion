@@ -26,11 +26,17 @@ internal class PcmDecoder(context: Context, uri: String) : Closeable {
     private var channels = 2
     private var float = false
 
+    private var freshStart = true
+
     val durationUs: Long
 
     init {
         try {
-            extractor.setDataSource(context, Uri.parse(uri), null)
+            if (uri.startsWith("/")) {
+                extractor.setDataSource(uri)
+            } else {
+                extractor.setDataSource(context, Uri.parse(uri), null)
+            }
             val track = (0 until extractor.trackCount).firstOrNull {
                 extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME)?.startsWith("audio/") == true
             } ?: error("No audio track in $uri")
@@ -48,15 +54,23 @@ internal class PcmDecoder(context: Context, uri: String) : Closeable {
     }
 
     fun seek(us: Long) {
+        val targetUs = us.coerceAtLeast(0)
+        if (freshStart && targetUs == 0L) {
+            freshStart = false
+            return
+        }
+        freshStart = false
         codec!!.flush()
-        extractor.seekTo(us.coerceAtLeast(0), MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
+        extractor.seekTo(targetUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
         inputEnded = false
         outputEnded = false
     }
 
-    fun next(): PcmChunk? {
+    fun next(shouldStop: () -> Boolean = { false }): PcmChunk? {
         val decoder = codec ?: return null
+        var idleTries = 0
         while (!outputEnded) {
+            if (shouldStop()) return null
             if (!inputEnded) {
                 val index = decoder.dequeueInputBuffer(0)
                 if (index >= 0) {
@@ -72,8 +86,17 @@ internal class PcmDecoder(context: Context, uri: String) : Closeable {
             }
             val index = decoder.dequeueOutputBuffer(info, 5_000)
             when {
-                index == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> readFormat(decoder.outputFormat)
+                index == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> {
+                    readFormat(decoder.outputFormat)
+                    idleTries = 0
+                }
+                index == MediaCodec.INFO_TRY_AGAIN_LATER -> {
+                    idleTries++
+                    if (inputEnded && idleTries > 120) return null
+                    if (idleTries > 400) return null
+                }
                 index >= 0 -> {
+                    idleTries = 0
                     outputEnded = info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0
                     if (chunk.rate == 0) readFormat(decoder.outputFormat)
                     val has = info.size > 0

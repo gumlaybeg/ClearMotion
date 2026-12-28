@@ -33,6 +33,9 @@ class AudioEngine(context: Context) {
     @Volatile var level = 0f
         private set
 
+    @Volatile var revision = 0L
+        private set
+
     @Volatile private var shownFrame = -1
     @Volatile private var shownMs = 0
 
@@ -41,13 +44,20 @@ class AudioEngine(context: Context) {
     }
 
     fun setScene(scene: Scene) {
-        if (!closed) clips = AudioClip.of(scene)
+        if (!closed) {
+            clips = AudioClip.of(scene)
+            revision++
+        }
     }
 
     fun play(startMs: Double): Boolean {
         val previous = session
         previous?.halt()
         if (closed || clips.none { it.endMs > startMs }) { session = null; return false }
+        synchronized(streams) {
+            val dead = streams.filterValues { it.failed }.keys
+            dead.forEach { streams.remove(it)?.close() }
+        }
         main.removeCallbacks(releaseIdle)
         releasing = false
         session = Session(startMs, previous).also { it.start() }
@@ -69,7 +79,7 @@ class AudioEngine(context: Context) {
         val clock = s.clock
         if (clock != null) return s.startMs + (clock.frames + (now - clock.nanos) * s.rate / 1e9).coerceAtLeast(0.0) * 1000.0 / s.rate
         val began = s.wallStart
-        if (began > 0 && (s.failed || now - began > 1_500_000_000L)) return s.startMs + (now - began) / 1e6
+        if (began > 0 && (s.failed || now - began > 400_000_000L)) return s.startMs + (now - began) / 1e6
         return null
     }
 
@@ -111,23 +121,19 @@ class AudioEngine(context: Context) {
 
         override fun run() {
             Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO)
-            previous?.join()
+            runCatching { previous?.join(250) }
             var track: AudioTrack? = null
             try {
-                val bytes = AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_FLOAT)
-                val bufferFrames = max(bytes / 8, BLOCK * 6)
-                track = AudioTrack.Builder()
-                    .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
-                    .setAudioFormat(AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_FLOAT).setSampleRate(rate).setChannelMask(AudioFormat.CHANNEL_OUT_STEREO).build())
-                    .setBufferSizeInBytes(bufferFrames * 8)
-                    .setTransferMode(AudioTrack.MODE_STREAM)
-                    .build()
+                val created = createTrack(rate)
+                track = created.first
+                val isFloat = created.second
+                val pcm16 = if (isFloat) ShortArray(0) else ShortArray(BLOCK * 2)
                 preroll()
                 val out = FloatArray(BLOCK * 2)
                 var written = 0L
                 repeat(3) {
                     mixBlock(out, startMs + written * 1000.0 / rate)
-                    writeAll(track, out)
+                    writeAll(track, out, isFloat, pcm16)
                     written += BLOCK
                 }
                 track.play()
@@ -138,7 +144,7 @@ class AudioEngine(context: Context) {
                     val t0 = startMs + written * 1000.0 / rate
                     keepStreams(t0)
                     mixBlock(out, t0)
-                    writeAll(track, out)
+                    writeAll(track, out, isFloat, pcm16)
                     if (log) pending.addLast(written to t0)
                     written += BLOCK
                     if (track.getTimestamp(stamp) && stamp.framePosition >= 0) {
@@ -166,6 +172,52 @@ class AudioEngine(context: Context) {
             }
         }
 
+        private fun createTrack(sampleRate: Int): Pair<AudioTrack, Boolean> {
+            val attrs = AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_MEDIA)
+                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                .build()
+            val floatBytes = AudioTrack.getMinBufferSize(sampleRate, AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_FLOAT)
+            if (floatBytes > 0) {
+                val floatTrack = runCatching {
+                    val bufferFrames = max(floatBytes / 8, BLOCK * 6)
+                    AudioTrack.Builder()
+                        .setAudioAttributes(attrs)
+                        .setAudioFormat(
+                            AudioFormat.Builder()
+                                .setEncoding(AudioFormat.ENCODING_PCM_FLOAT)
+                                .setSampleRate(sampleRate)
+                                .setChannelMask(AudioFormat.CHANNEL_OUT_STEREO)
+                                .build()
+                        )
+                        .setBufferSizeInBytes(bufferFrames * 8)
+                        .setTransferMode(AudioTrack.MODE_STREAM)
+                        .build()
+                }.getOrNull()
+                if (floatTrack != null) {
+                    if (floatTrack.state == AudioTrack.STATE_INITIALIZED) return floatTrack to true
+                    runCatching { floatTrack.release() }
+                }
+            }
+            val pcmBytes = AudioTrack.getMinBufferSize(sampleRate, AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_16BIT)
+            check(pcmBytes > 0) { "Invalid AudioTrack buffer size: $pcmBytes" }
+            val bufferFrames = max(pcmBytes / 4, BLOCK * 6)
+            val pcmTrack = AudioTrack.Builder()
+                .setAudioAttributes(attrs)
+                .setAudioFormat(
+                    AudioFormat.Builder()
+                        .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                        .setSampleRate(sampleRate)
+                        .setChannelMask(AudioFormat.CHANNEL_OUT_STEREO)
+                        .build()
+                )
+                .setBufferSizeInBytes(bufferFrames * 4)
+                .setTransferMode(AudioTrack.MODE_STREAM)
+                .build()
+            check(pcmTrack.state == AudioTrack.STATE_INITIALIZED) { "AudioTrack failed to initialize" }
+            return pcmTrack to false
+        }
+
         private fun preroll() {
             val deadline = System.nanoTime() + 1_500_000_000L
             while (!stopRequested && System.nanoTime() < deadline) {
@@ -182,12 +234,24 @@ class AudioEngine(context: Context) {
             synchronized(streams) { streams.values.forEach { it.restart() } }
         }
 
-        private fun writeAll(track: AudioTrack, block: FloatArray) {
-            var offset = 0
-            while (offset < block.size && !stopRequested) {
-                val n = track.write(block, offset, block.size - offset, AudioTrack.WRITE_BLOCKING)
-                check(n >= 0) { "AudioTrack.write returned $n" }
-                offset += n
+        private fun writeAll(track: AudioTrack, block: FloatArray, isFloat: Boolean, pcm16: ShortArray) {
+            if (isFloat) {
+                var offset = 0
+                while (offset < block.size && !stopRequested) {
+                    val n = track.write(block, offset, block.size - offset, AudioTrack.WRITE_BLOCKING)
+                    check(n >= 0) { "AudioTrack.write returned $n" }
+                    offset += n
+                }
+            } else {
+                for (i in block.indices) {
+                    pcm16[i] = (block[i].coerceIn(-1f, 1f) * 32767f).toInt().coerceIn(-32768, 32767).toShort()
+                }
+                var offset = 0
+                while (offset < pcm16.size && !stopRequested) {
+                    val n = track.write(pcm16, offset, pcm16.size - offset, AudioTrack.WRITE_BLOCKING)
+                    check(n >= 0) { "AudioTrack.write returned $n" }
+                    offset += n
+                }
             }
         }
 

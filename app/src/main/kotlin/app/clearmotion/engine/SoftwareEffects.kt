@@ -376,7 +376,10 @@ internal object SoftwareEffects {
                 }
                 "absent.vignette" -> {
                     val amount = propFloat(fx, "amount", t, 0.5f).coerceIn(0f, 1f)
-                    applyVignette(current, amount)
+                    val radius = propFloat(fx, "radius", t, 1.0f).coerceIn(0f, 1.5f)
+                    val softness = propFloat(fx, "softness", t, 0.5f).coerceIn(0.01f, 1f)
+                    val roundness = propFloat(fx, "roundness", t, 1.0f).coerceIn(0f, 1f)
+                    applyVignette(current, amount, radius, softness, roundness)
                 }
                 "absent.rgbsplit" -> {
                     val dist = propFloat(fx, "splitDistance", t, propFloat(fx, "amount", t, propFloat(fx, "offset", t, 12f)))
@@ -451,63 +454,172 @@ internal object SoftwareEffects {
         if (radius <= 0 || src.width < 2 || src.height < 2) return src
         val w = src.width
         val h = src.height
-        val pix = IntArray(w * h)
+        val n = w * h
+        val pix = IntArray(n)
         src.getPixels(pix, 0, w, 0, 0, w, h)
-        val tmp = IntArray(w * h)
+        // Work in premultiplied RGB so transparent borders never bleed dark halos into opaque edges.
+        val pa = IntArray(n)
+        val pr = IntArray(n)
+        val pg = IntArray(n)
+        val pb = IntArray(n)
+        for (i in 0 until n) {
+            val p = pix[i]
+            val a = (p ushr 24) and 0xFF
+            pa[i] = a
+            pr[i] = (((p ushr 16) and 0xFF) * a + 127) / 255
+            pg[i] = (((p ushr 8) and 0xFF) * a + 127) / 255
+            pb[i] = ((p and 0xFF) * a + 127) / 255
+        }
+        val ta = IntArray(n)
+        val tr = IntArray(n)
+        val tg = IntArray(n)
+        val tb = IntArray(n)
         val div = radius * 2 + 1
         repeat(passes) {
             for (y in 0 until h) {
                 var a = 0; var r = 0; var g = 0; var b = 0
                 val row = y * w
                 for (i in -radius..radius) {
-                    val p = pix[row + i.coerceIn(0, w - 1)]
-                    a += (p ushr 24) and 0xFF; r += (p ushr 16) and 0xFF; g += (p ushr 8) and 0xFF; b += p and 0xFF
+                    val idx = row + i.coerceIn(0, w - 1)
+                    a += pa[idx]; r += pr[idx]; g += pg[idx]; b += pb[idx]
                 }
                 for (x in 0 until w) {
-                    tmp[row + x] = ((a / div) shl 24) or ((r / div) shl 16) or ((g / div) shl 8) or (b / div)
-                    val outP = pix[row + (x - radius).coerceIn(0, w - 1)]
-                    val inP = pix[row + (x + radius + 1).coerceIn(0, w - 1)]
-                    a += ((inP ushr 24) and 0xFF) - ((outP ushr 24) and 0xFF)
-                    r += ((inP ushr 16) and 0xFF) - ((outP ushr 16) and 0xFF)
-                    g += ((inP ushr 8) and 0xFF) - ((outP ushr 8) and 0xFF)
-                    b += (inP and 0xFF) - (outP and 0xFF)
+                    val dst = row + x
+                    ta[dst] = a / div
+                    tr[dst] = r / div
+                    tg[dst] = g / div
+                    tb[dst] = b / div
+                    val outIdx = row + (x - radius).coerceIn(0, w - 1)
+                    val inIdx = row + (x + radius + 1).coerceIn(0, w - 1)
+                    a += pa[inIdx] - pa[outIdx]
+                    r += pr[inIdx] - pr[outIdx]
+                    g += pg[inIdx] - pg[outIdx]
+                    b += pb[inIdx] - pb[outIdx]
                 }
             }
             for (x in 0 until w) {
                 var a = 0; var r = 0; var g = 0; var b = 0
                 for (i in -radius..radius) {
-                    val p = tmp[i.coerceIn(0, h - 1) * w + x]
-                    a += (p ushr 24) and 0xFF; r += (p ushr 16) and 0xFF; g += (p ushr 8) and 0xFF; b += p and 0xFF
+                    val idx = i.coerceIn(0, h - 1) * w + x
+                    a += ta[idx]; r += tr[idx]; g += tg[idx]; b += tb[idx]
                 }
                 for (y in 0 until h) {
-                    pix[y * w + x] = ((a / div) shl 24) or ((r / div) shl 16) or ((g / div) shl 8) or (b / div)
-                    val outP = tmp[(y - radius).coerceIn(0, h - 1) * w + x]
-                    val inP = tmp[(y + radius + 1).coerceIn(0, h - 1) * w + x]
-                    a += ((inP ushr 24) and 0xFF) - ((outP ushr 24) and 0xFF)
-                    r += ((inP ushr 16) and 0xFF) - ((outP ushr 16) and 0xFF)
-                    g += ((inP ushr 8) and 0xFF) - ((outP ushr 8) and 0xFF)
-                    b += (inP and 0xFF) - (outP and 0xFF)
+                    val dst = y * w + x
+                    pa[dst] = a / div
+                    pr[dst] = r / div
+                    pg[dst] = g / div
+                    pb[dst] = b / div
+                    val outIdx = (y - radius).coerceIn(0, h - 1) * w + x
+                    val inIdx = (y + radius + 1).coerceIn(0, h - 1) * w + x
+                    a += ta[inIdx] - ta[outIdx]
+                    r += tr[inIdx] - tr[outIdx]
+                    g += tg[inIdx] - tg[outIdx]
+                    b += tb[inIdx] - tb[outIdx]
                 }
+            }
+        }
+        for (i in 0 until n) {
+            val a = pa[i].coerceIn(0, 255)
+            if (a == 0) {
+                pix[i] = 0
+            } else {
+                val r = ((pr[i] * 255 + (a / 2)) / a).coerceIn(0, 255)
+                val g = ((pg[i] * 255 + (a / 2)) / a).coerceIn(0, 255)
+                val b = ((pb[i] * 255 + (a / 2)) / a).coerceIn(0, 255)
+                pix[i] = (a shl 24) or (r shl 16) or (g shl 8) or b
             }
         }
         return Bitmap.createBitmap(pix, w, h, Bitmap.Config.ARGB_8888)
     }
 
-    private fun applyDirectionalBlur(src: Bitmap, strength: Float, angleDeg: Float): Bitmap {
+    internal fun premulPixels(src: Bitmap): IntArray {
+        val w = src.width
+        val h = src.height
+        val pix = IntArray(w * h)
+        src.getPixels(pix, 0, w, 0, 0, w, h)
+        return pix
+    }
+
+    internal fun samplePremulBilinear(
+        pix: IntArray, w: Int, h: Int, fx: Float, fy: Float, out: FloatArray,
+    ) {
+        if (fx < -0.5f || fy < -0.5f || fx > w - 0.5f || fy > h - 0.5f) {
+            out[0] = 0f; out[1] = 0f; out[2] = 0f; out[3] = 0f
+            return
+        }
+        val x0 = kotlin.math.floor(fx).toInt()
+        val y0 = kotlin.math.floor(fy).toInt()
+        val tx = fx - x0
+        val ty = fy - y0
+        val itx = 1f - tx
+        val ity = 1f - ty
+        val w00 = itx * ity
+        val w10 = tx * ity
+        val w01 = itx * ty
+        val w11 = tx * ty
+        fun getP(x: Int, y: Int): Int {
+            if (x < 0 || y < 0 || x >= w || y >= h) return 0
+            return pix[y * w + x]
+        }
+        val p00 = getP(x0, y0)
+        val p10 = getP(x0 + 1, y0)
+        val p01 = getP(x0, y0 + 1)
+        val p11 = getP(x0 + 1, y0 + 1)
+        val a00 = ((p00 ushr 24) and 0xFF).toFloat()
+        val a10 = ((p10 ushr 24) and 0xFF).toFloat()
+        val a01 = ((p01 ushr 24) and 0xFF).toFloat()
+        val a11 = ((p11 ushr 24) and 0xFF).toFloat()
+        val a = a00 * w00 + a10 * w10 + a01 * w01 + a11 * w11
+        val inv = 1f / 255f
+        val r = ((p00 ushr 16) and 0xFF) * a00 * w00 + ((p10 ushr 16) and 0xFF) * a10 * w10 +
+            ((p01 ushr 16) and 0xFF) * a01 * w01 + ((p11 ushr 16) and 0xFF) * a11 * w11
+        val g = ((p00 ushr 8) and 0xFF) * a00 * w00 + ((p10 ushr 8) and 0xFF) * a10 * w10 +
+            ((p01 ushr 8) and 0xFF) * a01 * w01 + ((p11 ushr 8) and 0xFF) * a11 * w11
+        val b = (p00 and 0xFF) * a00 * w00 + (p10 and 0xFF) * a10 * w10 +
+            (p01 and 0xFF) * a01 * w01 + (p11 and 0xFF) * a11 * w11
+        out[0] = r * inv
+        out[1] = g * inv
+        out[2] = b * inv
+        out[3] = a
+    }
+
+    internal fun packPremul(rSum: Float, gSum: Float, bSum: Float, aSum: Float, invSamples: Float): Int {
+        val a = (aSum * invSamples).roundToInt().coerceIn(0, 255)
+        if (a == 0) return 0
+        val scale = 255f / aSum
+        val r = (rSum * scale).roundToInt().coerceIn(0, 255)
+        val g = (gSum * scale).roundToInt().coerceIn(0, 255)
+        val b = (bSum * scale).roundToInt().coerceIn(0, 255)
+        return (a shl 24) or (r shl 16) or (g shl 8) or b
+    }
+
+    internal fun directionalBlurExact(src: Bitmap, strength: Float, angleDeg: Float, samples: Int = 11): Bitmap {
         if (strength < 0.5f) return src
-        val out = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
-        val c = Canvas(out)
+        val w = src.width
+        val h = src.height
+        val pix = premulPixels(src)
+        val out = IntArray(w * h)
         val rad = Math.toRadians(angleDeg.toDouble())
         val dx = cos(rad).toFloat() * strength
         val dy = sin(rad).toFloat() * strength
-        val samples = 11
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply { alpha = (255f / samples).roundToInt().coerceAtLeast(18) }
-        for (i in 0 until samples) {
-            val f = (i.toFloat() / (samples - 1)) - 0.5f
-            c.drawBitmap(src, dx * f, dy * f, paint)
+        val inv = 1f / samples
+        val s = FloatArray(4)
+        for (y in 0 until h) {
+            for (x in 0 until w) {
+                var r = 0f; var g = 0f; var b = 0f; var a = 0f
+                for (i in 0 until samples) {
+                    val f = (i.toFloat() / (samples - 1)) - 0.5f
+                    samplePremulBilinear(pix, w, h, x + dx * f, y + dy * f, s)
+                    r += s[0]; g += s[1]; b += s[2]; a += s[3]
+                }
+                out[y * w + x] = packPremul(r, g, b, a, inv)
+            }
         }
-        return out
+        return Bitmap.createBitmap(out, w, h, Bitmap.Config.ARGB_8888)
     }
+
+    private fun applyDirectionalBlur(src: Bitmap, strength: Float, angleDeg: Float): Bitmap =
+        directionalBlurExact(src, strength, angleDeg, samples = 11)
 
     private fun applySpinBlur(src: Bitmap, cxOff: Float, cyOff: Float, angleDeg: Float): Bitmap {
         val cx = src.width * 0.5f + cxOff * (src.width / 500f)
@@ -518,20 +630,38 @@ internal object SoftwareEffects {
     private fun applySpinBlurNorm(src: Bitmap, cxN: Float, cyN: Float, angleDeg: Float): Bitmap =
         applySpinBlurPx(src, cxN * src.width, cyN * src.height, angleDeg)
 
-    private fun applySpinBlurPx(src: Bitmap, cx: Float, cy: Float, angleDeg: Float): Bitmap {
+    internal fun applySpinBlurPx(src: Bitmap, cx: Float, cy: Float, angleDeg: Float): Bitmap {
         if (angleDeg < 0.5f) return src
-        val out = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
-        val c = Canvas(out)
-        val samples = (angleDeg * 0.5f).roundToInt().coerceIn(5, 19)
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply { alpha = (255f / samples).roundToInt().coerceAtLeast(16) }
-        val m = Matrix()
+        val w = src.width
+        val h = src.height
+        val pix = premulPixels(src)
+        val out = IntArray(w * h)
+        val samples = (angleDeg * 0.5f).roundToInt().coerceIn(5, 17)
+        val cosA = FloatArray(samples)
+        val sinA = FloatArray(samples)
         for (i in 0 until samples) {
             val f = (i.toFloat() / (samples - 1)) - 0.5f
-            m.reset()
-            m.setRotate(angleDeg * f, cx, cy)
-            c.drawBitmap(src, m, paint)
+            val rad = Math.toRadians((angleDeg * f).toDouble())
+            cosA[i] = cos(rad).toFloat()
+            sinA[i] = sin(rad).toFloat()
         }
-        return out
+        val inv = 1f / samples
+        val s = FloatArray(4)
+        for (y in 0 until h) {
+            val ry = y - cy
+            for (x in 0 until w) {
+                val rx = x - cx
+                var r = 0f; var g = 0f; var b = 0f; var a = 0f
+                for (i in 0 until samples) {
+                    val sx = cx + rx * cosA[i] - ry * sinA[i]
+                    val sy = cy + rx * sinA[i] + ry * cosA[i]
+                    samplePremulBilinear(pix, w, h, sx, sy, s)
+                    r += s[0]; g += s[1]; b += s[2]; a += s[3]
+                }
+                out[y * w + x] = packPremul(r, g, b, a, inv)
+            }
+        }
+        return Bitmap.createBitmap(out, w, h, Bitmap.Config.ARGB_8888)
     }
 
     private fun applyPixelateSimple(src: Bitmap, blockSize: Float): Bitmap {
@@ -873,7 +1003,7 @@ internal object SoftwareEffects {
         val out = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
         val c = Canvas(out)
         val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            alpha = (intensity * 190f).roundToInt().coerceIn(0, 255)
+            alpha = (intensity * 210f).roundToInt().coerceIn(0, 255)
             colorFilter = ColorMatrixColorFilter(ColorMatrix().apply {
                 setScale(Color.red(color) / 255f, Color.green(color) / 255f, Color.blue(color) / 255f, 1f)
             })
@@ -881,26 +1011,42 @@ internal object SoftwareEffects {
         }
         c.drawBitmap(src, 0f, 0f, null)
         c.drawBitmap(blur, 0f, 0f, glowPaint)
-        c.drawBitmap(blur, 0f, 0f, glowPaint)
         if (blur !== src) blur.recycle()
         return out
     }
 
-    private fun applyVignette(src: Bitmap, amount: Float): Bitmap {
-        val out = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
-        val c = Canvas(out)
-        c.drawBitmap(src, 0f, 0f, null)
-        val r = hypot(src.width * 0.5f, src.height * 0.5f)
-        val p = Paint().apply {
-            shader = RadialGradient(
-                src.width * 0.5f, src.height * 0.5f, r,
-                intArrayOf(Color.TRANSPARENT, Color.argb((amount * 210f).roundToInt(), 0, 0, 0)),
-                floatArrayOf(0.45f, 1f), Shader.TileMode.CLAMP,
-            )
-            xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_ATOP)
+    private fun applyVignette(src: Bitmap, amount: Float, radius: Float = 1f, softness: Float = 0.5f, roundness: Float = 1f): Bitmap {
+        val w = src.width
+        val h = src.height
+        val pix = IntArray(w * h)
+        src.getPixels(pix, 0, w, 0, 0, w, h)
+        val invW = 2f / w.coerceAtLeast(1)
+        val invH = 2f / h.coerceAtLeast(1)
+        val edge0 = radius - softness
+        val edgeSpan = (2f * softness).coerceAtLeast(0.001f)
+        for (y in 0 until h) {
+            val ny = (y + 0.5f) * invH - 1f
+            val ay = abs(ny)
+            val nySq = ny * ny
+            val row = y * w
+            for (x in 0 until w) {
+                val p = pix[row + x]
+                val a = (p ushr 24) and 0xFF
+                if (a == 0) continue
+                val nx = (x + 0.5f) * invW - 1f
+                val circleDist = sqrt(nx * nx + nySq)
+                val rectDist = max(abs(nx), ay)
+                val dist = rectDist + (circleDist - rectDist) * roundness
+                val u = ((dist - edge0) / edgeSpan).coerceIn(0f, 1f)
+                val s = u * u * (3f - 2f * u)
+                val vig = (1f - amount * s).coerceIn(0f, 1f)
+                val r = (((p ushr 16) and 0xFF) * vig).roundToInt().coerceIn(0, 255)
+                val g = (((p ushr 8) and 0xFF) * vig).roundToInt().coerceIn(0, 255)
+                val b = ((p and 0xFF) * vig).roundToInt().coerceIn(0, 255)
+                pix[row + x] = (a shl 24) or (r shl 16) or (g shl 8) or b
+            }
         }
-        c.drawRect(0f, 0f, src.width.toFloat(), src.height.toFloat(), p)
-        return out
+        return Bitmap.createBitmap(pix, w, h, Bitmap.Config.ARGB_8888)
     }
 
     private fun applyRgbSplit(src: Bitmap, dist: Float, angleDeg: Float): Bitmap {

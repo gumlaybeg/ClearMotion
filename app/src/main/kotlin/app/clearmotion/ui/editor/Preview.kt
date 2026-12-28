@@ -94,7 +94,8 @@ fun Preview(state: EditorState, modifier: Modifier = Modifier) {
 
     val adjust = state.pointAdjust.takeIf { state.panel == EditorPanel.Effects }
     var gesture by remember { mutableIntStateOf(IDLE) }
-    val showSelectionOverlay = state.selectedId != null &&
+    val isVisualSelection = state.selected != null && state.selected?.kind != "audio"
+    val showSelectionOverlay = isVisualSelection &&
         state.drawing == null &&
         !editingText &&
         !MultiSelect.active &&
@@ -106,15 +107,15 @@ fun Preview(state: EditorState, modifier: Modifier = Modifier) {
         state.drawing != null -> state.drawing!!.handlesCode
         gesture == HIDDEN -> HIDDEN
         showSelectionOverlay -> -1
-        state.panel == EditorPanel.MoveTransform && state.keyTarget?.ref == PropRef.Location -> -2
+        isVisualSelection && state.panel == EditorPanel.MoveTransform && state.keyTarget?.ref == PropRef.Location -> -2
         else -> -1
     }
     LaunchedEffect(
-        scale, dx, dy, state.frame, scene, state.selectedId, handles, editingText, quality, selection,
+        scale, dx, dy, state.frame, scene, state.selectedId, isVisualSelection, handles, editingText, quality, selection,
         state.pixelMode, state.gridMode, state.soloMode, state.cameraMode, state.snapGuides, refPx,
     ) {
         if (size.width > 0) {
-            val shown = state.selectedId?.takeIf { handles != HIDDEN && !editingText } ?: 0
+            val shown = state.selectedId?.takeIf { isVisualSelection && handles != HIDDEN && !editingText } ?: 0
             state.engine.setView(
                 PreviewView(
                     state.timeMs, scale * quality, dx * quality, dy * quality, shown, handles,
@@ -126,8 +127,8 @@ fun Preview(state: EditorState, modifier: Modifier = Modifier) {
     }
 
     var quad by remember { mutableStateOf<FloatArray?>(null) }
-    LaunchedEffect(state.selectedId, scene, state.frame, mediaRevision) {
-        quad = state.selectedId?.let { state.engine.layerQuad(it, state.timeMs) }
+    LaunchedEffect(state.selectedId, isVisualSelection, scene, state.frame, mediaRevision) {
+        quad = if (isVisualSelection) state.selectedId?.let { state.engine.layerQuad(it, state.timeMs) } else null
     }
 
     var hint by remember { mutableStateOf(false) }
@@ -150,13 +151,15 @@ fun Preview(state: EditorState, modifier: Modifier = Modifier) {
                 var lastTwoFingerTap = -1_000_000L
                 awaitEachGesture {
                     val down = awaitFirstDown()
-                    val canvasGesture = (state.selectedId == null && MultiSelect.ids.isEmpty()) || state.panZoomMode
+                    val startLayer = state.selected?.takeIf { it.kind != "audio" }
+                    val canvasGesture = (startLayer == null && MultiSelect.ids.isEmpty()) || state.panZoomMode
                     var fingers = 1
                     var drifted = false
                     val starts = HashMap<PointerId, Offset>()
-                    val startLayer = state.selected
-                    val startQuad = quad?.let { q -> List(4) { Offset(q[2 * it], q[2 * it + 1]) * currentScale + currentOffset } }
-                    val adjusting = state.pointAdjust.takeIf { state.panel == EditorPanel.Effects }
+                    val startQuad = if (startLayer != null) {
+                        quad?.let { q -> List(4) { Offset(q[2 * it], q[2 * it + 1]) * currentScale + currentOffset } }
+                    } else null
+                    val adjusting = if (startLayer != null) state.pointAdjust.takeIf { state.panel == EditorPanel.Effects } else null
                     val handle = if (startLayer != null && startQuad != null && state.panel == EditorPanel.EditText) {
                         val centre = if (startLayer.textAlign == "right") (startQuad[0] + startQuad[3]) / 2f else (startQuad[1] + startQuad[2]) / 2f
                         if ((centre - down.position).getDistance() < 24.dp.toPx()) 9 else -1
@@ -228,7 +231,7 @@ fun Preview(state: EditorState, modifier: Modifier = Modifier) {
                             state.canvasPan += move
                             state.canvasZoom = (state.canvasZoom * zoom).coerceIn(0.01f, 64f)
                             state.zoomShown++
-                        } else if (moved && state.selectedId != null) {
+                        } else if (moved && startLayer != null) {
                             gesture = HIDDEN
                             val s = currentScale
                             val move = (pan + held) / s

@@ -74,29 +74,57 @@ internal object ExtendedEffects {
     private fun applyChromaticVortexBlur(src: Bitmap, fx: XmlNode, t: Float): Bitmap {
         val strength = SoftwareEffects.propFloat(fx, "strength", t, SoftwareEffects.propFloat(fx, "amount", t, 0.12f)).coerceIn(0f, 1.5f)
         val angleDeg = (strength * 32f).coerceIn(2f, 40f)
-        val out = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
-        val c = Canvas(out)
-        val cx = src.width * 0.5f
-        val cy = src.height * 0.5f
-        val channels = listOf(
-            ColorMatrix(floatArrayOf(1f,0f,0f,0f,0f, 0f,0f,0f,0f,0f, 0f,0f,0f,0f,0f, 0f,0f,0f,1f,0f)) to -angleDeg * 0.4f,
-            ColorMatrix(floatArrayOf(0f,0f,0f,0f,0f, 0f,1f,0f,0f,0f, 0f,0f,0f,0f,0f, 0f,0f,0f,1f,0f)) to 0f,
-            ColorMatrix(floatArrayOf(0f,0f,0f,0f,0f, 0f,0f,0f,0f,0f, 0f,0f,1f,0f,0f, 0f,0f,0f,1f,0f)) to angleDeg * 0.4f,
-        )
-        val m = Matrix()
-        for ((cm, shift) in channels) {
-            val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
-                colorFilter = ColorMatrixColorFilter(cm)
-                alpha = 90
-                xfermode = PorterDuffXfermode(PorterDuff.Mode.ADD)
-            }
-            for (s in -2..2) {
-                m.reset()
-                m.setRotate(shift + s * angleDeg * 0.18f, cx, cy)
-                c.drawBitmap(src, m, paint)
+        val w = src.width
+        val h = src.height
+        val pix = SoftwareEffects.premulPixels(src)
+        val out = IntArray(w * h)
+        val cx = w * 0.5f
+        val cy = h * 0.5f
+        val samples = 5
+        val inv = 1f / samples
+        val shiftDeg = angleDeg * 0.4f
+        val cosR = FloatArray(samples)
+        val sinR = FloatArray(samples)
+        val cosG = FloatArray(samples)
+        val sinG = FloatArray(samples)
+        val cosB = FloatArray(samples)
+        val sinB = FloatArray(samples)
+        for (i in 0 until samples) {
+            val spread = (i - 2) * angleDeg * 0.18f
+            val rRad = Math.toRadians((spread - shiftDeg).toDouble())
+            val gRad = Math.toRadians(spread.toDouble())
+            val bRad = Math.toRadians((spread + shiftDeg).toDouble())
+            cosR[i] = cos(rRad).toFloat(); sinR[i] = sin(rRad).toFloat()
+            cosG[i] = cos(gRad).toFloat(); sinG[i] = sin(gRad).toFloat()
+            cosB[i] = cos(bRad).toFloat(); sinB[i] = sin(bRad).toFloat()
+        }
+        val smp = FloatArray(4)
+        for (y in 0 until h) {
+            val ry = y - cy
+            for (x in 0 until w) {
+                val rx = x - cx
+                var rSum = 0f; var gSum = 0f; var bSum = 0f
+                var arSum = 0f; var agSum = 0f; var abSum = 0f
+                for (i in 0 until samples) {
+                    SoftwareEffects.samplePremulBilinear(pix, w, h, cx + rx * cosR[i] - ry * sinR[i], cy + rx * sinR[i] + ry * cosR[i], smp)
+                    rSum += smp[0]; arSum += smp[3]
+                    SoftwareEffects.samplePremulBilinear(pix, w, h, cx + rx * cosG[i] - ry * sinG[i], cy + rx * sinG[i] + ry * cosG[i], smp)
+                    gSum += smp[1]; agSum += smp[3]
+                    SoftwareEffects.samplePremulBilinear(pix, w, h, cx + rx * cosB[i] - ry * sinB[i], cy + rx * sinB[i] + ry * cosB[i], smp)
+                    bSum += smp[2]; abSum += smp[3]
+                }
+                val a = (maxOf(arSum, maxOf(agSum, abSum)) * inv).roundToInt().coerceIn(0, 255)
+                if (a == 0) {
+                    out[y * w + x] = 0
+                } else {
+                    val r = if (arSum > 0.001f) (rSum * 255f / arSum).roundToInt().coerceIn(0, 255) else 0
+                    val g = if (agSum > 0.001f) (gSum * 255f / agSum).roundToInt().coerceIn(0, 255) else 0
+                    val b = if (abSum > 0.001f) (bSum * 255f / abSum).roundToInt().coerceIn(0, 255) else 0
+                    out[y * w + x] = (a shl 24) or (r shl 16) or (g shl 8) or b
+                }
             }
         }
-        return out
+        return Bitmap.createBitmap(out, w, h, Bitmap.Config.ARGB_8888)
     }
 
     private fun applyLinearStreaks(src: Bitmap, fx: XmlNode, t: Float): Bitmap {
@@ -260,14 +288,70 @@ internal object ExtendedEffects {
 
     private fun applyStrokeColor(src: Bitmap, fx: XmlNode, t: Float): Bitmap {
         val color = SoftwareEffects.propColor(fx, "color", t, 0xFFFFFFFF.toInt())
-        val out = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
-        val c = Canvas(out)
-        c.drawBitmap(src, 0f, 0f, null)
-        c.drawRect(0f, 0f, src.width.toFloat(), src.height.toFloat(), Paint().apply {
-            this.color = color
-            xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_IN)
-        })
-        return out
+        val rawThick = SoftwareEffects.propFloat(
+            fx,
+            "width",
+            t,
+            SoftwareEffects.propFloat(fx, "size", t, SoftwareEffects.propFloat(fx, "thickness", t, 4f)),
+        )
+        val radius = rawThick.roundToInt().coerceIn(1, 20)
+        val rSq = radius * radius
+        val w = src.width
+        val h = src.height
+        val pix = IntArray(w * h)
+        src.getPixels(pix, 0, w, 0, 0, w, h)
+        val out = IntArray(w * h)
+        val scR = Color.red(color)
+        val scG = Color.green(color)
+        val scB = Color.blue(color)
+        val scA = Color.alpha(color) / 255f
+        for (y in 0 until h) {
+            val row = y * w
+            val yMin = (y - radius).coerceAtLeast(0)
+            val yMax = (y + radius).coerceAtMost(h - 1)
+            for (x in 0 until w) {
+                val p = pix[row + x]
+                if (((p ushr 24) and 0xFF) >= 245) {
+                    out[row + x] = p
+                    continue
+                }
+                var maxA = 0
+                val xMin = (x - radius).coerceAtLeast(0)
+                val xMax = (x + radius).coerceAtMost(w - 1)
+                for (sy in yMin..yMax) {
+                    val dy = sy - y
+                    val dySq = dy * dy
+                    val sRow = sy * w
+                    for (sx in xMin..xMax) {
+                        val dx = sx - x
+                        if (dx * dx + dySq <= rSq) {
+                            val na = (pix[sRow + sx] ushr 24) and 0xFF
+                            if (na > maxA) {
+                                maxA = na
+                                if (maxA == 255) break
+                            }
+                        }
+                    }
+                    if (maxA == 255) break
+                }
+                val srcA = ((p ushr 24) and 0xFF) / 255f
+                val strokeA = (maxA / 255f) * scA
+                val outA = (srcA + strokeA * (1f - srcA)).coerceIn(0f, 1f)
+                if (outA <= 0.001f) {
+                    out[row + x] = 0
+                } else {
+                    val invA = 1f / outA
+                    val sr = (p ushr 16) and 0xFF
+                    val sg = (p ushr 8) and 0xFF
+                    val sb = p and 0xFF
+                    val rr = ((sr * srcA + scR * strokeA * (1f - srcA)) * invA).roundToInt().coerceIn(0, 255)
+                    val rg = ((sg * srcA + scG * strokeA * (1f - srcA)) * invA).roundToInt().coerceIn(0, 255)
+                    val rb = ((sb * srcA + scB * strokeA * (1f - srcA)) * invA).roundToInt().coerceIn(0, 255)
+                    out[row + x] = ((outA * 255f).roundToInt().coerceIn(0, 255) shl 24) or (rr shl 16) or (rg shl 8) or rb
+                }
+            }
+        }
+        return Bitmap.createBitmap(out, w, h, Bitmap.Config.ARGB_8888)
     }
 
     private fun applyInnerGlow(src: Bitmap, fx: XmlNode, t: Float): Bitmap {

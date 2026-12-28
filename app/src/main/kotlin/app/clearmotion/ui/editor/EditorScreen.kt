@@ -250,16 +250,19 @@ private fun Playback(state: EditorState) {
         audio?.quality = state.settings.audioResampling
         var startFrame = state.frame
         var startMs = state.scene.frameStart(startFrame)
+        var audioRev = audio?.revision ?: 0L
         var audible = audio?.play(startMs.toDouble()) == true
         var startNanos = withFrameNanos { it }
         var shown = startFrame
         try {
             while (state.playing) {
                 val now = withFrameNanos { it }
-                if (state.frame != shown) {
+                val currentRev = audio?.revision ?: 0L
+                if (state.frame != shown || currentRev != audioRev) {
                     startFrame = state.frame
                     startMs = state.scene.frameStart(startFrame)
                     startNanos = now
+                    audioRev = currentRev
                     audible = audio?.play(startMs.toDouble()) == true
                 }
                 val fps = state.scene.fps

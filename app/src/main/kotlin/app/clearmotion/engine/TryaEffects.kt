@@ -126,7 +126,7 @@ internal object TryaEffects {
             // --- Drawing / Stylize ---
             "absent.findedges", "absent.edgeline", "absent.edgeglow", "absent.contour", "absent.contourgrad" ->
                 edgeStylize(src, fx, t, glow = id == "absent.edgeglow" || id == "absent.contourgrad")
-            "absent.brushsketch" -> edgeStylize(src, fx, t, glow = false)
+            "absent.brushsketch" -> edgeStylize(src, fx, t, glow = false, smoothRadius = (f(fx, "RADIUSS", t, 2f) * 0.2f).roundToInt().coerceIn(0, 4), mixAlpha = f(fx, "alpha", t, 1f).coerceIn(0f, 1f))
             "absent.halftonedotscmyk" -> {
                 val amt = f(fx, "amount", t, 100f).coerceIn(10f, 300f)
                 val cell = (800f / amt).coerceIn(4f, 20f)
@@ -195,63 +195,127 @@ internal object TryaEffects {
         val (ox, oy) = v2(fx, "centerPoint", t, 0f, 0f)
         val cx = src.width * 0.5f + ox * 0.35f
         val cy = src.height * 0.5f - oy * 0.35f
-        val out = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
-        val c = Canvas(out)
+        val w = src.width
+        val h = src.height
+        val pix = SoftwareEffects.premulPixels(src)
+        val out = IntArray(w * h)
         val samples = 9
-        val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply { alpha = (255 / samples).coerceAtLeast(24) }
-        val m = Matrix()
-        for (k in 0 until samples) {
-            val sc = 1f + (k.toFloat() / (samples - 1)) * s * 0.45f
-            m.setScale(sc, sc, cx, cy)
-            c.drawBitmap(src, m, p)
+        val invSc = FloatArray(samples) { k -> 1f / (1f + (k.toFloat() / (samples - 1)) * s * 0.45f) }
+        val inv = 1f / samples
+        val smp = FloatArray(4)
+        for (y in 0 until h) {
+            val ry = y - cy
+            for (x in 0 until w) {
+                val rx = x - cx
+                var r = 0f; var g = 0f; var b = 0f; var a = 0f
+                for (k in 0 until samples) {
+                    val isc = invSc[k]
+                    SoftwareEffects.samplePremulBilinear(pix, w, h, cx + rx * isc, cy + ry * isc, smp)
+                    r += smp[0]; g += smp[1]; b += smp[2]; a += smp[3]
+                }
+                out[y * w + x] = SoftwareEffects.packPremul(r, g, b, a, inv)
+            }
         }
-        return out
+        return Bitmap.createBitmap(out, w, h, Bitmap.Config.ARGB_8888)
     }
 
     private fun directionalMix(src: Bitmap, strength: Float, angleDeg: Float, rgb: Boolean): Bitmap {
-        val out = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
-        val c = Canvas(out)
+        if (!rgb) return SoftwareEffects.directionalBlurExact(src, strength.coerceIn(1f, 36f), angleDeg, samples = 9)
+        val w = src.width
+        val h = src.height
+        val pix = SoftwareEffects.premulPixels(src)
+        val out = IntArray(w * h)
         val rad = Math.toRadians(angleDeg.toDouble())
         val dx = cos(rad).toFloat() * strength.coerceIn(1f, 36f)
         val dy = sin(rad).toFloat() * strength.coerceIn(1f, 36f)
-        val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply { alpha = 42 }
-        for (k in -4..4) {
-            val frac = k / 4f
-            if (rgb) {
-                val cm = if (k < 0) floatArrayOf(1f,0f,0f,0f,0f, 0f,0f,0f,0f,0f, 0f,0f,0f,0f,0f, 0f,0f,0f,1f,0f)
-                else if (k > 0) floatArrayOf(0f,0f,0f,0f,0f, 0f,0f,0f,0f,0f, 0f,0f,1f,0f,0f, 0f,0f,0f,1f,0f)
-                else floatArrayOf(0f,0f,0f,0f,0f, 0f,1f,0f,0f,0f, 0f,0f,0f,0f,0f, 0f,0f,0f,1f,0f)
-                p.colorFilter = ColorMatrixColorFilter(ColorMatrix(cm))
-                p.xfermode = PorterDuffXfermode(PorterDuff.Mode.ADD)
-                p.alpha = 95
+        val samples = 5
+        val inv = 1f / samples
+        val s = FloatArray(4)
+        for (y in 0 until h) {
+            for (x in 0 until w) {
+                var rSum = 0f; var gSum = 0f; var bSum = 0f
+                var arSum = 0f; var agSum = 0f; var abSum = 0f
+                for (i in 0 until samples) {
+                    val spread = (i.toFloat() / (samples - 1)) - 0.5f
+                    val ox = dx * spread
+                    val oy = dy * spread
+                    // R shifted back, G centered, B shifted forward — balanced RGB average with zero magenta blowout.
+                    SoftwareEffects.samplePremulBilinear(pix, w, h, x + ox - dx * 0.25f, y + oy - dy * 0.25f, s)
+                    rSum += s[0]; arSum += s[3]
+                    SoftwareEffects.samplePremulBilinear(pix, w, h, x + ox, y + oy, s)
+                    gSum += s[1]; agSum += s[3]
+                    SoftwareEffects.samplePremulBilinear(pix, w, h, x + ox + dx * 0.25f, y + oy + dy * 0.25f, s)
+                    bSum += s[2]; abSum += s[3]
+                }
+                val a = (maxOf(arSum, maxOf(agSum, abSum)) * inv).roundToInt().coerceIn(0, 255)
+                if (a == 0) {
+                    out[y * w + x] = 0
+                } else {
+                    val r = if (arSum > 0.001f) (rSum * 255f / arSum).roundToInt().coerceIn(0, 255) else 0
+                    val g = if (agSum > 0.001f) (gSum * 255f / agSum).roundToInt().coerceIn(0, 255) else 0
+                    val b = if (abSum > 0.001f) (bSum * 255f / abSum).roundToInt().coerceIn(0, 255) else 0
+                    out[y * w + x] = (a shl 24) or (r shl 16) or (g shl 8) or b
+                }
             }
-            c.drawBitmap(src, dx * frac, dy * frac, p)
         }
-        return out
+        return Bitmap.createBitmap(out, w, h, Bitmap.Config.ARGB_8888)
     }
 
     private fun vortexBlur(src: Bitmap, fx: XmlNode, t: Float, chromatic: Boolean): Bitmap {
         val rawStr = f(fx, "BLUR", t, f(fx, "strength", t, 0.15f))
         val angle = rawStr * 35f
-        val out = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
-        val c = Canvas(out)
-        val cx = src.width * 0.5f; val cy = src.height * 0.5f
-        val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply { alpha = if (chromatic) 100 else 50 }
-        val m = Matrix()
-        for (k in -3..3) {
-            m.setRotate(k * angle * 0.2f, cx, cy)
-            if (chromatic) {
-                val cm = when {
-                    k < 0 -> floatArrayOf(1f,0f,0f,0f,0f, 0f,0.2f,0f,0f,0f, 0f,0f,0f,0f,0f, 0f,0f,0f,1f,0f)
-                    k > 0 -> floatArrayOf(0f,0f,0f,0f,0f, 0f,0.2f,0f,0f,0f, 0f,0f,1f,0f,0f, 0f,0f,0f,1f,0f)
-                    else -> floatArrayOf(0f,0f,0f,0f,0f, 0f,1f,0f,0f,0f, 0f,0f,0f,0f,0f, 0f,0f,0f,1f,0f)
-                }
-                p.colorFilter = ColorMatrixColorFilter(ColorMatrix(cm))
-                p.xfermode = PorterDuffXfermode(PorterDuff.Mode.ADD)
-            }
-            c.drawBitmap(src, m, p)
+        if (!chromatic) return SoftwareEffects.applySpinBlurPx(src, src.width * 0.5f, src.height * 0.5f, angle.coerceAtLeast(1f))
+        val w = src.width
+        val h = src.height
+        val pix = SoftwareEffects.premulPixels(src)
+        val out = IntArray(w * h)
+        val cx = w * 0.5f
+        val cy = h * 0.5f
+        val samples = 5
+        val shiftDeg = (angle * 0.28f).coerceAtLeast(1.5f)
+        val inv = 1f / samples
+        val cosR = FloatArray(samples)
+        val sinR = FloatArray(samples)
+        val cosG = FloatArray(samples)
+        val sinG = FloatArray(samples)
+        val cosB = FloatArray(samples)
+        val sinB = FloatArray(samples)
+        for (i in 0 until samples) {
+            val spread = ((i.toFloat() / (samples - 1)) - 0.5f) * angle * 0.6f
+            val rRad = Math.toRadians((spread - shiftDeg).toDouble())
+            val gRad = Math.toRadians(spread.toDouble())
+            val bRad = Math.toRadians((spread + shiftDeg).toDouble())
+            cosR[i] = cos(rRad).toFloat(); sinR[i] = sin(rRad).toFloat()
+            cosG[i] = cos(gRad).toFloat(); sinG[i] = sin(gRad).toFloat()
+            cosB[i] = cos(bRad).toFloat(); sinB[i] = sin(bRad).toFloat()
         }
-        return out
+        val s = FloatArray(4)
+        for (y in 0 until h) {
+            val ry = y - cy
+            for (x in 0 until w) {
+                val rx = x - cx
+                var rSum = 0f; var gSum = 0f; var bSum = 0f
+                var arSum = 0f; var agSum = 0f; var abSum = 0f
+                for (i in 0 until samples) {
+                    SoftwareEffects.samplePremulBilinear(pix, w, h, cx + rx * cosR[i] - ry * sinR[i], cy + rx * sinR[i] + ry * cosR[i], s)
+                    rSum += s[0]; arSum += s[3]
+                    SoftwareEffects.samplePremulBilinear(pix, w, h, cx + rx * cosG[i] - ry * sinG[i], cy + rx * sinG[i] + ry * cosG[i], s)
+                    gSum += s[1]; agSum += s[3]
+                    SoftwareEffects.samplePremulBilinear(pix, w, h, cx + rx * cosB[i] - ry * sinB[i], cy + rx * sinB[i] + ry * cosB[i], s)
+                    bSum += s[2]; abSum += s[3]
+                }
+                val a = (maxOf(arSum, maxOf(agSum, abSum)) * inv).roundToInt().coerceIn(0, 255)
+                if (a == 0) {
+                    out[y * w + x] = 0
+                } else {
+                    val r = if (arSum > 0.001f) (rSum * 255f / arSum).roundToInt().coerceIn(0, 255) else 0
+                    val g = if (agSum > 0.001f) (gSum * 255f / agSum).roundToInt().coerceIn(0, 255) else 0
+                    val b = if (abSum > 0.001f) (bSum * 255f / abSum).roundToInt().coerceIn(0, 255) else 0
+                    out[y * w + x] = (a shl 24) or (r shl 16) or (g shl 8) or b
+                }
+            }
+        }
+        return Bitmap.createBitmap(out, w, h, Bitmap.Config.ARGB_8888)
     }
 
     private fun mosaic(src: Bitmap, block: Float): Bitmap {
@@ -396,7 +460,8 @@ internal object TryaEffects {
         val c1 = col(fx, "color1", t, 0xFFFF3366.toInt()); val c2 = col(fx, "color2", t, 0xFF33FF99.toInt())
         val c3 = col(fx, "color3", t, 0xFF3366FF.toInt()); val c4 = col(fx, "color4", t, 0xFFFFCC33.toInt())
         val out = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
-        val c = Canvas(out); c.drawBitmap(src, 0f, 0f, null)
+        val c = Canvas(out)
+        c.drawBitmap(src, 0f, 0f, null)
         val p1 = Paint().apply {
             shader = LinearGradient(0f, 0f, src.width.toFloat(), src.height.toFloat(), c1, c3, Shader.TileMode.CLAMP)
             xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_ATOP)
@@ -409,6 +474,8 @@ internal object TryaEffects {
         }
         c.drawRect(0f, 0f, src.width.toFloat(), src.height.toFloat(), p1)
         c.drawRect(0f, 0f, src.width.toFloat(), src.height.toFloat(), p2)
+        // Re-apply source alpha mask so SCREEN never fills transparent padding around shapes/text.
+        c.drawBitmap(src, 0f, 0f, Paint().apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_IN) })
         return out
     }
 
@@ -620,8 +687,8 @@ internal object TryaEffects {
         val c = Canvas(out)
         c.drawBitmap(src, 0f, 0f, null)
         val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            alpha = 48
-            xfermode = PorterDuffXfermode(PorterDuff.Mode.ADD)
+            alpha = 38
+            xfermode = PorterDuffXfermode(PorterDuff.Mode.SCREEN)
         }
         val m = Matrix()
         for (k in 1..6) {
@@ -664,8 +731,9 @@ internal object TryaEffects {
     private fun applyFade(src: Bitmap, t: Float, inTime: Float, outTime: Float): Bitmap {
         val fadeIn = if (inTime > 0.001f) (t / inTime.coerceIn(0.01f, 1f)).coerceIn(0f, 1f) else 1f
         val fadeOut = if (outTime > 0.001f) ((1f - t) / outTime.coerceIn(0.01f, 1f)).coerceIn(0f, 1f) else 1f
-        val a = min(fadeIn, fadeOut).coerceIn(0.05f, 1f)
+        val a = min(fadeIn, fadeOut).coerceIn(0f, 1f)
         val out = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
+        if (a <= 0.001f) return out
         Canvas(out).drawBitmap(src, 0f, 0f, Paint().apply { alpha = (a * 255f).roundToInt() })
         return out
     }
@@ -748,22 +816,38 @@ internal object TryaEffects {
         return Bitmap.createBitmap(out, w, h, Bitmap.Config.ARGB_8888)
     }
 
-    private fun edgeStylize(src: Bitmap, fx: XmlNode, t: Float, glow: Boolean): Bitmap {
-        val w = src.width; val h = src.height
-        val pix = IntArray(w * h); src.getPixels(pix, 0, w, 0, 0, w, h)
+    private fun edgeStylize(
+        src: Bitmap,
+        fx: XmlNode,
+        t: Float,
+        glow: Boolean,
+        smoothRadius: Int = 0,
+        mixAlpha: Float = 1f,
+    ): Bitmap {
+        val work = if (smoothRadius > 0) SoftwareEffects.boxBlurPublic(src, smoothRadius, 1) else src
+        val w = work.width; val h = work.height
+        val pix = IntArray(w * h); work.getPixels(pix, 0, w, 0, 0, w, h)
+        if (work !== src) work.recycle()
         val out = IntArray(w * h)
         val tint = col(fx, "fillColor", t, col(fx, "color1", t, col(fx, "color", t, 0xFF00EEFF.toInt())))
         val tr = Color.red(tint); val tg = Color.green(tint); val tb = Color.blue(tint)
         val inv = b(fx, "invert", t, false)
         fun lum(p: Int) = ((p ushr 16) and 0xFF) * 0.3f + ((p ushr 8) and 0xFF) * 0.59f + (p and 0xFF) * 0.11f
-        for (y in 1 until h - 1) for (x in 1 until w - 1) {
-            val gx = abs(lum(pix[y * w + x + 1]) - lum(pix[y * w + x - 1]))
-            val gy = abs(lum(pix[(y + 1) * w + x]) - lum(pix[(y - 1) * w + x]))
-            var e = ((gx + gy) * 1.8f).coerceIn(0f, 255f) / 255f
-            if (inv) e = 1f - e
-            val a = Color.alpha(pix[y * w + x])
-            out[y * w + x] = if (glow) Color.argb(a, (e * tr).roundToInt(), (e * tg).roundToInt(), (e * tb).roundToInt())
-            else Color.argb(a, (e * 255f).roundToInt(), (e * 255f).roundToInt(), (e * 255f).roundToInt())
+        for (y in 0 until h) {
+            val yUp = (y - 1).coerceAtLeast(0) * w
+            val yDn = (y + 1).coerceAtMost(h - 1) * w
+            val row = y * w
+            for (x in 0 until w) {
+                val xL = (x - 1).coerceAtLeast(0)
+                val xR = (x + 1).coerceAtMost(w - 1)
+                val gx = abs(lum(pix[row + xR]) - lum(pix[row + xL]))
+                val gy = abs(lum(pix[yDn + x]) - lum(pix[yUp + x]))
+                var e = ((gx + gy) * 1.8f).coerceIn(0f, 255f) / 255f
+                if (inv) e = 1f - e
+                val a = (Color.alpha(pix[row + x]) * mixAlpha).roundToInt().coerceIn(0, 255)
+                out[row + x] = if (glow) Color.argb(a, (e * tr).roundToInt(), (e * tg).roundToInt(), (e * tb).roundToInt())
+                else Color.argb(a, (e * 255f).roundToInt(), (e * 255f).roundToInt(), (e * 255f).roundToInt())
+            }
         }
         return Bitmap.createBitmap(out, w, h, Bitmap.Config.ARGB_8888)
     }
@@ -771,21 +855,27 @@ internal object TryaEffects {
     private fun halftoneCmyk(src: Bitmap, size: Float): Bitmap {
         val cell = size.coerceIn(4f, 24f)
         val out = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
-        val c = Canvas(out); c.drawColor(Color.WHITE)
+        val c = Canvas(out)
+        c.drawColor(Color.WHITE)
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
         var y = 0f
         while (y < src.height) {
             var x = 0f
             while (x < src.width) {
                 val px = src.getPixel(x.toInt().coerceIn(0, src.width - 1), y.toInt().coerceIn(0, src.height - 1))
-                val r = Color.red(px) / 255f; val g = Color.green(px) / 255f; val bl = Color.blue(px) / 255f
-                p.color = Color.argb(180, 0, 200, 255); c.drawCircle(x, y, cell * 0.45f * (1f - r), p)
-                p.color = Color.argb(180, 255, 0, 180); c.drawCircle(x + 2f, y + 1f, cell * 0.45f * (1f - g), p)
-                p.color = Color.argb(180, 255, 220, 0); c.drawCircle(x + 1f, y + 2f, cell * 0.45f * (1f - bl), p)
+                val pa = Color.alpha(px)
+                if (pa > 0) {
+                    val r = Color.red(px) / 255f; val g = Color.green(px) / 255f; val bl = Color.blue(px) / 255f
+                    p.color = Color.argb(180, 0, 200, 255); c.drawCircle(x, y, cell * 0.45f * (1f - r), p)
+                    p.color = Color.argb(180, 255, 0, 180); c.drawCircle(x + 2f, y + 1f, cell * 0.45f * (1f - g), p)
+                    p.color = Color.argb(180, 255, 220, 0); c.drawCircle(x + 1f, y + 2f, cell * 0.45f * (1f - bl), p)
+                }
                 x += cell
             }
             y += cell
         }
+        // Preserve original alpha mask so transparent shapes keep transparent backgrounds.
+        c.drawBitmap(src, 0f, 0f, Paint().apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_IN) })
         return out
     }
 
@@ -794,14 +884,21 @@ internal object TryaEffects {
         val pix = IntArray(w * h); src.getPixels(pix, 0, w, 0, 0, w, h)
         val th = f(fx, "progressb", t, f(fx, "threshold", t, 0f)).let { if (it <= 0.02f) 0.25f else it }
         val cut = (th.coerceIn(0.05f, 0.95f) * 255f).toInt()
+        fun lum(p: Int): Int = (((p ushr 16) and 0xFF) * 77 + ((p ushr 8) and 0xFF) * 150 + (p and 0xFF) * 29) ushr 8
         for (y in 0 until h) {
+            val row = y * w
             var x = 0
             while (x < w) {
-                val l = ((pix[y * w + x] ushr 16) and 0xFF)
-                if (l > cut) {
+                val p = pix[row + x]
+                if (((p ushr 24) and 0xFF) >= 16 && lum(p) > cut) {
                     val start = x
-                    while (x < w && ((pix[y * w + x] ushr 16) and 0xFF) > cut) x++
-                    if (x - start > 3) pix.sort(y * w + start, y * w + x)
+                    while (x < w && ((pix[row + x] ushr 24) and 0xFF) >= 16 && lum(pix[row + x]) > cut) x++
+                    val len = x - start
+                    if (len > 3) {
+                        val span = Array(len) { pix[row + start + it] }
+                        span.sortBy { lum(it) }
+                        for (i in 0 until len) pix[row + start + i] = span[i]
+                    }
                 } else x++
             }
         }
